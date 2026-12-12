@@ -142,10 +142,10 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                     Ouvrir
                   </Button>
                 </Link>
-                {space.published && (
-                  <Link to={`/u/${space.slug}`} target="_blank">
+                {(data?.workspaces || []).some((owned) => owned.id === space.id) && (
+                  <Link to={`/apercu/${space.slug}`} target="_blank" rel="noopener noreferrer">
                     <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>
-                      Vitrine
+                      Aperçu privé
                     </Button>
                   </Link>
                 )}

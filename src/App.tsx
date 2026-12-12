@@ -15,6 +15,7 @@ import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
 import PublicWorkspace from './pages/PublicWorkspace';
+import PrivateWorkspacePreview from './pages/PrivateWorkspacePreview';
 import Legal from './pages/Legal';
 import Join from './pages/Join';
 import Dashboard from './pages/studio/Dashboard';
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
             <Route path="/u/:slug" element={<PublicWorkspace />} />
+            <Route path="/apercu/:slug" element={<ProtectedRoute><SpacesProvider><PrivateWorkspacePreview /></SpacesProvider></ProtectedRoute>} />
             <Route
               path="/rejoindre"
               element={

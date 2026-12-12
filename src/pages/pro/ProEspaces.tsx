@@ -151,13 +151,11 @@ export default function ProEspaces() {
                     <Button size="sm" variant="outline" onClick={() => togglePublish(workspace.id, workspace.published)}>
                       {workspace.published ? 'Dépublier' : 'Publier'}
                     </Button>
-                    {workspace.published && (
-                      <Link to={`/u/${workspace.slug}`} target="_blank">
-                        <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>
-                          Ouvrir
-                        </Button>
-                      </Link>
-                    )}
+                    <Link to={`/apercu/${workspace.slug}`} target="_blank" rel="noopener noreferrer">
+                      <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>
+                        Aperçu privé
+                      </Button>
+                    </Link>
                   </div>
                 </li>
               ))}
