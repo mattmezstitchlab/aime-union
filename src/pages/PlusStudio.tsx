@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, Plus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
+import { apiSend } from '../lib/api';
 import { Button, Card, Field, Select, Spinner, ErrorState } from '../components/ui';
 
 const ONE = 'https://aime-one.omnibar.workers.dev';
@@ -35,6 +36,9 @@ export default function PlusStudio() {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [proposal, setProposal] = useState(readProposal);
+  const [busy, setBusy] = useState(false);
+  const [notice,setNotice] = useState('');
+  const [confirmed,setConfirmed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 12000);
@@ -70,6 +74,21 @@ export default function PlusStudio() {
   const owned = data?.workspaces || [];
   const selected = owned.find(space => space.id === activeSpace?.id);
   const proposed = catalog?.instruments.find(tool => tool.id + '@' + tool.version === proposal && tool.state === 'available');
+  const supported: Record<string,string> = {agenda:'1.0.0',calendar:'1.1.0',timeline:'1.0.0'};
+  const installed = Object.entries(supported).filter(([id,v])=>selected?.instruments?.includes('one-view:'+id+'@'+v));
+  useEffect(()=>{setConfirmed(false);setNotice('');},[selected?.id,proposal]);
+  async function change(id:string,version:string,operation:'activate'|'remove') {
+    if (!selected || busy || (operation==='activate' && !confirmed)) return;
+    if (operation==='remove' && !window.confirm('Retirer cette vue ? Les rendez-vous restent intacts.')) return;
+    setBusy(true);setNotice('');
+    try {
+      await apiSend('/api/universe','POST',{action:'one-view',operation,workspace_id:selected.id,instrument_id:id,version,confirmed:true});
+      await refresh();
+      setNotice(operation==='activate'?'Représentation activée dans '+selected.title+'.':'Représentation retirée. Les événements restent intacts.');
+      setConfirmed(false);
+    } catch(e){setNotice(e instanceof Error?e.message:'Action impossible.');}
+    finally{setBusy(false);}
+  }
   return <main className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
@@ -93,6 +112,7 @@ export default function PlusStudio() {
         <Button size="sm" variant="outline" onClick={() => {setProposal('');window.history.replaceState(null,'',window.location.pathname + window.location.search)}}>Fermer</Button>
       </div>
     </Card>}
+    {notice && <p role="status" className="mt-4 border border-line p-3 text-sm">{notice}</p>}
     <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
       <Card className="p-5">
         <h2 className="text-xl font-bold uppercase">01 · Instruments ONE</h2>
@@ -112,11 +132,26 @@ export default function PlusStudio() {
         <h2 className="text-xl font-bold uppercase">02 · Votre contexte UNION</h2>
         <p className="my-3 text-sm text-muted">Le choix de l’espace reste dans UNION. Il ne constitue pas une délégation de droits à ONE.</p>
         {loading ? <Spinner /> : <Field label="Espace personnel">
-          <Select value={selected ? String(selected.id) : ''} onChange={e => { if (e.target.value) setActiveSpace(Number(e.target.value)); }}>
+          <Select disabled={busy} value={selected ? String(selected.id) : ''} onChange={e => { if (e.target.value) setActiveSpace(Number(e.target.value)); }}>
             <option value="">Choisir un espace</option>
             {owned.map(space => <option key={space.id} value={space.id}>{space.title}</option>)}
           </Select>
         </Field>}
+        {proposed && selected && supported[proposed.id]===proposed.version && <div className="mt-5 border border-line p-4">
+          <p className="font-semibold">{proposed.name} · {selected.title}</p>
+          <p className="mt-2 text-sm text-muted">Active une représentation native UNION liée à cette version publique. Aucun code ONE installé, aucune donnée envoyée à ONE.</p>
+          {installed.some(([id])=>id===proposed.id) ? <p className="mt-3 text-sm font-semibold">Déjà activée dans cet espace.</p> : <>
+            <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> J’autorise cette vue locale à afficher les rendez-vous de cet espace.</label>
+            <Button className="mt-3" disabled={!confirmed||busy} loading={busy} onClick={()=>change(proposed.id,proposed.version,'activate')}>Activer dans mon espace</Button>
+          </>}
+        </div>}
+        {installed.length>0 && <div className="mt-5 border-t border-line pt-4">
+          <h3 className="font-bold uppercase text-sm">Représentations activées</h3>
+          {installed.map(([id,v])=><div key={id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-line p-3">
+            <Link className="text-sm font-semibold" to={'/agenda-personnel?space='+selected!.id+'&view='+id}>{({agenda:'Agenda',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[id]} · {v} ↗</Link>
+            <Button size="sm" variant="outline" disabled={busy} onClick={()=>change(id,v,'remove')}>Retirer</Button>
+          </div>)}
+        </div>}
         <div className="mt-5 border-t border-line pt-4">
           <p className="font-semibold">Agenda natif UNION</p>
           <p className="mt-2 text-sm text-muted">Vos rendez-vous privés sont enregistrés à leur source. Cette ouverture ne remplace pas l’installation future du moteur ONE.</p>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
 import { apiSend } from '../lib/api';
@@ -17,11 +17,22 @@ type Draft = { id: number | null; title: string; workspace: string; start: strin
 export default function PersonalAgenda() {
   const { data, loading, error, activeSpace, refresh } = useSpaces();
   const { toast } = useToast();
-  const [filter, setFilter] = useState('all');
+  const [params] = useSearchParams();
+  const requestedSpace = params.get('space');
+  const [filter, setFilter] = useState(requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
+  const [view,setView] = useState(params.get('view') || 'agenda');
+  const [month,setMonth] = useState(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);});
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
   const owned = data?.workspaces || [];
+  const target = owned.find(s=>String(s.id)===filter);
+  const allowedViews = ['agenda',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
+  const mode = allowedViews.includes(view)?view:'agenda';
+  const dateKey = (d:Date)=> d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const rowDay = (r:PersonalAgendaEntry)=>r.starts_at&&Number.isFinite(Date.parse(r.starts_at))?dateKey(new Date(r.starts_at)):'';
+  const monthDays = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const pad = (month.getDay()+6)%7;
   const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
   const editable = (row: PersonalAgendaEntry) => row.source === 'manual' && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
@@ -73,6 +84,10 @@ export default function PersonalAgenda() {
         {owned.map(space=><option key={space.id} value={String(space.id)}>{space.title}</option>)}
       </Select>
     </Field>
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
+      <Button size="sm" variant="outline" disabled={busy||loading} onClick={()=>refresh()}>Actualiser</Button>
+    </div>
     {issue && <p className="my-4 border border-line p-3 text-sm" role="alert">{issue}</p>}
     {draft && <Card className="my-5 p-5">
       <h2 className="mb-4 font-bold">{draft.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous privé'}</h2>
@@ -87,7 +102,24 @@ export default function PersonalAgenda() {
     </Card>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        rows.length === 0 ? <Card className="p-10 text-center text-sm text-muted"><CalendarDays className="mx-auto mb-4"/>Aucun rendez-vous dans cette sélection.</Card> :
+        mode==='calendar' ? <Card className="p-4">
+          <div className="flex items-center justify-between gap-2 pb-4">
+            <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
+            <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>
+            <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}>→</Button>
+          </div>
+          <div className="grid grid-cols-7 border-l border-t border-line">
+            {['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=><div key={d} className="border-b border-r border-line p-2 text-xs font-semibold">{d}</div>)}
+            {Array.from({length:pad},(_,i)=><div key={'pad'+i} className="min-h-20 border-b border-r border-line bg-sand"/>)}
+            {Array.from({length:monthDays},(_,i)=>{const d=i+1;const key=dateKey(new Date(month.getFullYear(),month.getMonth(),d));return <div key={d} className="min-h-20 min-w-0 border-b border-r border-line p-1 sm:p-2">
+              <p className="text-xs font-bold">{d}</p>{rows.filter(r=>rowDay(r)===key).map(r=><p key={r.id} className="mt-1 break-words border border-line p-1 text-[10px] sm:text-xs">{r.title}</p>)}
+            </div>})}
+          </div>
+          {rows.some(r=>!rowDay(r))&&<p className="mt-3 text-xs text-muted">Les rendez-vous sans date restent visibles dans Agenda.</p>}
+        </Card> : mode==='timeline' ? <Card className="p-5">
+          <h2 className="mb-4 font-bold">Chronologie · {target?.title}</h2>
+          {rows.length===0?<p className="text-sm text-muted">Aucun rendez-vous dans cet espace.</p>:<div className="ml-2 border-l border-ink pl-5">{rows.map(r=><div key={r.id} className="relative pb-6 last:pb-0"><span className="absolute -left-[25px] top-1 h-2 w-2 rounded-full bg-ink"/><p className="text-xs text-muted">{format(r.starts_at)}</p><p className="mt-1 font-semibold">{r.title}</p>{r.location&&<p className="text-xs text-muted">{r.location}</p>}</div>)}</div>}
+        </Card> : rows.length === 0 ? <Card className="p-10 text-center text-sm text-muted"><CalendarDays className="mx-auto mb-4"/>Aucun rendez-vous dans cette sélection.</Card> :
         <Card>{rows.map(row=><div key={row.id} className="grid gap-3 border-b border-line p-4 last:border-b-0 md:grid-cols-[220px_1fr_auto]">
           <div><p className="text-sm font-semibold">{format(row.starts_at)}</p>{row.ends_at && <p className="text-xs text-muted">Fin : {format(row.ends_at)}</p>}</div>
           <div><p className="font-semibold">{row.title}</p><p className="text-xs text-muted">{owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié')} · {row.visibility === 'private' ? 'Privé' : row.visibility}{row.location ? ' · '+row.location : ''}</p></div>

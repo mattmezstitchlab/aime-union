@@ -1,4 +1,5 @@
 import { HttpError, requireUser } from './_permissions.js';
+import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
   assertScopeNotAbove,
   ensureIdentity,
@@ -608,6 +609,32 @@ export default async function handler(req, res) {
           .single();
         if (error) throw error;
         return res.status(201).json(data);
+      }
+
+      /* -------- local representation activation, owner only; never remote code -------- */
+      if (action === 'one-view') {
+        const workspaceId = Number(body.workspace_id);
+        const operation = body.operation;
+        const ref = viewReference(body.instrument_id, body.version);
+        if (!ref || !['activate','remove'].includes(operation) || body.confirmed !== true ||
+          !Number.isSafeInteger(workspaceId) || workspaceId < 1) throw new HttpError(400,'Représentation ou confirmation invalide.');
+        const access = await resolveAccess(db, workspaceId, user, identity, relations);
+        if (access.workspace.owner_user_id !== user.id) throw new HttpError(403,'Espace non détenu.');
+        const current = access.workspace.instruments;
+        if (!Array.isArray(current) || !current.every(v=>typeof v==='string')) throw new HttpError(409,'Configuration invalide.');
+        if (operation === 'activate' && !current.includes(ref)) {
+          let valid = false;
+          try { valid = await verifyPublicView(body.instrument_id,body.version); } catch { /* fail closed */ }
+          if (!valid) throw new HttpError(409,'Version publique non vérifiable. Réessayez.');
+        }
+        const next = changeViewReferences(current,body.instrument_id,body.version,operation);
+        if (JSON.stringify(next) === JSON.stringify(current)) return res.status(200).json({instruments:current});
+        // Compare and swap: preserve concurrent native instrument changes.
+        const { data,error } = await db.from('workspaces').update({instruments:next})
+          .eq('id',workspaceId).eq('owner_user_id',user.id).eq('instruments',JSON.stringify(current)).select('instruments');
+        if (error) throw error;
+        if (!data?.length) throw new HttpError(409,'L’espace a changé. Actualisez puis recommencez.');
+        return res.status(200).json(data[0]);
       }
 
       /* --------- private personal agenda pilot: no remote delegation ---------- */
