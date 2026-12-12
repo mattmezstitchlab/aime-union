@@ -29,6 +29,7 @@ interface SiteRendererProps {
   guestbookForm?: ReactNode;
   preview?: boolean;
   demo?: boolean;
+  embedded?: boolean;
 }
 
 const ICONS: Record<string, ReactNode> = {
@@ -95,6 +96,7 @@ export default function SiteRenderer({
   guestbookForm,
   preview = false,
   demo = false,
+  embedded = false,
 }: SiteRendererProps) {
   const theme = getTheme(wedding.theme);
   const ordered = useMemo(
@@ -677,7 +679,7 @@ export default function SiteRenderer({
             ))}
           </div>
         </div>
-          {demo && <div className="mx-auto mt-8 flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white/70"><span>Exemple fictif conçu avec UNION · aucun envoi ni paiement.</span><a className="underline" href="/mariage">Retour à l’atelier mariage</a><a className="underline" href="/studio">Créer mon mariage</a></div>}
+          {demo && <div className="mx-auto mt-8 flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white/70"><span>Exemple fictif conçu avec UNION · aucun envoi ni paiement.</span>{!embedded&&<><a className="underline" href="/mariage">Retour à l’atelier mariage</a><a className="underline" href="/studio">Créer mon mariage</a></>}</div>}
       </footer>
 
       {preview && (

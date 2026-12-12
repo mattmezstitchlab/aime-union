@@ -421,3 +421,33 @@
 .union-editorial-submit:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:640px){.union-editorial{--editorial-gutter:32px;--editorial-gap:32px}.union-editorial-section{padding-block:64px}.union-editorial-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.union-editorial-service{grid-template-columns:64px minmax(0,1fr);padding-block:32px}.union-editorial-metrics{gap:32px}}
 @media(min-width:1024px){.union-editorial{--editorial-gap:40px}.union-editorial-grid,.union-editorial-contact{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.union-editorial-story-image{grid-column:2}.union-editorial-service{grid-template-columns:96px minmax(0,1fr);column-gap:40px}.union-editorial-service-illustrated{grid-template-columns:96px minmax(0,1fr) minmax(0,36%)}.union-editorial-service-image{grid-column:3}.union-editorial-service-content .union-editorial-copy{max-width:65ch}}
+
+/* Public example presentation, within the existing universe landing grid. */
+.union-device-showcase{margin-top:48px;min-width:0}
+.union-device-stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;justify-items:center;gap:40px;padding:32px 0 24px}
+.union-device-desktop{width:100%;max-width:1000px;min-width:0}
+.union-device-mobile{width:min(100%,290px);min-width:0}
+.union-device-label{display:flex;align-items:center;gap:8px;justify-content:center;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+.union-monitor{position:relative;background:#141414;padding:14px 12px 0;border-radius:12px 12px 10px 10px;overflow:hidden;box-shadow:0 12px 28px #00000017;border:1px solid #222}
+.union-monitor-camera{position:absolute;top:5px;left:50%;width:4px;height:4px;border-radius:50%;background:#666}
+.union-monitor-screen{background:white;overflow:hidden;border:1px solid #303030}
+.union-monitor-chin{height:clamp(22px,4vw,48px);background:linear-gradient(180deg,#d9d9db,#b7b7ba);margin-inline:-12px;display:grid;place-items:center}
+.union-monitor-chin span{width:18px;height:3px;background:#a0a0a4;border-radius:3px}
+.union-monitor-neck{width:19%;height:clamp(22px,5vw,58px);background:linear-gradient(90deg,#9b9b9d,#dedee0 50%,#a7a7aa);margin:auto;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.union-monitor-foot{width:35%;height:8px;border-radius:50% 50% 3px 3px;background:linear-gradient(180deg,#d6d6d8,#909094);margin:auto;box-shadow:0 6px 12px #0002}
+.union-phone{position:relative;padding:8px;border-radius:26px;background:#181818;border:1px solid #555;box-shadow:0 12px 28px #00000020;overflow:hidden}
+.union-phone .union-device-viewport{border-radius:19px}
+.union-phone-camera{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:38%;height:6px;border-radius:8px;background:#141414;z-index:2;pointer-events:none}
+.union-device-viewport{position:relative;overflow:hidden;background:white;width:100%;min-width:0}
+.union-device-viewport iframe{position:absolute;inset:0;border:0;display:block;transform-origin:top left;background:white;max-width:none}
+.union-device-caption{text-align:center;font-size:.8125rem;color:#666;margin-top:16px}
+.union-device-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line,#deded9);padding-top:16px;font-size:.8125rem;color:#555}
+.union-device-bottom button{display:inline-flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid currentColor;font-weight:600;color:#111;min-height:44px}
+.union-mobile-full{margin:40px auto 0;max-width:390px}
+.union-mobile-sheet{border:1px solid var(--line,#deded9);box-shadow:0 8px 30px #0000000c}
+.union-device-notice{position:absolute;bottom:0;left:0;right:0;background:#fff;padding:8px;font-size:12px}
+.union-example-full .min-h-screen,.union-example-full .min-h-full{min-height:0}
+.union-example-full section[class*="min-h-[82vh]"]{min-height:692px}
+.union-example-full section[class*="min-h-[62vh]"]{min-height:523px}
+.union-example-full header.sticky{position:relative}
+@media(min-width:900px){.union-device-stage{grid-template-columns:minmax(0,3.4fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1320px;margin-inline:auto;align-items:end}.union-device-mobile{margin-bottom:0}}

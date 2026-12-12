@@ -13,6 +13,8 @@ export default function PublicSite() {
   const { slug = '' } = useParams();
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get('invite') || '';
+  const embedMode=searchParams.get('embed');
+  const embedded=slug==='demonstration'&&(embedMode==='desktop'||embedMode==='mobile'||embedMode==='mobile-full');
   const [bundle, setBundle] = useState<PublicBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,7 +125,7 @@ export default function PublicSite() {
   );
 
   return (
-    <div>
+    <div data-union-embedded-example={embedded?embedMode:undefined} className={embedded&&embedMode==='mobile-full'?'union-example-full':undefined}>
       {!demo && (!bundle.wedding.published || !bundle.publicEnabled) && (
         <div className="bg-night px-4 py-2.5 text-center text-[0.72rem] uppercase tracking-[0.18em] text-white/85">
           Mini-site en mode brouillon — visible uniquement par vous
@@ -131,6 +133,7 @@ export default function PublicSite() {
       )}
       <SiteRenderer
         demo={demo}
+        embedded={embedded}
         wedding={bundle.wedding}
         sections={bundle.sections}
         schedule={bundle.schedule}

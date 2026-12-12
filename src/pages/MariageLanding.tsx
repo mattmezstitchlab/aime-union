@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
-import {getUniverseExample} from '../lib/universeExamples';
+import UniverseDevicePreview from '../components/UniverseDevicePreview';
 import {
   ArrowRight,
   CalendarDays,
@@ -126,7 +126,6 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
   const wedding=universe.id==='mariage';
   const destination=universeStartPath(universe.id);
   const example=universeExamplePath(universe.id);
-  const exampleContent=getUniverseExample(universe);
   const tools=wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
   const steps=wedding?WEDDING_STEPS:[
     {number:'01',title:'Créez votre espace',text:'Connectez-vous avec votre compte UNION. Nommez votre espace dans cet univers.'},
@@ -228,12 +227,12 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             >
               {wedding?'Commencer mon mini-site':'Créer mon espace'} <ArrowRight size={14} />
             </Link>
-            <Link
-              to={example}
+            <a
+              href="#minisite"
               className="inline-flex items-center gap-2.5 border border-white/60 px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/10"
             >
-              {wedding?'Voir le mariage de démonstration':'Voir un exemple'}
-            </Link>
+              Voir un exemple
+            </a>
           </motion.div>
 
           <div className="mt-14 grid grid-cols-2 border-t border-white/25 sm:grid-cols-4">
@@ -286,6 +285,36 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
         </div>
       </section>
 
+      <section id="minisite" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="index-tag mb-4">[MINI-SITE]</p>
+              <h2 className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
+                {wedding?'Un site que vos invités regardent vraiment.':'Un espace qui vous ressemble.'}
+              </h2>
+            </div>
+            <div className="lg:col-span-5 lg:pt-3">
+              <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
+                {wedding?'Retrouvez le mini-site complet de Camille & Étienne, sur ordinateur et sur mobile. Explorez leur histoire, les photos, le programme et la réponse à l’invitation.':'Explorez le site complet de cet univers, directement sur ordinateur et sur mobile. Les deux aperçus utilisent le même contenu.'}
+              </p>
+            </div>
+          </div>
+          <UniverseDevicePreview key={universe.id} examplePath={example} title={wedding?'Camille & Étienne':universe.label}/>
+          <div className="mx-auto mt-12 max-w-3xl">
+            <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
+              {(wedding?[
+                'Directions artistiques, palettes et typographies réglables',
+                'Photos et galeries personnalisables',
+                'RSVP interactif en exemple, sans envoi',
+                'Compte à rebours et programme',
+              ]:(universe.collections||[]).map(c=>'Collection · '+c)).map(item=><li key={item} className="flex items-start gap-3 border-b border-line py-4 text-[0.92rem]"><Check size={15} className="mt-0.5 shrink-0"/>{item}</li>)}
+            </ul>
+            <div className="mt-8 flex justify-center"><Link to={destination} className="inline-flex items-center gap-2.5 bg-ink px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#242422]">Ouvrir l’atelier <ArrowRight size={14}/></Link></div>
+          </div>
+        </div>
+      </section>
+
       {wedding && <section id="journal" className="bg-sand px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
@@ -322,78 +351,6 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
           </div>
         </div>
       </section>}
-
-      <section id="minisite" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto grid max-w-[1500px] items-center gap-14 lg:grid-cols-2">
-          <div className="border-t border-line pt-8">
-            <p className="index-tag mb-4">[MINI-SITE]</p>
-            <h2 className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
-              {wedding?'Un site que vos invités regardent vraiment.':'Un espace qui vous ressemble.'}
-            </h2>
-            <p className="mt-7 max-w-lg text-[1rem] leading-relaxed text-muted">
-              {wedding?'Couverture pleine page, compte à rebours, votre histoire, galerie photo, programme et informations pratiques. Un mini-site à personnaliser, sans coder.':'Découvrez un exemple de présentation pour '+universe.label.toLowerCase()+'. Les contenus, la couverture et les rubriques s’adaptent à votre activité. Cet exemple est fictif et ne publie aucune donnée.'}
-            </p>
-            <ul className="mt-9 space-y-0 border-t border-line">
-              {(wedding?[
-                'Cinq directions artistiques au choix, palettes et typographies réglables',
-                'Importez vos photos ou piochez dans nos images de démonstration',
-                'Formulaire RSVP prévu pour les invités — ouverture en validation',
-                'Compte à rebours et programme',
-              ]:(universe.collections||[]).map(c=>'Collection · '+c)).map((item) => (
-                <li key={item} className="flex items-start gap-3 border-b border-line py-4 text-[0.92rem]">
-                  <Check size={15} className="mt-0.5 shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to={destination}
-              className="mt-10 inline-flex items-center gap-2.5 bg-ink px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#242422]"
-            >
-              Ouvrir l’atelier <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {wedding?<div className="border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-              <span className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
-                Camille & Étienne
-              </span>
-              <span className="flex gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-line" />
-                <span className="h-2 w-2 rounded-full bg-line" />
-                <span className="h-2 w-2 rounded-full bg-line" />
-              </span>
-            </div>
-            <img src="/images/venue.jpg" alt="" className="aspect-[16/9] w-full object-cover" />
-            <div className="space-y-0 border-t border-line">
-              {[
-                { label: 'Programme', value: '15 h 30 — Cérémonie civile' },
-                { label: 'Lieu', value: 'Jardin du domaine' },
-                { label: 'Dîner', value: '20 h 00 — La grande cour' },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between border-b border-line px-5 py-3.5">
-                  <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted">
-                    {row.label}
-                  </span>
-                  <span className="text-[0.85rem] font-medium">{row.value}</span>
-                </div>
-              ))}
-            </div>
-            <Link to={example} className="flex items-center justify-between bg-ink px-5 py-4 text-white">
-              <span className="text-[0.66rem] font-semibold uppercase tracking-[0.16em]">Explorer le mini-site fictif</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>:<div className="border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3"><span className="index-tag">{exampleContent?.title||universe.label} · Exemple fictif</span><span className="text-muted">•••</span></div>
-            <img src={universe.cover} alt="" className="aspect-[16/9] w-full object-cover"/>
-            <div className="p-5"><h3 className="text-2xl font-extrabold uppercase tracking-tight">{universe.signature}</h3>
-              {(exampleContent?.blocks||[]).filter(b=>b.type!=='hero').slice(0,4).map((b,i)=><div key={i} className="mt-3 border-t border-line pt-3 text-sm font-medium">{String(b.title||'Rubrique')}</div>)}
-            </div>
-            <Link to={example} className="flex items-center justify-between bg-ink px-5 py-4 text-white"><span className="text-xs font-semibold uppercase tracking-widest">Explorer cet exemple</span><ArrowRight size={14}/></Link>
-          </div>}
-        </div>
-      </section>
 
       <section id="methode" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
