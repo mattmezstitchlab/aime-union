@@ -4,6 +4,7 @@ on:
     branches: [union-auth-preview]
     paths:
       - 'scripts/auth-lab/**'
+      - 'src/lib/collectiveClient.ts'
       - '.github/workflows/union-auth-lab.yml'
       - 'scripts/audit-db/engine-lab.sql'
       - 'scripts/audit-db/engine-bridge.sql'
@@ -55,7 +56,7 @@ jobs:
           source "$envfile"
           set +a
           export UNION_DB_CONTAINER=supabase_db_union-auth-local
-          node scripts/auth-lab/three-accounts.mjs
+          node --experimental-strip-types scripts/auth-lab/three-accounts.mjs
       - name: Stop disposable environment
         if: always()
         run: supabase stop --no-backup

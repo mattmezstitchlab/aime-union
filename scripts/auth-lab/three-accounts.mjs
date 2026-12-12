@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {createClient} from '@supabase/supabase-js';
 import {createServer} from 'node:http';
 import {makeCollectiveHandler} from './http-adapter.mjs';
+import {collectiveClient} from '../../src/lib/collectiveClient.ts';
 const {API_URL,ANON_KEY,SERVICE_ROLE_KEY,UNION_DB_CONTAINER}=process.env;
 if(!API_URL||!ANON_KEY||!SERVICE_ROLE_KEY||!UNION_DB_CONTAINER||!['127.0.0.1','localhost'].includes(new URL(API_URL).hostname)||UNION_DB_CONTAINER!=='supabase_db_union-auth-local')throw Error('Local-only guard');
 const options={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
@@ -63,6 +64,10 @@ async function call(account,body,status){
  assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store');
  return response.json();
 }
+const clientFor=account=>collectiveClient(async body=>{
+ const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+account.token},body:JSON.stringify(body)});
+ const result=await response.json();if(!response.ok)throw Error('HTTP '+response.status);return result;
+});
 try{
  await call(null,{action:'agenda'},401);
  await call({token:'invalid'},{action:'agenda'},401);
@@ -82,8 +87,8 @@ try{
  await call(owner,{action:'accept',id:cid,offer_id:offers[0]},403);
  await call(a,{action:'accept',id:cid,offer_id:offers[1]},400);
  assert.equal((await call(a,{action:'accept',id:cid,offer_id:offers[0]},200)).status,'requested');
- assert.deepEqual((await call(a,{action:'agenda'},200)).entries,[]);
- assert.equal((await call(b,{action:'accept',id:cid,offer_id:offers[1]},200)).status,'confirmed');
+ assert.deepEqual(await clientFor(a).agenda(),[]);
+ assert.equal(await clientFor(b).accept(cid,offers[1]),'confirmed');
  for(const account of [a,b]){
   const {entries}=await call(account,{action:'agenda'},200);
   assert.equal(entries.length,1);assert.equal(Number(entries[0].source_id),cid);assert.equal(entries[0].source,'collective');
@@ -94,7 +99,7 @@ try{
   assert.ok((await account.client.from('space_permissions').select('id').limit(1)).error);
  }
  const version=Number(value(sql('SELECT version FROM union_engine_lab.commitment WHERE id='+cid)));
- assert.equal((await call(owner,{action:'cancel',id:cid,version},200)).status,'cancelled');
+ assert.equal(await clientFor(owner).cancel(cid,version),'cancelled');
  for(const account of [a,b])assert.deepEqual((await call(account,{action:'agenda'},200)).entries,[]);
  console.log('PASS: loopback HTTP, real Auth JWT, actor spoof denial, private invitation, atomic booking, personal agenda, cancellation');
 }finally{await new Promise(resolve=>server.close(resolve))}
