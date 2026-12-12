@@ -42,7 +42,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
   return <section aria-label="Découvrir les univers UNION" aria-roledescription="carrousel"
     className="relative isolate flex min-h-[min(780px,86svh)] flex-col justify-end overflow-hidden bg-ink text-white"
     onMouseEnter={()=>setPlaying(false)}
-    onFocusCapture={()=>setPlaying(false)}
+    onFocusCapture={e=>{if(!(e.target instanceof HTMLElement)||e.target.dataset.rotationControl!=='true')setPlaying(false);}}
     onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));}}}>
     <div className="absolute inset-0 -z-10" aria-hidden="true">
       <AnimatePresence initial={false}>
@@ -69,7 +69,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
           </div>
           <div className="flex items-center gap-2">
             <button type="button" aria-label="Univers précédent" onClick={()=>select(index-1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowLeft size={18}/></button>
-            <button type="button" aria-label={playing?'Mettre en pause le carrousel':'Lancer le carrousel'} onClick={()=>setPlaying(p=>!p)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white">{playing?<Pause size={17}/>:<Play size={17}/>}</button>
+            <button type="button" data-rotation-control="true" aria-label={playing?'Mettre en pause le carrousel':'Lancer le carrousel'} onClick={()=>setPlaying(p=>!p)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white">{playing?<Pause size={17}/>:<Play size={17}/>}</button>
             <button type="button" aria-label="Univers suivant" onClick={()=>select(index+1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowRight size={18}/></button>
           </div>
         </div>
