@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ExternalLink, Palette, Save } from 'lucide-react';
+import { Eye, Palette, Save, X } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
 import { useSpaces } from '../../contexts/SpacesContext';
 import SpaceEditor, { type SpaceBlock } from '../../components/SpaceEditor';
-import { Badge, Button, Card, Field, Input, Select, useToast } from '../../components/ui';
+import UniversalSite from '../../components/UniversalSite';
+import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
@@ -13,6 +13,22 @@ export default function ProMiniSite() {
   const [blocks, setBlocks] = useState<SpaceBlock[]>([]);
   const [saving, setSaving] = useState(false);
   const [loadedSpace, setLoadedSpace] = useState<number | null>(null);
+  const [previewSpaceId, setPreviewSpaceId] = useState<number | null>(null);
+  const previewOpen = Boolean(activeSpace && previewSpaceId === activeSpace.id && loadedSpace === activeSpace.id);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPreviewSpaceId(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [previewOpen]);
 
   const spaces = useMemo(
     () => [...(spacesData?.workspaces || []), ...(spacesData?.joinedWorkspaces || [])],
@@ -37,7 +53,7 @@ export default function ProMiniSite() {
   const profile = data?.profile;
 
   const saveVitrine = async () => {
-    if (!activeSpace) return;
+    if (!activeSpace || loadedSpace !== activeSpace.id) return;
     setSaving(true);
     try {
       await savePublication({
@@ -46,10 +62,10 @@ export default function ProMiniSite() {
         title: activeSpace.title,
         kind: 'site',
         content: { blocks },
-        visibility: 'public',
+        visibility: 'private',
       });
-      await updateSpace(activeSpace.id, { published: true });
-      toast('Vitrine enregistrée et publiée.');
+      if (activeSpace.published) await updateSpace(activeSpace.id, { published: false });
+      toast('Brouillon privé enregistré.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Enregistrement impossible.', 'error');
     } finally {
@@ -120,17 +136,12 @@ export default function ProMiniSite() {
                   </Field>
                   <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
                     <span className="text-[0.75rem] text-muted">Publication</span>
-                    <Badge tone={activeSpace.published ? 'sage' : 'neutral'}>
-                      {activeSpace.published ? 'En ligne' : 'Brouillon'}
-                    </Badge>
+                    <Badge tone="neutral">Privée · Test</Badge>
                   </div>
-                  {activeSpace.published && (
-                    <a href={`/u/${activeSpace.slug}`} target="_blank" rel="noreferrer">
-                      <Button variant="outline" size="sm" className="w-full" icon={<ExternalLink size={13} />}>
-                        Voir la vitrine
-                      </Button>
-                    </a>
-                  )}
+                  <Button variant="outline" size="sm" className="w-full" disabled={loadedSpace !== activeSpace.id} onClick={() => setPreviewSpaceId(activeSpace.id)} icon={<Eye size={13} />}>
+                    Voir la vitrine
+                  </Button>
+                  <p className="text-[0.72rem] leading-relaxed text-muted">Aperçu privé, sans publication sur Internet.</p>
                 </div>
               </Card>
             )}
@@ -142,13 +153,44 @@ export default function ProMiniSite() {
                 <h3 className="text-[1.05rem] font-extrabold uppercase tracking-[-0.03em]">
                   {activeSpace?.title || 'Vitrine'}
                 </h3>
-                <Button size="sm" onClick={saveVitrine} loading={saving} icon={<Save size={13} />}>
-                  Enregistrer & publier
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" disabled={!activeSpace || loadedSpace !== activeSpace.id} onClick={() => activeSpace && setPreviewSpaceId(activeSpace.id)} icon={<Eye size={13} />}>
+                    Prévisualiser
+                  </Button>
+                  <Button size="sm" onClick={saveVitrine} loading={saving} disabled={!activeSpace || loadedSpace !== activeSpace.id} icon={<Save size={13} />}>
+                    Enregistrer le brouillon
+                  </Button>
+                </div>
               </div>
-              <SpaceEditor blocks={blocks} onChange={setBlocks} />
+              {activeSpace && loadedSpace === activeSpace.id && <SpaceEditor key={activeSpace.id} blocks={blocks} onChange={setBlocks} />}
             </Card>
           </div>
+        </div>
+      )}
+
+      {previewOpen && activeSpace && (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label="Prévisualisation privée de la vitrine">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
+            <div>
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted">Prévisualisation privée</p>
+              <p className="text-sm font-semibold">{activeSpace.title} · Modifications en cours</p>
+            </div>
+            <Button autoFocus variant="outline" size="sm" onClick={() => setPreviewSpaceId(null)} icon={<X size={14} />}>
+              Retour à l’éditeur
+            </Button>
+          </div>
+          <UniversalSite
+            title={activeSpace.title}
+            branding={{ accent: typeof activeSpace.branding?.accent === 'string' ? activeSpace.branding.accent : undefined, font: typeof activeSpace.branding?.font === 'string' ? activeSpace.branding.font : undefined }}
+            vocabulary={activeSpace.vocabulary}
+            blocks={blocks}
+            identity={spacesData?.identity ? {
+              display_name: spacesData.identity.display_name,
+              headline: spacesData.identity.headline ?? undefined,
+              bio: spacesData.identity.bio ?? undefined,
+              city: spacesData.identity.city ?? undefined,
+            } : null}
+          />
         </div>
       )}
 
