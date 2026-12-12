@@ -1,0 +1,311 @@
+import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
+import { uploadFile } from '../lib/api';
+import { Button, Field, Input, Select, Textarea, useToast } from './ui';
+
+export interface SpaceBlock {
+  type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  image?: string;
+  cta?: string;
+  items?: { title: string; meta?: string; body?: string; image?: string }[];
+  email?: string;
+  address?: string;
+  url?: string;
+}
+
+const BLOCK_TYPES = [
+  { id: 'hero', label: 'Couverture' },
+  { id: 'intro', label: 'Présentation' },
+  { id: 'text', label: 'Texte' },
+  { id: 'list', label: 'Liste (prestations, projets…)' },
+  { id: 'gallery', label: 'Galerie' },
+  { id: 'agenda', label: 'Agenda' },
+  { id: 'video', label: 'Vidéo' },
+  { id: 'contact', label: 'Contact' },
+];
+
+interface Props {
+  blocks: SpaceBlock[];
+  onChange: (blocks: SpaceBlock[]) => void;
+}
+
+function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
+  if (type === 'hero') return { type, eyebrow: '', title: '', subtitle: '', cta: 'Découvrir' };
+  if (type === 'list' || type === 'gallery' || type === 'agenda') return { type, title: '', items: [] };
+  if (type === 'video') return { type, title: '', body: '', url: '' };
+  if (type === 'contact') return { type, title: 'Contact', email: '', address: '' };
+  return { type, title: '', body: '' };
+}
+
+/**
+ * Éditeur visuel de vitrine — aucun JSON demandé à l’utilisateur.
+ * Les mêmes qualités que l’éditeur de mini-site Mariage : textes, images,
+ * listes, thèmes et couleurs, avec réordonnancement.
+ */
+export default function SpaceEditor({ blocks, onChange }: Props) {
+  const { toast } = useToast();
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (blocks.length === 0) onChange([emptyBlock('hero')]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const update = (index: number, patch: Partial<SpaceBlock>) => {
+    const next = [...blocks];
+    next[index] = { ...next[index], ...patch };
+    onChange(next);
+  };
+
+  const move = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= blocks.length) return;
+    const next = [...blocks];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  const upload = async (file: File | undefined, index: number) => {
+    if (!file) return;
+    setUploading(`${index}`);
+    try {
+      const url = await uploadFile(file);
+      update(index, { image: url });
+      toast('Image téléversée.');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Téléversement impossible.', 'error');
+    } finally {
+      setUploading(null);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {blocks.map((block, index) => (
+        <div key={index} className="border border-line">
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-ivory/60 px-4 py-2.5">
+            <button
+              onClick={() => setOpenIndex(openIndex === index ? null : index)}
+              className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em]"
+            >
+              {openIndex === index ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              {BLOCK_TYPES.find((type) => type.id === block.type)?.label || block.type}
+            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => move(index, -1)}
+                className="grid h-7 w-7 place-items-center text-muted hover:bg-sand hover:text-ink"
+                aria-label="Monter"
+              >
+                <ChevronUp size={13} />
+              </button>
+              <button
+                onClick={() => move(index, 1)}
+                className="grid h-7 w-7 place-items-center text-muted hover:bg-sand hover:text-ink"
+                aria-label="Descendre"
+              >
+                <ChevronDown size={13} />
+              </button>
+              <button
+                onClick={() => onChange(blocks.filter((_, i) => i !== index))}
+                className="grid h-7 w-7 place-items-center text-muted hover:bg-red-50 hover:text-red-600"
+                aria-label="Supprimer le bloc"
+              >
+                <Trash2 size={13} />
+              </button>
+            </div>
+          </div>
+
+          {openIndex === index && (
+            <div className="space-y-4 p-4">
+              {block.type === 'hero' && (
+                <>
+                  <Field label="Sur-titre">
+                    <Input value={block.eyebrow || ''} onChange={(e) => update(index, { eyebrow: e.target.value })} />
+                  </Field>
+                  <Field label="Titre">
+                    <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
+                  </Field>
+                  <Field label="Sous-titre">
+                    <Input
+                      value={block.subtitle || ''}
+                      onChange={(e) => update(index, { subtitle: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Bouton">
+                    <Input value={block.cta || ''} onChange={(e) => update(index, { cta: e.target.value })} />
+                  </Field>
+                </>
+              )}
+
+              {(block.type === 'intro' || block.type === 'text') && (
+                <>
+                  <Field label="Titre">
+                    <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
+                  </Field>
+                  <Field label="Texte">
+                    <Textarea
+                      value={block.body || ''}
+                      onChange={(e) => update(index, { body: e.target.value })}
+                      rows={5}
+                    />
+                  </Field>
+                </>
+              )}
+
+              {(block.type === 'list' || block.type === 'agenda' || block.type === 'gallery') && (
+                <>
+                  <Field label="Titre">
+                    <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
+                  </Field>
+                  <div className="space-y-3">
+                    {(block.items || []).map((item, itemIndex) => (
+                      <div key={itemIndex} className="space-y-2 border border-line p-3">
+                        <Input
+                          value={item.title || ''}
+                          onChange={(e) => {
+                            const items = [...(block.items || [])];
+                            items[itemIndex] = { ...items[itemIndex], title: e.target.value };
+                            update(index, { items });
+                          }}
+                          placeholder="Intitulé"
+                        />
+                        {block.type !== 'gallery' && (
+                          <Input
+                            value={item.meta || ''}
+                            onChange={(e) => {
+                              const items = [...(block.items || [])];
+                              items[itemIndex] = { ...items[itemIndex], meta: e.target.value };
+                              update(index, { items });
+                            }}
+                            placeholder={block.type === 'agenda' ? 'Date' : 'Précision (durée, lieu…)'}
+                          />
+                        )}
+                        <div className="flex justify-end">
+                          <button
+                            onClick={() =>
+                              update(index, { items: (block.items || []).filter((_, i) => i !== itemIndex) })
+                            }
+                            className="grid h-7 w-7 place-items-center text-muted hover:bg-red-50 hover:text-red-600"
+                            aria-label="Supprimer l’item"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => update(index, { items: [...(block.items || []), { title: '' }] })}
+                      icon={<Plus size={13} />}
+                    >
+                      Ajouter un élément
+                    </Button>
+                  </div>
+                </>
+              )}
+
+              {block.type === 'video' && (
+                <>
+                  <Field label="Titre">
+                    <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
+                  </Field>
+                  <Field label="Description">
+                    <Input value={block.body || ''} onChange={(e) => update(index, { body: e.target.value })} />
+                  </Field>
+                  <Field label="Adresse de la vidéo" hint="YouTube, Vimeo ou fichier vidéo.">
+                    <Input value={block.url || ''} onChange={(e) => update(index, { url: e.target.value })} placeholder="https://" />
+                  </Field>
+                </>
+              )}
+
+              {block.type === 'contact' && (
+                <>
+                  <Field label="Titre">
+                    <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
+                  </Field>
+                  <Field label="E-mail">
+                    <Input value={block.email || ''} onChange={(e) => update(index, { email: e.target.value })} />
+                  </Field>
+                  <Field label="Adresse">
+                    <Input
+                      value={block.address || ''}
+                      onChange={(e) => update(index, { address: e.target.value })}
+                    />
+                  </Field>
+                </>
+              )}
+
+              {block.type !== 'contact' && block.type !== 'video' && (
+                <div className="space-y-2">
+                  <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink2">
+                    Image
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      value={block.image || ''}
+                      onChange={(e) => update(index, { image: e.target.value })}
+                      placeholder="/images/… ou https://…"
+                      className="flex-1"
+                    />
+                    <label className="inline-flex cursor-pointer items-center gap-2 border border-line bg-white px-3 py-2 text-[0.78rem] hover:border-clay hover:text-clay">
+                      {uploading === `${index}` ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <ImagePlus size={14} />
+                      )}
+                      Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => upload(e.target.files?.[0], index)}
+                      />
+                    </label>
+                  </div>
+                  {block.image && (
+                    <img src={block.image} alt="" className="h-32 w-full border border-line object-cover" />
+                  )}
+                </div>
+              )}
+
+              <div className="border-t border-line pt-4">
+                <span className="mb-2 block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink2">
+                  Type de bloc
+                </span>
+                <Select
+                  value={block.type}
+                  onChange={(e) => update(index, { type: e.target.value as SpaceBlock['type'] })}
+                >
+                  {BLOCK_TYPES.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        {BLOCK_TYPES.map((type) => (
+          <button
+            key={type.id}
+            onClick={() => onChange([...blocks, emptyBlock(type.id as SpaceBlock['type'])])}
+            className="inline-flex items-center gap-1.5 border border-dashed border-line px-3 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-ink2 transition-colors hover:border-clay hover:text-clay"
+          >
+            <Plus size={13} /> {type.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

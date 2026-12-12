@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { Check, Loader2 } from 'lucide-react';
+import SiteRenderer from '../components/SiteRenderer';
+import RsvpForm from '../components/RsvpForm';
+import { apiGet, apiSend } from '../lib/api';
+import { DEMO_MODE, DEMO_PUBLIC_BUNDLE } from '../lib/demo';
+import DemoBanner from '../components/DemoBanner';
+import type { PublicBundle } from '../lib/types';
+import { Button, ErrorState, Input, Spinner } from '../components/ui';
+
+export default function PublicSite() {
+  const { slug = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const inviteToken = searchParams.get('invite') || '';
+  const [bundle, setBundle] = useState<PublicBundle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [guestbook, setGuestbook] = useState({ author: '', body: '', email: '' });
+  const [guestbookState, setGuestbookState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [demo, setDemo] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const query = inviteToken
+        ? `?slug=${encodeURIComponent(slug)}&invite=${encodeURIComponent(inviteToken)}`
+        : `?slug=${encodeURIComponent(slug)}`;
+      const data = await apiGet<PublicBundle>(`/api/site${query}`);
+      setBundle(data);
+      setDemo(false);
+    } catch (err) {
+      // Aucune base de production configurée : on affiche la démonstration
+      // (données fictives), jamais un contenu simulé comme opérationnel.
+      if (slug === 'demonstration' || (err as { status?: number }).status === 503) {
+        setBundle(DEMO_PUBLIC_BUNDLE);
+        setDemo(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Mini-site introuvable.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [slug, inviteToken]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const sendGuestbook = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!guestbook.author.trim() || !guestbook.body.trim()) {
+      setGuestbookState('error');
+      return;
+    }
+    setGuestbookState('sending');
+    try {
+      await apiSend('/api/site', 'POST', { type: 'message', slug, ...guestbook });
+      setGuestbook({ author: '', body: '', email: '' });
+      setGuestbookState('sent');
+    } catch {
+      setGuestbookState('error');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-ivory">
+        <Spinner label="Chargement du mini-site…" />
+      </div>
+    );
+  }
+
+  if (error || !bundle) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-ivory p-6">
+        <div className="w-full max-w-md text-center">
+          <ErrorState message={error || 'Mini-site introuvable.'} onRetry={load} />
+          <a href="/" className="mt-6 inline-block text-[0.8rem] uppercase tracking-[0.16em] text-clay">
+            Retour à l’atelier
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  const guestbookForm = (
+    <form onSubmit={sendGuestbook} className="space-y-4">
+      {guestbookState === 'sent' ? (
+        <div className="flex items-center gap-3 rounded-none border border-sage/40 bg-sage/10 px-5 py-4 text-sm text-sage">
+          <Check size={16} /> Merci, votre mot est bien arrivé dans le livre d’or.
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              value={guestbook.author}
+              onChange={(e) => setGuestbook({ ...guestbook, author: e.target.value })}
+              placeholder="Votre prénom"
+              className="bg-white"
+            />
+            <Input
+              value={guestbook.email}
+              onChange={(e) => setGuestbook({ ...guestbook, email: e.target.value })}
+              placeholder="Votre e-mail (facultatif)"
+              className="bg-white"
+            />
+          </div>
+          <textarea
+            value={guestbook.body}
+            onChange={(e) => setGuestbook({ ...guestbook, body: e.target.value })}
+            rows={4}
+            placeholder="Votre mot pour les mariés…"
+            className="w-full rounded-none border border-line bg-white px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-clay"
+          />
+          {guestbookState === 'error' && (
+            <p className="text-xs text-red-600">Merci d’indiquer votre prénom et un message.</p>
+          )}
+          <Button type="submit" loading={guestbookState === 'sending'}>
+            {guestbookState === 'sending' ? <Loader2 size={14} /> : null}
+            Publier mon mot
+          </Button>
+        </>
+      )}
+    </form>
+  );
+
+  return (
+    <div>
+      {demo && <DemoBanner />}
+      {!bundle.wedding.published && (
+        <div className="bg-night px-4 py-2.5 text-center text-[0.72rem] uppercase tracking-[0.18em] text-white/85">
+          Mini-site en mode brouillon — visible uniquement par vous
+        </div>
+      )}
+      <SiteRenderer
+        wedding={bundle.wedding}
+        sections={bundle.sections}
+        schedule={bundle.schedule}
+        faqs={bundle.faqs}
+        rsvpForm={
+          <div>
+            {bundle.invite && (
+              <p className="mb-6 border border-line bg-sand px-4 py-3 text-[0.78rem] font-semibold uppercase tracking-[0.12em]">
+                Réponse de {bundle.invite.name} — vous pouvez la modifier à tout moment
+              </p>
+            )}
+            <RsvpForm
+              slug={slug}
+              token={inviteToken || bundle.invite?.token}
+              defaultName={bundle.invite?.name}
+              defaultEmail={bundle.invite?.email}
+            />
+          </div>
+        }
+        guestbookForm={guestbookForm}
+      />
+    </div>
+  );
+}
