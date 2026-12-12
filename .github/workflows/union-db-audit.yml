@@ -45,3 +45,7 @@ jobs:
         run: |
           docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge.sql
           docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge-test.sql
+      - name: Test additive collaboration candidate against closed access
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < scripts/audit-db/collaboration-candidate.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/collaboration-candidate-test.sql
