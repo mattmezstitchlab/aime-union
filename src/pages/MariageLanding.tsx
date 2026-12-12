@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, type Universe } from '../lib/universes';
+import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
 import {getUniverseExample} from '../lib/universeExamples';
 import {
   ArrowRight,
@@ -186,7 +186,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
       </header>
 
       <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <img src={wedding?'/images/hero.jpg':universe.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]" />
         <div className="gridlines gridlines-light" />
         <div className="grain" />

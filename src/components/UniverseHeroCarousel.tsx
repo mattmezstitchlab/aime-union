@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
+
+type HeroUniverse=Pick<Universe,'id'|'label'|'cover'|'signature'>;
+const SLIDE_DURATION=7000;
+const format=(n:number)=>String(n).padStart(2,'0');
+
+/** One carousel, driven by the existing universe catalogue. No private data. */
+export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse[]}) {
+  const [index,setIndex]=useState(0);
+  const reduceMotion=useReducedMotion();
+  const [playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [visible,setVisible]=useState(()=>!document.hidden);
+  const count=universes.length;
+  const current=universes[index%Math.max(1,count)];
+
+  useEffect(()=>{
+    const update=()=>setVisible(!document.hidden);
+    document.addEventListener('visibilitychange',update);
+    return ()=>document.removeEventListener('visibilitychange',update);
+  },[]);
+  useEffect(()=>{if(reduceMotion)setPlaying(false);},[reduceMotion]);
+  useEffect(()=>{
+    if(!playing||!visible||count<2)return;
+    const timer=window.setTimeout(()=>setIndex(i=>(i+1)%count),SLIDE_DURATION);
+    return ()=>window.clearTimeout(timer);
+  },[playing,visible,index,count]);
+  // Preload only the next image; do not download all twelve at once.
+  useEffect(()=>{
+    if(count<2)return;
+    const image=new window.Image();
+    image.src=universeHeroImage(universes[(index+1)%count]);
+  },[universes,index,count]);
+  function select(next:number){
+    setPlaying(false);
+    setIndex((next+count)%count);
+  }
+  if(!current)return null;
+  return <section aria-label="Découvrir les univers UNION" aria-roledescription="carrousel"
+    className="relative isolate flex min-h-[min(780px,86svh)] flex-col justify-end overflow-hidden bg-ink text-white"
+    onMouseEnter={()=>setPlaying(false)}
+    onFocusCapture={()=>setPlaying(false)}
+    onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));}}}>
+    <div className="absolute inset-0 -z-10" aria-hidden="true">
+      <AnimatePresence initial={false}>
+        <motion.img key={current.id} src={universeHeroImage(current)} alt="" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+          transition={{duration:reduceMotion?0:0.65}} className="absolute inset-0 h-full w-full object-cover" fetchPriority={index===0?'high':'auto'}/>
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.79)_0%,rgba(0,0,0,.52)_47%,rgba(0,0,0,.10)_100%)]"/>
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.68),transparent_44%)]"/>
+      <div className="gridlines gridlines-light"/>
+    </div>
+    <div className="mx-auto w-full max-w-[1500px] px-5 pb-8 pt-16 sm:px-8 sm:pt-24 lg:pb-10">
+      <p className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/85">Écosystème connecté · 12 univers</p>
+      <h1 className="max-w-[13ch] text-[clamp(2.8rem,8vw,7rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.055em]">Tout commence par un lien.</h1>
+      <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-white/90">Une identité. Plusieurs espaces. Plusieurs activités. Chaque univers est indépendant, chaque partage est choisi — et votre compte unique vous suit partout.</p>
+      <Link to="/espaces" className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">
+        Commencer mon espace <ArrowRight size={14}/>
+      </Link>
+      <div className="mt-10 border-t border-white/35 pt-6 sm:mt-14">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div aria-live={playing?'off':'polite'} aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index+1)+' sur '+format(count)}>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">Univers {format(index+1)} / {format(count)}</p>
+            <Link to={universeLandingPath(current.id)} className="mt-2 inline-flex items-center gap-3 text-2xl font-extrabold uppercase tracking-tight hover:underline sm:text-4xl">{current.label}<ArrowUpRight size={23}/></Link>
+            <p className="mt-1 text-sm text-white/90">{current.signature}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Univers précédent" onClick={()=>select(index-1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowLeft size={18}/></button>
+            <button type="button" aria-label={playing?'Mettre en pause le carrousel':'Lancer le carrousel'} onClick={()=>setPlaying(p=>!p)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white">{playing?<Pause size={17}/>:<Play size={17}/>}</button>
+            <button type="button" aria-label="Univers suivant" onClick={()=>select(index+1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowRight size={18}/></button>
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2" role="group" aria-label="Choisir un univers">
+          {universes.map((u,i)=><button type="button" key={u.id} onClick={()=>select(i)} aria-label={'Afficher '+u.label} aria-current={i===index?'true':undefined} title={u.label}
+            className="group min-w-0 py-2 text-left focus-visible:outline focus-visible:outline-white">
+            <span className={'block h-[3px] transition-colors '+(i===index?'bg-white':'bg-white/35 group-hover:bg-white/80')}/>
+            <span className={'mt-2 block truncate text-[0.55rem] font-semibold uppercase tracking-[0.04em] '+(i===index?'text-white':'text-white/75')}>{format(i+1)}<span className="hidden 2xl:inline"> · {u.label}</span></span>
+          </button>)}
+        </div>
+      </div>
+    </div>
+  </section>;
+}

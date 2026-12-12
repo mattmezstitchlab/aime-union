@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
+import UniverseHeroCarousel from '../components/UniverseHeroCarousel';
 import { useSpaces } from '../contexts/SpacesContext';
+import { useAuth } from '../contexts/AuthContext';
 import { UNIVERSES, universeLandingPath } from '../lib/universes';
 import MySpaces from '../components/MySpaces';
 
@@ -22,6 +24,7 @@ const ORDER = [
 
 export default function UniversalLanding() {
   const { data } = useSpaces();
+  const { user, loading } = useAuth();
 
   const universes = useMemo(
     () =>
@@ -49,61 +52,23 @@ export default function UniversalLanding() {
           <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">
             Union
           </Link>
-          <nav className="hidden items-center gap-8 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted md:flex">
-            <Link to="/mariage" className="transition-opacity hover:opacity-60">
-              Mariage
-            </Link>
-            <Link to={universeLandingPath("professionnel")} className="transition-opacity hover:opacity-60">
-              Professionnel
-            </Link>
-            {data && (
-              <Link to="/espaces" className="transition-opacity hover:opacity-60">
-                Mes espaces
-              </Link>
-            )}
+          <nav aria-label="Navigation principale" className="flex items-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
+            <a href="#univers" className="transition-opacity hover:opacity-60">Les univers</a>
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              to={data ? '/espaces' : '/connexion?next=/espaces'}
+              to={user ? '/espaces' : '/connexion?next=/espaces'}
               className="border border-ink bg-ink px-4 py-2.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#242422]"
             >
-              {data ? 'Mes espaces' : 'Se connecter'}
+              {loading ? 'Mon compte' : user ? 'Mes espaces' : 'Se connecter'}
             </Link>
           </div>
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
-        <div className="gridlines gridlines-light" />
-        <div className="relative mx-auto max-w-[1500px] px-5 pb-16 pt-24 sm:px-8 sm:pt-32">
-          <p className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-muted">
-            Écosystème connecté
-          </p>
-          <h1 className="max-w-[13ch] text-[3rem] font-extrabold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7rem]">
-            Tout commence par un lien.
-          </h1>
-          <p className="mt-8 max-w-2xl text-[1.02rem] leading-relaxed text-muted">
-            Une identité. Plusieurs espaces. Plusieurs activités. Chaque univers est indépendant, chaque
-            partage est choisi — et votre compte unique vous suit partout.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              to="/connexion?next=/espaces"
-              className="inline-flex items-center gap-2.5 bg-ink px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-transform hover:-translate-y-0.5"
-            >
-              Commencer mon espace <ArrowRight size={14} />
-            </Link>
-            <Link
-              to="/mariage"
-              className="inline-flex items-center gap-2.5 border border-line px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink"
-            >
-              L’atelier mariage
-            </Link>
-          </div>
-        </div>
-      </section>
+      <UniverseHeroCarousel universes={ordered} />
 
-      <section className="border-t border-line px-5 py-16 sm:px-8 sm:py-24">
+      <section id="univers" className="scroll-mt-6 border-t border-line px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -180,12 +145,7 @@ export default function UniversalLanding() {
         <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">Union</p>
           <div className="flex gap-6 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted">
-            <Link to="/mariage" className="hover:text-ink">
-              Mariage
-            </Link>
-            <Link to={universeLandingPath("professionnel")} className="hover:text-ink">
-              Professionnel
-            </Link>
+            <a href="#univers" className="hover:text-ink">Les univers</a>
             <Link to="/legal/confidentialite" className="hover:text-ink">
               Confidentialité
             </Link>
