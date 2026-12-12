@@ -1,4 +1,4 @@
-export const accountPaths=['/espaces','/plus','/agenda-personnel','/booking','/shop','/control','/pro','/studio','/apercu'] as const;
+export const accountPaths=['/espaces','/plus','/agenda-personnel','/booking','/shop','/control','/journal-studio','/pro','/studio','/apercu'] as const;
 export function isAccountPath(path:string){return accountPaths.some(p=>path===p||path.startsWith(p+'/'));}
 export function safeSpace(value:unknown){return typeof value==='string'&&/^[1-9][0-9]{0,14}$/.test(value)&&Number.isSafeInteger(Number(value))?value:null;}
 export function contextualRoute(path:string,space:string|null){return space&&['/booking','/shop'].includes(path)?path+'?space='+encodeURIComponent(space):path;}

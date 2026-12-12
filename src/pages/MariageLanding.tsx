@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
+import JournalSection from '../components/JournalSection';
 import type {PROFESSIONS} from '../lib/professionRegistry';
 import {
   ArrowRight,
@@ -56,39 +57,6 @@ const WEDDING_STEPS = [
     number: '03',
     title: 'Répondez & fêtez',
     text: 'Les réponses arrivent en direct, le plan de table se remplit, le budget reste sous contrôle.',
-  },
-];
-
-const WEDDING_JOURNAL = [
-  {
-    date: 'Mai 12, 2027',
-    title: 'Le menu définitif, validé avec le traiteur',
-    image: '/images/table.jpg',
-  },
-  {
-    date: 'Avr. 02, 2027',
-    title: 'Ce que l’on emporte (et ce qu’on laisse) pour la cérémonie',
-    image: '/images/ceremony.jpg',
-  },
-  {
-    date: 'Fév. 18, 2027',
-    title: 'Choisir un lieu qui tient dans une seule journée',
-    image: '/images/venue.jpg',
-  },
-  {
-    date: 'Jan. 05, 2027',
-    title: 'How to write invitations that people actually answer',
-    image: '/images/gallery-4.jpg',
-  },
-  {
-    date: 'Nov. 22, 2026',
-    title: 'Sixteen months out: the master checklist',
-    image: '/images/gallery-1.jpg',
-  },
-  {
-    date: 'Oct. 09, 2026',
-    title: 'Photographier un mariage sans le voler aux invités',
-    image: '/images/gallery-3.jpg',
   },
 ];
 
@@ -162,6 +130,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
               Outils
             </a>
             <a href="#minisite" className="transition-opacity hover:opacity-60">Exemple</a>
+            <a href="#journal" className="transition-opacity hover:opacity-60">Journal</a>
             <Link to={profession?"/metiers":"/univers"} className="transition-opacity hover:opacity-60">{profession?"Métiers":"Univers"}</Link>
             <a href="#methode" className="transition-opacity hover:opacity-60">
               Méthode
@@ -320,42 +289,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
         </div>
       </section>
 
-      {wedding && <section id="journal" className="bg-sand px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto max-w-[1500px]">
-          <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <h2 className="text-[2.6rem] font-extrabold uppercase leading-[0.88] tracking-[-0.05em] sm:text-[4.4rem]">
-                Le journal des mariés.
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:pt-3">
-              <p className="index-tag mb-4">[06]</p>
-              <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                Exemples de sujets éditoriaux pour préparer un mariage.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WEDDING_JOURNAL.map((post) => (
-              <article key={post.title} className="group">
-                <div className="overflow-hidden">
-                  <img
-                    src={post.image}
-                    alt=""
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                    style={{ filter: 'grayscale(0.14) contrast(1.04)' }}
-                  />
-                </div>
-                <p className="mt-4 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                  Sujet proposé
-                </p>
-                <h3 className="mt-2 text-[1.1rem] font-semibold leading-snug tracking-[-0.01em]">{post.title}</h3>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>}
+      <JournalSection kind={profession?'metiers':'univers'} id={profession?.id||universe.id}/>
 
       {!profession&&(wedding||universe.id==='professionnel'||universe.id==='artiste'||universe.id==='evenement')&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">LES MÉTIERS</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Des vitrines adaptées à chaque activité.</h2><p className="mt-2 text-sm text-muted">Découvrez les métiers et leurs informations essentielles.</p></div><Link to="/metiers" className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Explorer les métiers <ArrowRight size={14}/></Link></div></section>}
       {profession&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">UNION BOOKING · PILOTE PRIVÉ</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Préparez vos prestations.</h2><p className="mt-2 text-sm text-muted">Choisissez une prestation de votre métier et comparez vos créneaux. Aucune réservation publique.</p></div><Link to={bookingPath} className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Ouvrir Booking <ArrowRight size={14}/></Link></div></section>}

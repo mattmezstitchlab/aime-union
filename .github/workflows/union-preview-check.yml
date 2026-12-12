@@ -47,3 +47,4 @@ jobs:
         with:
           name: dependency-audit
           path: audit-*.json
+      - run: node --experimental-strip-types scripts/test-journal.mjs

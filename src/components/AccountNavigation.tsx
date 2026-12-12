@@ -3,7 +3,7 @@ import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,ShoppingBag,Activity,X,Search,House,Briefcase} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {backTarget,contextualRoute,isAccountPath,safeSpace} from '../lib/navigation';
-const links=[{path:'/',label:'Accueil',icon:House},{path:'/espaces',label:'Mes espaces',icon:LayoutGrid},{path:'/agenda-personnel',label:'Agenda personnel',icon:CalendarDays},{path:'/booking',label:'Booking',icon:CalendarCheck},{path:'/shop',label:'Shop',icon:ShoppingBag},{path:'/pro',label:'Atelier professionnel',icon:Briefcase},{path:'/studio',label:'Atelier mariage',icon:CalendarDays},{path:'/control',label:'État du système',icon:Activity}];
+const links=[{path:'/',label:'Accueil',icon:House},{path:'/espaces',label:'Mes espaces',icon:LayoutGrid},{path:'/agenda-personnel',label:'Agenda personnel',icon:CalendarDays},{path:'/booking',label:'Booking',icon:CalendarCheck},{path:'/shop',label:'Shop',icon:ShoppingBag},{path:'/pro',label:'Atelier professionnel',icon:Briefcase},{path:'/studio',label:'Atelier mariage',icon:CalendarDays},{path:'/journal-studio',label:'Studio Journal',icon:Briefcase},{path:'/control',label:'État du système',icon:Activity}];
 function Capsule(){
  const location=useLocation(),navigate=useNavigate();
  const [open,setOpen]=useState(false),[search,setSearch]=useState('');

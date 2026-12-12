@@ -18,6 +18,8 @@ import PersonalAgenda from './pages/PersonalAgenda';
 import Booking from './pages/Booking';
 import Shop from './pages/Shop';
 import Control from './pages/Control';
+import JournalArticle from './pages/JournalArticle';
+import JournalStudio from './pages/JournalStudio';
 import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
@@ -81,6 +83,8 @@ export default function App() {
               }
             />
             <Route path="/mariage" element={<MariageLanding />} />
+            <Route path="/journal/:kind/:id/:slug" element={<JournalArticle />} />
+            <Route path="/journal-studio" element={<ProtectedRoute><JournalStudio /></ProtectedRoute>} />
             <Route path="/connexion" element={<Login />} />
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
