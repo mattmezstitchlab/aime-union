@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
 import { uploadFile } from '../lib/api';
 import PrivateMediaImage from './PrivateMediaImage';
+import MediaLibraryPicker from './MediaLibraryPicker';
 import { Button, Field, Input, Select, Textarea, useToast } from './ui';
 
 export interface SpaceBlock {
@@ -176,6 +177,16 @@ export default function SpaceEditor({ blocks, onChange }: Props) {
                           }}
                           placeholder="Intitulé"
                         />
+                        {block.type === 'gallery' && (
+                          <div className="space-y-2">
+                            {item.image && <PrivateMediaImage src={item.image} alt="" className="h-28 w-full object-cover" />}
+                            <MediaLibraryPicker onSelect={(image) => {
+                              const items = [...(block.items || [])];
+                              items[itemIndex] = { ...items[itemIndex], image };
+                              update(index, { items });
+                            }} />
+                          </div>
+                        )}
                         {block.type !== 'gallery' && (
                           <Input
                             value={item.meta || ''}
@@ -270,6 +281,9 @@ export default function SpaceEditor({ blocks, onChange }: Props) {
                       />
                     </label>
                   </div>
+                  {(block.type === 'hero' || block.type === 'intro') && (
+                    <MediaLibraryPicker onSelect={(image) => update(index, { image })} />
+                  )}
                   {block.image && (
                     <PrivateMediaImage src={block.image} alt="" className="h-32 w-full border border-line object-cover" />
                   )}
