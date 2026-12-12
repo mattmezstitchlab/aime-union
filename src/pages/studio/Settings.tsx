@@ -226,7 +226,7 @@ export default function Settings() {
             </Button>
           </div>
           <p className="mt-3 text-[0.78rem] leading-relaxed text-muted">
-            Un nouveau projet repart avec un mini-site complet (sections, programme, invitation types) :
+            Un nouveau projet repart avec douze sections de mini-site et des listes vierges :
             vos données actuelles ne sont pas modifiées.
           </p>
         </Card>

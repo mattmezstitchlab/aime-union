@@ -12,18 +12,6 @@ function ipOf(req) {
   return req.headers['x-real-ip'] || 'local';
 }
 
-/**
- * Un mini-site en brouillon n’est visible que par les mariés (jeton porteur).
- * On répond 404 afin de ne pas révéler l’existence du projet.
- */
-async function canReadDraft(supabase, wedding, req) {
-  const raw = req.headers.authorization || '';
-  const token = raw.replace('Bearer ', '').trim();
-  if (!token) return false;
-  const user = await resolveUser(supabase, token);
-  return Boolean(user && user.id === wedding.user_id);
-}
-
 export default async function handler(req, res) {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -42,11 +30,10 @@ export default async function handler(req, res) {
       if (!slug) return res.status(400).json({ error: 'Slug manquant.' });
 
       let wedding = null;
-      let owner = false;
       if (user && scoped) {
         const {data,error} = await scoped.from('weddings').select('*').eq('slug',slug).eq('user_id',user.id).limit(1);
         if (error) throw error;
-        if (data?.length) { wedding=data[0]; owner=true; supabase=scoped; }
+        if (data?.length) { wedding=data[0]; supabase=scoped; }
       }
       if (!wedding && service) {
         const {data,error} = await service.from('weddings').select('*').eq('slug',slug).eq('published',true).limit(1);

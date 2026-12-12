@@ -246,22 +246,24 @@ export default async function handler(req, res) {
       let wedding = null;
 
       if (wanted) {
-        const { data } = await db
+        const { data,error } = await db
           .from('weddings')
           .select('*')
           .eq('user_id', user.id)
           .eq('slug', wanted)
           .limit(1);
+        if (error) throw error;
         wedding = data && data[0] ? data[0] : null;
       }
 
       if (!wedding) {
-        const { data } = await db
+        const { data,error } = await db
           .from('weddings')
           .select('*')
           .eq('user_id', user.id)
           .order('id', { ascending: true })
           .limit(1);
+        if (error) throw error;
         wedding = data && data[0] ? data[0] : null;
       }
 
@@ -298,7 +300,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ wedding: data[0] });
     }
 
-    const table = RESOURCE_TABLES[resource];
+    const table = Object.hasOwn(RESOURCE_TABLES,resource) ? RESOURCE_TABLES[resource] : null;
     if (!table) return res.status(400).json({ error: 'Ressource inconnue.' });
 
     const { data: owned, error: ownedError } = await db

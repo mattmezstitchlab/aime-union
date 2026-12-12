@@ -17,7 +17,7 @@ export const DEMO_MODE = {
   disabledServices: [
     'Réponses RSVP (base de données)',
     'Livre d’or et messages',
-    'Espaces de travail et permissions',
+    'Aucun accès à un espace personnel depuis la démonstration',
     'Envoi d’e-mails (aucun service SMTP connecté)',
     'Paiements et marketplace (hors périmètre)',
   ],
