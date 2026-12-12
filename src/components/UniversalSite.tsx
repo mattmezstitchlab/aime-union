@@ -1,4 +1,5 @@
 import { ArrowRight, Mail, MapPin } from 'lucide-react';
+import PrivateMediaImage from './PrivateMediaImage';
 
 export interface UniversalBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
@@ -15,6 +16,7 @@ export interface UniversalBlock {
 }
 
 interface Props {
+  privateMedia?: boolean;
   title: string;
   subtitle?: string;
   identity?: { display_name?: string; headline?: string; bio?: string; city?: string } | null;
@@ -59,7 +61,9 @@ export default function UniversalSite({
   blocks,
   vocabulary,
   publications = [],
+  privateMedia = false,
 }: Props) {
+  const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
 
   return (
@@ -97,7 +101,7 @@ export default function UniversalSite({
           case 'hero':
             return (
               <section key={index} className="relative flex min-h-[62vh] items-end overflow-hidden bg-night">
-                {block.image && <img src={block.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                {block.image && <Image src={block.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
                 <div className="gridlines gridlines-light" />
                 <div className="grain" />
                 <div className="relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8">
@@ -134,7 +138,7 @@ export default function UniversalSite({
                   <div className="lg:col-span-6">
                     <p className="max-w-2xl text-[1.02rem] leading-relaxed text-muted">{block.body}</p>
                     {block.image && (
-                      <img src={block.image} alt="" className="mt-10 aspect-[4/3] w-full object-cover" />
+                      <Image src={block.image} alt="" className="mt-10 aspect-[4/3] w-full object-cover" />
                     )}
                   </div>
                 </div>
@@ -151,7 +155,7 @@ export default function UniversalSite({
                       <figure key={itemIndex}>
                         <div className="aspect-[4/3] overflow-hidden">
                           {item.image && (
-                            <img
+                            <Image
                               src={item.image}
                               alt=""
                               className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"

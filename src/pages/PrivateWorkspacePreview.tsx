@@ -21,7 +21,7 @@ export default function PrivateWorkspacePreview() {
         <p className="text-sm font-semibold">Aperçu privé · Version enregistrée · {space.title}</p>
         <Link to="/espaces" className="border border-line px-4 py-2 text-xs font-semibold uppercase">Retour à mes espaces</Link>
       </div>
-      <UniversalSite title={space.title} blocks={blocks} vocabulary={space.vocabulary}
+      <UniversalSite privateMedia title={space.title} blocks={blocks} vocabulary={space.vocabulary}
         branding={{ accent: typeof space.branding?.accent === 'string' ? space.branding.accent : undefined, font: typeof space.branding?.font === 'string' ? space.branding.font : undefined }} />
     </div>
   );

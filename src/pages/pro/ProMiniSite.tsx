@@ -180,6 +180,7 @@ export default function ProMiniSite() {
             </Button>
           </div>
           <UniversalSite
+            privateMedia
             title={activeSpace.title}
             branding={{ accent: typeof activeSpace.branding?.accent === 'string' ? activeSpace.branding.accent : undefined, font: typeof activeSpace.branding?.font === 'string' ? activeSpace.branding.font : undefined }}
             vocabulary={activeSpace.vocabulary}

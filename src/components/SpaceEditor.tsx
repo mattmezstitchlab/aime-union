@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
 import { uploadFile } from '../lib/api';
+import PrivateMediaImage from './PrivateMediaImage';
 import { Button, Field, Input, Select, Textarea, useToast } from './ui';
 
 export interface SpaceBlock {
@@ -270,7 +271,7 @@ export default function SpaceEditor({ blocks, onChange }: Props) {
                     </label>
                   </div>
                   {block.image && (
-                    <img src={block.image} alt="" className="h-32 w-full border border-line object-cover" />
+                    <PrivateMediaImage src={block.image} alt="" className="h-32 w-full border border-line object-cover" />
                   )}
                 </div>
               )}
