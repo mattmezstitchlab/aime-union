@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, CalendarClock, CheckCircle2, Mail } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
@@ -14,11 +13,11 @@ export default function ProDashboard() {
   const confirmed = data.missions.filter((mission) => mission.status === 'confirmed');
   const needsAction = data.missions.filter((mission) => mission.status === 'invited');
 
-  const weddingById = useMemo(() => {
+  const weddingById = (() => {
     const map = new Map<number, (typeof data.weddings)[number]>();
     data.weddings.forEach((wedding) => map.set(wedding.id, wedding));
     return map;
-  }, [data.weddings]);
+  })();
 
   return (
     <div className="space-y-8">

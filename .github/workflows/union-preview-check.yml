@@ -36,3 +36,4 @@ jobs:
       - run: node --experimental-strip-types scripts/test-control-registry.mjs
       - run: node scripts/test-invitation-secret.mjs
       - run: node scripts/test-backup-codec.mjs
+      - run: node scripts/test-private-media.mjs

@@ -211,7 +211,7 @@ drop policy if exists public_read_publications on publications;
 create policy public_read_publications on publications
   for select to anon, authenticated
   using (
-    visibility = 'public' and kind <> 'booking-offer'
+    visibility = 'public' and kind not in ('booking-offer','shop-resource')
     and exists (select 1 from public.workspaces w where w.id = publications.workspace_id and w.published = true)
   );
 

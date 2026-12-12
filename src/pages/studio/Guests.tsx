@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Copy, Download, Pencil, Plus, Search, Trash2, UserPlus, Users } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import type { Guest, GuestStatus } from '../../lib/types';
@@ -41,7 +41,7 @@ export default function Guests() {
   if (!bundle || !wedding) return null;
   const { guests, tables } = bundle;
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const term = search.trim().toLowerCase();
     return guests.filter((guest) => {
       const matchStatus = filter === 'all' || guest.status === filter;
@@ -52,7 +52,7 @@ export default function Guests() {
         (guest.group_name || '').toLowerCase().includes(term);
       return matchStatus && matchTerm;
     });
-  }, [guests, search, filter]);
+  })();
 
   const stats = {
     total: guests.length,

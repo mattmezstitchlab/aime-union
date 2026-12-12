@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ExternalLink, ImagePlus, Lightbulb, Plus, Trash2 } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import { uploadFile } from '../../lib/api';
@@ -22,10 +22,7 @@ export default function Ideas() {
   if (!bundle) return null;
   const { inspirations } = bundle;
 
-  const categories = useMemo(
-    () => ['Toutes', ...Array.from(new Set(inspirations.map((item) => item.category || 'Inspiration')))],
-    [inspirations],
-  );
+  const categories = ['Toutes', ...Array.from(new Set(inspirations.map((item) => item.category || 'Inspiration')))];
 
   const filtered = filter === 'Toutes' ? inspirations : inspirations.filter((item) => item.category === filter);
 

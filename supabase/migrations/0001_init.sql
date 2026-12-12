@@ -347,9 +347,7 @@ drop policy if exists public_insert_messages on messages;
 -- Public guestbook writes must pass through the gated server API.
 
 drop policy if exists public_read_media on media;
-create policy public_read_media on media
-  for select to anon, authenticated
-  using (exists (select 1 from public.weddings w where w.id = media.wedding_id and w.published = true));
+-- Media is private in the pilot. Publishing a wedding does not publish its images.
 
 -- 5. Les messages d’espace de travail ne sont jamais publics.
 drop policy if exists public_read_wedding_messages on wedding_messages;

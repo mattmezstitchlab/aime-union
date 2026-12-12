@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Plus, Trash2, Wallet } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import type { BudgetItem } from '../../lib/types';
@@ -21,14 +21,14 @@ export default function Budget() {
   if (!bundle) return null;
   const { budget } = bundle;
 
-  const totals = useMemo(() => {
+  const totals = (() => {
     const planned = budget.reduce((sum, item) => sum + Number(item.planned || 0), 0);
     const actual = budget.reduce((sum, item) => sum + Number(item.actual || 0), 0);
     const paid = budget.filter((item) => item.paid).reduce((sum, item) => sum + Number(item.actual || 0), 0);
     return { planned, actual, paid };
-  }, [budget]);
+  })();
 
-  const byCategory = useMemo(() => {
+  const byCategory = (() => {
     const map = new Map<string, { planned: number; actual: number }>();
     budget.forEach((item) => {
       const current = map.get(item.category) || { planned: 0, actual: 0 };
@@ -38,7 +38,7 @@ export default function Budget() {
       });
     });
     return Array.from(map.entries());
-  }, [budget]);
+  })();
 
   const openCreate = () => {
     setEditing(null);
