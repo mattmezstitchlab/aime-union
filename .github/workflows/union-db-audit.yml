@@ -53,3 +53,7 @@ jobs:
         run: bash scripts/audit-db/stock-concurrency.sh ${{ job.services.postgres.id }}
       - name: Test financial ledger and concurrent capture in isolated lab
         run: bash scripts/audit-db/pay-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test cross-module booking stock and financial lifecycle
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/connect-lab.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/connect-test.sql
