@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, type Universe } from '../lib/universes';
+import {getUniverseExample} from '../lib/universeExamples';
 import {
   ArrowRight,
   CalendarDays,
@@ -125,6 +126,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
   const wedding=universe.id==='mariage';
   const destination=universeStartPath(universe.id);
   const example=universeExamplePath(universe.id);
+  const exampleContent=getUniverseExample(universe);
   const tools=wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
   const steps=wedding?WEDDING_STEPS:[
     {number:'01',title:'Créez votre espace',text:'Connectez-vous avec votre compte UNION. Nommez votre espace dans cet univers.'},
@@ -383,10 +385,10 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
               <ArrowRight size={14} />
             </Link>
           </div>:<div className="border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3"><span className="index-tag">{universe.label} · Exemple fictif</span><span className="text-muted">•••</span></div>
+            <div className="flex items-center justify-between border-b border-line px-4 py-3"><span className="index-tag">{exampleContent?.title||universe.label} · Exemple fictif</span><span className="text-muted">•••</span></div>
             <img src={universe.cover} alt="" className="aspect-[16/9] w-full object-cover"/>
             <div className="p-5"><h3 className="text-2xl font-extrabold uppercase tracking-tight">{universe.signature}</h3>
-              {(universe.blocks||[]).filter(b=>b.type!=='hero').slice(0,4).map((b,i)=><div key={i} className="mt-3 border-t border-line pt-3 text-sm font-medium">{String(b.title||'Rubrique')}</div>)}
+              {(exampleContent?.blocks||[]).filter(b=>b.type!=='hero').slice(0,4).map((b,i)=><div key={i} className="mt-3 border-t border-line pt-3 text-sm font-medium">{String(b.title||'Rubrique')}</div>)}
             </div>
             <Link to={example} className="flex items-center justify-between bg-ink px-5 py-4 text-white"><span className="text-xs font-semibold uppercase tracking-widest">Explorer cet exemple</span><ArrowRight size={14}/></Link>
           </div>}

@@ -1,4 +1,5 @@
-import { ArrowRight, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Check } from 'lucide-react';
+import {useState} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
 
 export interface UniversalBlock {
@@ -17,6 +18,7 @@ export interface UniversalBlock {
 
 interface Props {
   privateMedia?: boolean;
+  demo?: boolean;
   editing?: { selected: number | null; onSelect: (index: number) => void };
   title: string;
   subtitle?: string;
@@ -63,10 +65,13 @@ export default function UniversalSite({
   vocabulary,
   publications = [],
   privateMedia = false,
+  demo = false,
   editing,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
+  const [choice,setChoice]=useState('');
+  const [simulated,setSimulated]=useState(false);
 
   return (
     <div
@@ -77,6 +82,7 @@ export default function UniversalSite({
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <span className="text-[0.95rem] font-extrabold uppercase tracking-[-0.03em]">{title}</span>
           <nav className="hidden items-center gap-7 md:flex">
+            {demo && blocks.filter(b=>['intro','list','gallery','agenda'].includes(b.type)).map(b=><a key={b.type} href={'#demo-'+b.type} className="text-[0.66rem] font-semibold uppercase tracking-wide text-muted hover:text-ink">{({intro:'Présentation',list:'Découvrir',gallery:'Galerie',agenda:'Programme'} as Record<string,string>)[b.type]}</a>)}
             {publications.slice(0, 5).map((publication) => (
               <a
                 key={publication.id}
@@ -92,7 +98,7 @@ export default function UniversalSite({
             className="border px-4 py-2.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-white"
             style={{ background: accent }}
           >
-            Contacter
+            {demo?'Simuler une demande':'Contacter'}
           </a>
         </div>
       </header>
@@ -105,6 +111,7 @@ export default function UniversalSite({
             return (
               <section key={index} className="relative flex min-h-[62vh] items-end overflow-hidden bg-night">
                 {block.image && <Image src={block.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                {demo && <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"/>}
                 <div className="gridlines gridlines-light" />
                 <div className="grain" />
                 <div className="relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8">
@@ -121,7 +128,7 @@ export default function UniversalSite({
                   )}
                   {block.cta && (
                     <a
-                      href="#contact"
+                      href={demo?'#demo-list':'#contact'}
                       className="mt-8 inline-flex items-center gap-2 bg-white px-6 py-3.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink"
                     >
                       {block.cta} <ArrowRight size={14} />
@@ -157,6 +164,7 @@ export default function UniversalSite({
                     {(block.items || []).map((item, itemIndex) => (
                       <figure key={itemIndex}>
                         <div className="aspect-[4/3] overflow-hidden">
+                          {demo&&!item.image&&<div className="flex h-full flex-col justify-between p-6 text-white" style={{background:itemIndex%2?'#222b35':'#665b4f'}}><span className="text-xs uppercase tracking-widest">Collection · 0{itemIndex+1}</span><span className="text-3xl font-extrabold uppercase leading-none tracking-tight">{item.title}</span><span className="text-xs opacity-70">Composition éditoriale</span></div>}
                           {item.image && (
                             <Image
                               src={item.image}
@@ -167,6 +175,7 @@ export default function UniversalSite({
                         </div>
                         <figcaption className="mt-3 border-t border-line pt-2 text-[0.84rem] font-medium">
                           {item.title}
+                          {demo&&item.body&&<p className="mt-2 text-sm font-normal text-muted">{item.body}</p>}
                         </figcaption>
                       </figure>
                     ))}
@@ -190,7 +199,13 @@ export default function UniversalSite({
               <section key={index} className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || ''} font={branding?.font} />
-                  <ul className="mt-8">
+                  {demo?<div className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
+                    {(block.items||[]).map((item,i)=><article key={i} className="flex flex-col bg-white p-6 sm:p-8">
+                      <p className="index-tag">0{i+1} · {item.meta}</p><h3 className="mt-5 text-2xl font-extrabold tracking-tight">{item.title}</h3>
+                      <p className="mt-4 flex-1 text-sm leading-relaxed text-muted">{item.body}</p>
+                      <a href="#contact" className="mt-8 flex items-center justify-between border-t border-line pt-4 text-xs font-bold uppercase" onClick={()=>{setChoice(item.title);setSimulated(false)}}>Choisir pour l’essai <ArrowRight size={14}/></a>
+                    </article>)}
+                  </div>:<ul className="mt-8">
                     {(block.items || []).map((item, itemIndex) => (
                       <li
                         key={itemIndex}
@@ -207,7 +222,7 @@ export default function UniversalSite({
                         )}
                       </li>
                     ))}
-                  </ul>
+                  </ul>}
                 </div>
               </section>
             );
@@ -220,7 +235,7 @@ export default function UniversalSite({
                   <ul className="mt-8">
                     {(block.items || []).map((item, itemIndex) => (
                       <li key={itemIndex} className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line py-4">
-                        <span className="text-[0.95rem] font-medium">{item.title}</span>
+                        <div><span className="text-[0.95rem] font-medium">{item.title}</span>{demo&&item.body&&<p className="mt-1 text-sm text-muted">{item.body}</p>}</div>
                         <span className="text-[0.78rem] uppercase tracking-[0.12em] text-muted">{item.meta}</span>
                       </li>
                     ))}
@@ -268,7 +283,13 @@ export default function UniversalSite({
               <section key={index} id="contact" className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || 'Contact'} font={branding?.font} />
-                  <div className="mt-8 grid gap-px border-t border-line sm:grid-cols-2">
+                  {demo?<div className="mt-8 max-w-2xl border border-line bg-sand p-6 sm:p-8">
+                    <p className="text-sm leading-relaxed">{block.body}</p>
+                    <label className="mt-6 block text-xs font-bold uppercase tracking-widest" htmlFor="demo-choice">Choisir un sujet</label>
+                    <select id="demo-choice" className="mt-2 w-full border border-line bg-white p-3 text-sm" value={choice} onChange={e=>{setChoice(e.target.value);setSimulated(false)}}><option value="">Sélectionnez une proposition</option>{(block.items||[]).map(i=><option key={i.title}>{i.title}</option>)}</select>
+                    <button type="button" disabled={!choice} className="mt-4 bg-ink px-5 py-3 text-xs font-bold uppercase text-white disabled:opacity-40" onClick={()=>setSimulated(true)}>Simuler la demande</button>
+                    {simulated&&<p role="status" className="mt-4 flex items-center gap-2 text-sm"><Check size={16}/> Simulation : {choice}. Aucun envoi ni enregistrement.</p>}
+                  </div>:<div className="mt-8 grid gap-px border-t border-line sm:grid-cols-2">
                     <div className="border-b border-r border-line px-5 py-6">
                       <p className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
                         <Mail size={14} /> E-mail
@@ -283,12 +304,13 @@ export default function UniversalSite({
                         {block.address || organization?.city || identity?.city || ''}
                       </p>
                     </div>
-                  </div>
+                  </div>}
                 </div>
               </section>
             );
         }
         };
+        if (demo) return <div key={index} id={block.type==='contact'?undefined:'demo-'+block.type} className="scroll-mt-6">{renderBlock()}</div>;
         if (!editing) return renderBlock();
         return (
           <div key={index} className={`relative border-2 ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
