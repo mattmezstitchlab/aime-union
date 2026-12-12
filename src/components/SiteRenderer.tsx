@@ -27,6 +27,7 @@ interface SiteRendererProps {
   rsvpForm?: ReactNode;
   guestbookForm?: ReactNode;
   preview?: boolean;
+  demo?: boolean;
 }
 
 const ICONS: Record<string, ReactNode> = {
@@ -92,6 +93,7 @@ export default function SiteRenderer({
   rsvpForm,
   guestbookForm,
   preview = false,
+  demo = false,
 }: SiteRendererProps) {
   const theme = getTheme(wedding.theme);
   const ordered = useMemo(
@@ -162,7 +164,7 @@ export default function SiteRenderer({
             className="rounded-none px-5 py-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-white"
             style={{ background: 'var(--accent)' }}
           >
-            Confirmer
+            {demo?'Essayer le RSVP':'Confirmer'}
           </button>
         </div>
       </header>
@@ -209,7 +211,7 @@ export default function SiteRenderer({
                   <div className="mt-9 flex flex-wrap items-center gap-3">
                     {t('cta') && (
                       <button
-                        onClick={() => scrollTo('rsvp')}
+                        onClick={() => scrollTo(demo?'intro':'rsvp')}
                         className="inline-flex items-center gap-2.5 bg-white px-7 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85"
                       >
                         {t('cta')} <ArrowRight size={14} />
@@ -611,7 +613,7 @@ export default function SiteRenderer({
                     </div>
                     <div className="lg:col-span-7">
                       {items.map((item, index) => (
-                        <a
+                        demo ? <div key={index} className="flex items-center gap-4 border-t border-line py-6 last:border-b"><Gift size={16}/><span>{item.label}</span><span className="ml-auto text-xs text-muted">Exemple</span></div> : <a
                           key={index}
                           href={item.url || '#'}
                           target="_blank"
@@ -670,7 +672,7 @@ export default function SiteRenderer({
                           <p className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--muted)' }}>
                             {item.icon} {item.label}
                           </p>
-                          {item.href ? (
+                          {item.href && !demo ? (
                             <a href={item.href} className="mt-3 block text-[0.95rem] font-medium hover:underline">
                               {item.value}
                             </a>
@@ -709,6 +711,7 @@ export default function SiteRenderer({
             ))}
           </div>
         </div>
+          {demo && <div className="mx-auto mt-8 flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white/70"><span>Exemple fictif conçu avec UNION · aucun envoi ni paiement.</span><a className="underline" href="/mariage">Retour à l’atelier mariage</a><a className="underline" href="/studio">Créer mon mariage</a></div>}
       </footer>
 
       {preview && (

@@ -5,7 +5,7 @@ import SiteRenderer from '../components/SiteRenderer';
 import RsvpForm from '../components/RsvpForm';
 import { apiGet, apiSend } from '../lib/api';
 import { DEMO_PUBLIC_BUNDLE } from '../lib/demo';
-import DemoBanner from '../components/DemoBanner';
+import WeddingExampleInteractions from '../components/WeddingExampleInteractions';
 import type { PublicBundle } from '../lib/types';
 import { Button, ErrorState, Input, Spinner } from '../components/ui';
 
@@ -45,6 +45,7 @@ export default function PublicSite() {
 
   const sendGuestbook = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (demo || slug==='demonstration' || !bundle?.publicEnabled || !bundle.wedding.published) return;
     if (!guestbook.author.trim() || !guestbook.body.trim()) {
       setGuestbookState('error');
       return;
@@ -123,18 +124,18 @@ export default function PublicSite() {
 
   return (
     <div>
-      {demo && <><DemoBanner /><div className="p-4 text-center"><a className="underline text-sm" href="/mariage">Retour à l’atelier mariage</a></div></>}
       {!demo && (!bundle.wedding.published || !bundle.publicEnabled) && (
         <div className="bg-night px-4 py-2.5 text-center text-[0.72rem] uppercase tracking-[0.18em] text-white/85">
           Mini-site en mode brouillon — visible uniquement par vous
         </div>
       )}
       <SiteRenderer
+        demo={demo}
         wedding={bundle.wedding}
         sections={bundle.sections}
         schedule={bundle.schedule}
         faqs={bundle.faqs}
-        rsvpForm={demo || !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">{demo ? 'Exemple de réponse : aucun envoi ni donnée collectée.' : 'Aperçu privé : les réponses invités ne sont pas ouvertes.'}</p> :
+        rsvpForm={demo ? <WeddingExampleInteractions kind="rsvp"/> : !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">Aperçu privé : les réponses invités ne sont pas ouvertes.</p> :
           <div>
             {bundle.invite && (
               <p className="mb-6 border border-line bg-sand px-4 py-3 text-[0.78rem] font-semibold uppercase tracking-[0.12em]">
@@ -149,7 +150,7 @@ export default function PublicSite() {
             />
           </div>
         }
-        guestbookForm={demo || !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">Livre d’or en aperçu, aucun envoi.</p> : guestbookForm}
+        guestbookForm={demo ? <WeddingExampleInteractions kind="guestbook"/> : !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">Livre d’or en aperçu, aucun envoi.</p> : guestbookForm}
       />
     </div>
   );

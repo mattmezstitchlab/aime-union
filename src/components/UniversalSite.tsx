@@ -3,7 +3,8 @@ import {useState} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
 
 export interface UniversalBlock {
-  type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
+  type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video' | 'faq';
+  layout?: 'editorial' | 'cards' | 'timeline';
   eyebrow?: string;
   title?: string;
   body?: string;
@@ -82,7 +83,7 @@ export default function UniversalSite({
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <span className="text-[0.95rem] font-extrabold uppercase tracking-[-0.03em]">{title}</span>
           <nav className="hidden items-center gap-7 md:flex">
-            {demo && blocks.filter(b=>['intro','list','gallery','agenda'].includes(b.type)).map(b=><a key={b.type} href={'#demo-'+b.type} className="text-[0.66rem] font-semibold uppercase tracking-wide text-muted hover:text-ink">{({intro:'Présentation',list:'Découvrir',gallery:'Galerie',agenda:'Programme'} as Record<string,string>)[b.type]}</a>)}
+            {demo && blocks.filter((b,i)=>['intro','list','gallery','agenda'].includes(b.type)&&blocks.findIndex(x=>x.type===b.type)===i).map(b=><a key={b.type} href={'#demo-'+b.type} className="text-[0.66rem] font-semibold uppercase tracking-wide text-muted hover:text-ink">{({intro:'Présentation',list:'Découvrir',gallery:'Galerie',agenda:'Programme'} as Record<string,string>)[b.type]}</a>)}
             {publications.slice(0, 5).map((publication) => (
               <a
                 key={publication.id}
@@ -140,13 +141,13 @@ export default function UniversalSite({
 
           case 'intro':
             return (
-              <section key={index} className="px-5 py-16 sm:px-8 sm:py-24">
+              <section key={index} className={demo?'px-5 py-12 sm:px-8 sm:py-16':'px-5 py-16 sm:px-8 sm:py-24'}>
                 <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-12">
                   <div className="lg:col-span-6">
                     <SectionHead index={key} title={block.title || ''} font={branding?.font} />
                   </div>
                   <div className="lg:col-span-6">
-                    <p className="max-w-2xl text-[1.02rem] leading-relaxed text-muted">{block.body}</p>
+                    <p className="max-w-2xl whitespace-pre-line text-[1.02rem] leading-relaxed text-muted">{block.body}</p>
                     {block.image && (
                       <Image src={block.image} alt="" className="mt-10 aspect-[4/3] w-full object-cover" />
                     )}
@@ -199,11 +200,13 @@ export default function UniversalSite({
               <section key={index} className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || ''} font={branding?.font} />
+                  {demo&&block.body&&<p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted">{block.body}</p>}
                   {demo?<div className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
                     {(block.items||[]).map((item,i)=><article key={i} className="flex flex-col bg-white p-6 sm:p-8">
+                      {item.image&&<Image src={item.image} alt="" className="mb-5 aspect-[16/10] w-full object-cover"/>}
                       <p className="index-tag">0{i+1} · {item.meta}</p><h3 className="mt-5 text-2xl font-extrabold tracking-tight">{item.title}</h3>
                       <p className="mt-4 flex-1 text-sm leading-relaxed text-muted">{item.body}</p>
-                      <a href="#contact" className="mt-8 flex items-center justify-between border-t border-line pt-4 text-xs font-bold uppercase" onClick={()=>{setChoice(item.title);setSimulated(false)}}>Choisir pour l’essai <ArrowRight size={14}/></a>
+                      {(blocks.find(b=>b.type==='contact')?.items||[]).some(x=>x.title===item.title)&&<a href="#contact" className="mt-8 flex items-center justify-between border-t border-line pt-4 text-xs font-bold uppercase" onClick={()=>{setChoice(item.title);setSimulated(false)}}>Choisir pour l’essai <ArrowRight size={14}/></a>}
                     </article>)}
                   </div>:<ul className="mt-8">
                     {(block.items || []).map((item, itemIndex) => (
@@ -243,6 +246,9 @@ export default function UniversalSite({
                 </div>
               </section>
             );
+
+          case 'faq':
+            return <section key={index} className="bg-sand px-5 py-12 sm:px-8 sm:py-16"><div className="mx-auto grid max-w-[1500px] gap-8 lg:grid-cols-12"><div className="lg:col-span-5"><SectionHead index={key} title={block.title||'Questions'} font={branding?.font}/>{block.body&&<p className="mt-4 text-sm text-muted">{block.body}</p>}</div><div className="lg:col-span-7">{(block.items||[]).map((item,i)=><details key={i} className="border-t border-line py-5 last:border-b"><summary className="cursor-pointer font-semibold">{item.title}</summary><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">{item.body}</p></details>)}</div></div></section>;
 
           case 'video': {
             const url = block.url || '';
@@ -310,7 +316,7 @@ export default function UniversalSite({
             );
         }
         };
-        if (demo) return <div key={index} id={block.type==='contact'?undefined:'demo-'+block.type} className="scroll-mt-6">{renderBlock()}</div>;
+        if (demo) return <div key={index} id={block.type==='contact'?undefined:'demo-'+block.type+(blocks.findIndex(b=>b.type===block.type)===index?'':'-'+index)} className="scroll-mt-6">{renderBlock()}</div>;
         if (!editing) return renderBlock();
         return (
           <div key={index} className={`relative border-2 ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>

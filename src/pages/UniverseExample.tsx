@@ -10,13 +10,7 @@ export default function UniverseExample(){
   const example=getUniverseExample(u);
   if(!example)return <main className="p-8"><h1>Exemple en préparation</h1><Link to={universeLandingPath(u.id)}>Retour à l’univers</Link></main>;
   return <div>
-    <div className="border-b border-line bg-sand p-4 text-sm">
-      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
-        <Link className="font-bold uppercase" to={universeLandingPath(u.id)}>Union · {u.label}</Link>
-        <span>Exemple fictif, aucune publication ni donnée personnelle.</span>
-        <Link className="border border-ink px-3 py-2 text-xs font-bold uppercase" to={universeStartPath(u.id)}>Créer mon espace</Link>
-      </div>
-    </div>
-    <UniversalSite demo title={example.title} subtitle={u.signature} branding={{accent:u.accent}} blocks={example.blocks} vocabulary={u.vocabulary}/>
+    <UniversalSite key={u.id} demo title={example.title} subtitle={u.signature} branding={{accent:example.accent}} blocks={example.blocks} vocabulary={u.vocabulary}/>
+    <div className="bg-ink px-5 pb-8 text-white sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5 text-xs text-white/75"><span>Exemple fictif conçu avec UNION · aucune donnée transmise.</span><Link className="underline" to={universeLandingPath(u.id)}>Retour à l’univers</Link><Link className="border border-white/50 px-4 py-2 text-white" to={universeStartPath(u.id)}>Créer mon espace</Link></div></div>
   </div>;
 }
