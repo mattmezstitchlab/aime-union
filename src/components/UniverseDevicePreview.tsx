@@ -13,6 +13,7 @@ function DeviceViewport({device,path,title,full=false}:{device:Device;path:strin
  const host=useRef<HTMLDivElement>(null);
  const iframe=useRef<HTMLIFrameElement>(null);
  const observer=useRef<ResizeObserver|null>(null);
+ const mutations=useRef<MutationObserver|null>(null);
  const [available,setAvailable]=useState(0);
  const [height,setHeight]=useState<number>(SIZES[device].height);
  const [failed,setFailed]=useState(false);
@@ -26,17 +27,25 @@ function DeviceViewport({device,path,title,full=false}:{device:Device;path:strin
   measure();const ro=new ResizeObserver(measure);ro.observe(el);
   return()=>ro.disconnect();
  },[]);
- useEffect(()=>()=>observer.current?.disconnect(),[]);
+ useEffect(()=>()=>{observer.current?.disconnect();mutations.current?.disconnect();},[]);
  function loaded(){
-  observer.current?.disconnect();
+  observer.current?.disconnect();mutations.current?.disconnect();
   setFailed(false);
   if(!full)return;
   try{
    const doc=iframe.current?.contentDocument;
-   const content=doc?.querySelector('[data-union-embedded-example]');
-   if(!content){setFailed(true);return;}
-   const measure=()=>setHeight(Math.max(baseHeight,Math.ceil(content.getBoundingClientRect().height)));
-   measure();const ro=new ResizeObserver(measure);ro.observe(content);observer.current=ro;
+   const root=doc?.getElementById('root');
+   if(!root){setFailed(true);return;}
+   // React may render the example after the iframe load event.
+   let content:Element|null=null;
+   const measure=()=>{if(content)setHeight(Math.max(baseHeight,Math.ceil(content.getBoundingClientRect().height)));};
+   const ro=new ResizeObserver(measure);observer.current=ro;
+   const connect=()=>{
+    const found=root.querySelector('[data-union-embedded-example]');
+    if(!found||found===content)return;
+    ro.disconnect();content=found;ro.observe(found);measure();mutations.current?.disconnect();
+   };
+   const mo=new MutationObserver(connect);mutations.current=mo;mo.observe(root,{childList:true,subtree:true});connect();
   }catch{setFailed(true);}
  }
  return <div ref={host} className="union-device-viewport" style={{height:available>0?height*scale:undefined,aspectRatio:available>0?undefined:width+'/'+baseHeight}}>
