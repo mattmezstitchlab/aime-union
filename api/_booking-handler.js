@@ -1,5 +1,5 @@
 import {HttpError} from './_permissions.js';
-import {BOOKING_KIND,validateOffer,possibleSlots} from './_booking.js';
+import {BOOKING_KIND,validateOffer,possibleSlots,timeWindow} from './_booking.js';
 function checked(fn){try{return fn()}catch(e){throw new HttpError(400,e.message)}}
 export async function handleBooking({db,user,body,res}){
  const action=body.action;
@@ -39,12 +39,15 @@ export async function handleBooking({db,user,body,res}){
  }
  const stored=await readOffer();
  const offer=checked(()=>validateOffer(stored.content?.offer));
+ const now=Date.now();
+ const [windowStart,windowEnd]=checked(()=>timeWindow(body.windowStart,body.windowEnd,now));
+ const startIso=new Date(windowStart).toISOString(),endIso=new Date(windowEnd).toISOString();
  // Read only the current owner's unified agenda, across all owned spaces.
  // Bound the query and fail closed if the result may have been truncated.
- const {data:entries,error}=await db.from('agenda_entries').select('starts_at,ends_at').eq('subject_user_id',user.id).not('starts_at','is',null).lt('starts_at',body.windowEnd).order('starts_at',{ascending:false}).limit(500);
+ const {data:entries,error}=await db.from('agenda_entries').select('starts_at,ends_at').eq('subject_user_id',user.id).not('starts_at','is',null).lt('starts_at',endIso).order('starts_at',{ascending:false}).limit(500);
  if(error)throw error;
  if(!Array.isArray(entries)||entries.length>=500)throw new HttpError(409,'Agenda trop volumineux pour ce pilote. Aucun créneau proposé.');
- const slots=checked(()=>possibleSlots(entries,body.windowStart,body.windowEnd,offer.duration));
+ const slots=checked(()=>possibleSlots(entries,startIso,endIso,offer.duration,now));
  if(action==='booking-slots'){res.status(200).json({slots});return true;}
  if(body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
  const slot=slots.find(s=>s.start===body.start);
