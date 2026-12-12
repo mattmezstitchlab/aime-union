@@ -35,3 +35,4 @@ jobs:
       - run: node scripts/test-shop.mjs && node --check api/_shop-handler.js
       - run: node --experimental-strip-types scripts/test-control-registry.mjs
       - run: node scripts/test-invitation-secret.mjs
+      - run: node scripts/test-backup-codec.mjs
