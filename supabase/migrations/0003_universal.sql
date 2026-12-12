@@ -177,7 +177,7 @@ begin
 end $$;
 
 -- Actual owner columns and workspace-scoped records.
-do $
+do $$
 declare t text;
 begin
   foreach t in array array['organizations','workspaces']
@@ -190,7 +190,7 @@ begin
     execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
     execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (exists (select 1 from public.workspaces w where w.id = %1$I.workspace_id and w.owner_user_id = auth.uid()::text)) with check (exists (select 1 from public.workspaces w where w.id = %1$I.workspace_id and w.owner_user_id = auth.uid()::text))', t);
   end loop;
-end $;
+end $$;
 drop policy if exists owners_manage_agenda_entries on public.agenda_entries;
 create policy owners_manage_agenda_entries on public.agenda_entries for all to authenticated
 using (subject_user_id = auth.uid()::text)

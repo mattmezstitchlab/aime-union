@@ -283,7 +283,7 @@ begin
 end $$;
 
 -- Wedding-scoped owner management; membership rows cannot self-promote.
-do $
+do $$
 declare t text;
 begin
   foreach t in array array['members','provider_missions','documents','wedding_messages']
@@ -291,10 +291,10 @@ begin
     execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
     execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text)) with check (exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text))', t);
   end loop;
-end $;
+end $$;
 
 -- Existing owner rows must also belong to a wedding owned by the caller.
-do $
+do $$
 declare t text;
 begin
   foreach t in array array['sections','guests','guest_tables','schedule_items','tasks','budget_items','faqs','inspirations','messages','media']
@@ -302,7 +302,7 @@ begin
     execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
     execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (user_id = auth.uid()::text and exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text)) with check (user_id = auth.uid()::text and exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text))', t);
   end loop;
-end $;
+end $$;
 
 -- 2. Prestataires : lecture de leurs propres lignes et des lignes membre.
 drop policy if exists providers_read_own_membership on members;

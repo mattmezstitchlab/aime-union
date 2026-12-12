@@ -24,7 +24,7 @@ DO $$ BEGIN
   INSERT INTO public.guests(wedding_id,user_id,name) SELECT id,'forged','forged' FROM public.weddings WHERE slug='audit-public';
   RAISE EXCEPTION 'Direct public RSVP unexpectedly permitted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-END $;
+END $$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
@@ -32,14 +32,14 @@ DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM public.documents WHERE title='audit-document') OR EXISTS(SELECT 1 FROM public.wedding_messages WHERE body='audit-message') OR EXISTS(SELECT 1 FROM public.publications WHERE title='audit-publication') OR EXISTS(SELECT 1 FROM public.agenda_entries WHERE title='audit-agenda') THEN RAISE EXCEPTION 'Authenticated outsider private-data leak'; END IF;
 END $$;
 SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.documents WHERE title='audit-document') OR EXISTS(SELECT 1 FROM public.documents WHERE title='audit-team') THEN RAISE EXCEPTION 'Member visibility failed'; END IF;
  UPDATE public.members SET role='owner' WHERE user_id='33333333-3333-4333-8333-333333333333';
  IF FOUND THEN RAISE EXCEPTION 'Member self-promotion'; END IF;
-END $;
+END $$;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.workspaces WHERE slug='audit-space') OR NOT EXISTS(SELECT 1 FROM public.agenda_entries WHERE title='audit-agenda') THEN RAISE EXCEPTION 'Owner cannot read own workspace or agenda'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.documents WHERE title='audit-team') OR NOT EXISTS(SELECT 1 FROM public.publications WHERE title='audit-publication') THEN RAISE EXCEPTION 'Owner visibility failed'; END IF;
-END $;
+END $$;
 ROLLBACK;
