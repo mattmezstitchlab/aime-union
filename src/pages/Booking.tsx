@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import CollectiveBookingDemo from '../components/CollectiveBookingDemo';
 import {Link,useSearchParams} from 'react-router-dom';
 import {CalendarDays,Plus} from 'lucide-react';
 import {useSpaces} from '../contexts/SpacesContext';
@@ -62,5 +63,6 @@ export default function Booking(){
  </>}
  <p className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted">Seuls les événements datés de l’agenda personnel sont pris en compte, pas les missions mariage ni les calendriers externes. Une heure de fin manquante bloque par prudence les 24 heures qui suivent le début. Aucun tarif n’est facturé.</p>
  </section></div>}
+ <CollectiveBookingDemo key={target?.id||'none'} ownedSpace={!!target} freeOffers={offers.filter(p=>p.offer.pricing==='free').length}/>
  </main>;
 }

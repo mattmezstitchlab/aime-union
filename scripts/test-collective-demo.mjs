@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {collectiveDemoReducer as reduce,collectiveAgenda as agenda,initialCollectiveDemo as init} from '../src/lib/collectiveDemo.ts';
+let s=init();
+assert.equal(reduce(s,{type:'accept',provider:0}),s);
+s=reduce(s,{type:'request'});s=reduce(s,{type:'accept',provider:0});
+assert.equal(s.status,'requested');assert.deepEqual(agenda(s),[]);
+s=reduce(s,{type:'conflict',value:true});assert.equal(reduce(s,{type:'accept',provider:1}),s);
+s=reduce(s,{type:'conflict',value:false});s=reduce(s,{type:'accept',provider:1});
+assert.equal(s.status,'confirmed');assert.deepEqual(agenda(s),[0,1]);
+assert.equal(reduce(s,{type:'conflict',value:true}),s);
+s=reduce(s,{type:'cancel'});assert.deepEqual(agenda(s),[]);assert.equal(s.status,'cancelled');
+assert.equal(reduce(s,{type:'accept',provider:0}),s);assert.deepEqual(reduce(s,{type:'reset'}),init());
+s=reduce(init(),{type:'request'});s=reduce(s,{type:'cancel'});assert.equal(s.status,'cancelled');
+console.log('PASS collective demo state machine (local only)');

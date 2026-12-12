@@ -24,3 +24,4 @@ jobs:
       - run: node scripts/test-booking.mjs
       - run: node --check api/_booking-handler.js
       - run: node --check api/studio.js && node --check api/site.js && node --check api/universe.js
+      - run: node --experimental-strip-types scripts/test-collective-demo.mjs
