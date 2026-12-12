@@ -17,6 +17,7 @@ export interface UniversalBlock {
 
 interface Props {
   privateMedia?: boolean;
+  editing?: { selected: number | null; onSelect: (index: number) => void };
   title: string;
   subtitle?: string;
   identity?: { display_name?: string; headline?: string; bio?: string; city?: string } | null;
@@ -62,6 +63,7 @@ export default function UniversalSite({
   vocabulary,
   publications = [],
   privateMedia = false,
+  editing,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
@@ -96,6 +98,7 @@ export default function UniversalSite({
       </header>
 
       {blocks.map((block, index) => {
+        const renderBlock = () => {
         const key = String(index + 1).padStart(2, '0');
         switch (block.type) {
           case 'hero':
@@ -285,6 +288,23 @@ export default function UniversalSite({
               </section>
             );
         }
+        };
+        if (!editing) return renderBlock();
+        return (
+          <div key={index} className={`relative border-2 ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
+            <div className="relative">
+              <div inert>{renderBlock()}</div>
+              <button type="button" aria-label={`Modifier la section ${index + 1} : ${block.title || block.type}`}
+                aria-pressed={editing.selected === index}
+                onClick={() => editing.onSelect(index)}
+                className="absolute inset-0 z-[5] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                <span className="absolute right-2 top-2 border border-blue-600 bg-white px-2 py-1 text-xs font-semibold text-blue-700">
+                  {editing.selected === index ? 'Sélectionné' : 'Modifier'}
+                </span>
+              </button>
+            </div>
+          </div>
+        );
       })}
 
       <footer className="bg-ink px-5 py-12 text-white sm:px-8">

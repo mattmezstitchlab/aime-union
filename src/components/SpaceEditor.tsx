@@ -33,6 +33,8 @@ const BLOCK_TYPES = [
 interface Props {
   blocks: SpaceBlock[];
   onChange: (blocks: SpaceBlock[]) => void;
+  selectedIndex?: number | null;
+  onSelectIndex?: (index: number | null) => void;
 }
 
 function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
@@ -48,10 +50,12 @@ function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
  * Les mêmes qualités que l’éditeur de mini-site Mariage : textes, images,
  * listes, thèmes et couleurs, avec réordonnancement.
  */
-export default function SpaceEditor({ blocks, onChange }: Props) {
+export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectIndex }: Props) {
   const { toast } = useToast();
   const [uploading, setUploading] = useState<string | null>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [localIndex, setLocalIndex] = useState<number | null>(0);
+  const openIndex = selectedIndex !== undefined ? selectedIndex : localIndex;
+  const setOpenIndex = onSelectIndex || setLocalIndex;
 
   useEffect(() => {
     if (blocks.length === 0) onChange([emptyBlock('hero')]);
@@ -70,6 +74,8 @@ export default function SpaceEditor({ blocks, onChange }: Props) {
     const next = [...blocks];
     [next[index], next[target]] = [next[target], next[index]];
     onChange(next);
+    if (openIndex === index) setOpenIndex(target);
+    else if (openIndex === target) setOpenIndex(index);
   };
 
   const upload = async (file: File | undefined, index: number) => {
@@ -114,7 +120,11 @@ export default function SpaceEditor({ blocks, onChange }: Props) {
                 <ChevronDown size={13} />
               </button>
               <button
-                onClick={() => onChange(blocks.filter((_, i) => i !== index))}
+                onClick={() => {
+                  onChange(blocks.filter((_, i) => i !== index));
+                  if (openIndex === index) setOpenIndex(null);
+                  else if (openIndex !== null && openIndex > index) setOpenIndex(openIndex - 1);
+                }}
                 className="grid h-7 w-7 place-items-center text-muted hover:bg-red-50 hover:text-red-600"
                 aria-label="Supprimer le bloc"
               >

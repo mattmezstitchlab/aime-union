@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, Palette, Save, X } from 'lucide-react';
+import { Eye, Palette, Pencil, Save, X } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
 import { useSpaces } from '../../contexts/SpacesContext';
 import SpaceEditor, { type SpaceBlock } from '../../components/SpaceEditor';
@@ -14,6 +14,10 @@ export default function ProMiniSite() {
   const [saving, setSaving] = useState(false);
   const [loadedSpace, setLoadedSpace] = useState<number | null>(null);
   const [previewSpaceId, setPreviewSpaceId] = useState<number | null>(null);
+  const [visualEdit, setVisualEdit] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
+  const [savedBlocks, setSavedBlocks] = useState('');
+  const dirty = loadedSpace !== null && JSON.stringify(blocks) !== savedBlocks;
   const previewOpen = Boolean(activeSpace && previewSpaceId === activeSpace.id && loadedSpace === activeSpace.id);
 
   useEffect(() => {
@@ -46,7 +50,10 @@ export default function ProMiniSite() {
   useEffect(() => {
     if (!activeSpace || loadedSpace === activeSpace.id) return;
     const content = (vitrine?.content || {}) as { blocks?: SpaceBlock[] };
-    setBlocks(content.blocks && content.blocks.length ? content.blocks : [{ type: 'hero', title: activeSpace.title }]);
+    const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : [{ type: 'hero', title: activeSpace.title }];
+    setBlocks(initial);
+    setSavedBlocks(JSON.stringify(initial));
+    setSelectedIndex(0);
     setLoadedSpace(activeSpace.id);
   }, [activeSpace, vitrine, loadedSpace]);
 
@@ -65,6 +72,7 @@ export default function ProMiniSite() {
         visibility: 'private',
       });
       if (activeSpace.published) await updateSpace(activeSpace.id, { published: false });
+      setSavedBlocks(JSON.stringify(blocks));
       toast('Brouillon privé enregistré.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Enregistrement impossible.', 'error');
@@ -101,7 +109,12 @@ export default function ProMiniSite() {
                 {spaces.map((space) => (
                   <li key={space.id}>
                     <button
-                      onClick={() => setActiveSpace(space.id)}
+                      disabled={saving}
+                      onClick={() => {
+                        if (space.id === activeSpace?.id) return;
+                        if (dirty && !window.confirm('Changer d’espace sans enregistrer le brouillon ?')) return;
+                        setActiveSpace(space.id);
+                      }}
                       className={`w-full px-3 py-2.5 text-left text-[0.8rem] transition-colors ${
                         activeSpace?.id === space.id ? 'bg-ink text-white' : 'text-ink2 hover:bg-sand'
                       }`}
@@ -138,7 +151,7 @@ export default function ProMiniSite() {
                     <span className="text-[0.75rem] text-muted">Publication</span>
                     <Badge tone="neutral">Privée · Test</Badge>
                   </div>
-                  <Button variant="outline" size="sm" className="w-full" disabled={loadedSpace !== activeSpace.id} onClick={() => setPreviewSpaceId(activeSpace.id)} icon={<Eye size={13} />}>
+                  <Button variant="outline" size="sm" className="w-full" disabled={loadedSpace !== activeSpace.id} onClick={() => { setVisualEdit(false); setPreviewSpaceId(activeSpace.id); }} icon={<Eye size={13} />}>
                     Voir la vitrine
                   </Button>
                   <p className="text-[0.72rem] leading-relaxed text-muted">Aperçu privé, sans publication sur Internet.</p>
@@ -154,8 +167,11 @@ export default function ProMiniSite() {
                   {activeSpace?.title || 'Vitrine'}
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" disabled={!activeSpace || loadedSpace !== activeSpace.id} onClick={() => activeSpace && setPreviewSpaceId(activeSpace.id)} icon={<Eye size={13} />}>
+                  <Button variant="outline" size="sm" disabled={!activeSpace || loadedSpace !== activeSpace.id} onClick={() => { setVisualEdit(false); if (activeSpace) setPreviewSpaceId(activeSpace.id); }} icon={<Eye size={13} />}>
                     Prévisualiser
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={!activeSpace || loadedSpace !== activeSpace.id || saving} onClick={() => { setVisualEdit(true); setSelectedIndex(0); if (activeSpace) setPreviewSpaceId(activeSpace.id); }} icon={<Pencil size={13} />}>
+                    Éditer en direct
                   </Button>
                   <Button size="sm" onClick={saveVitrine} loading={saving} disabled={!activeSpace || loadedSpace !== activeSpace.id} icon={<Save size={13} />}>
                     Enregistrer le brouillon
@@ -172,15 +188,24 @@ export default function ProMiniSite() {
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label="Prévisualisation privée de la vitrine">
           <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
             <div>
-              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted">Prévisualisation privée</p>
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted">{visualEdit ? 'Édition visuelle privée' : 'Prévisualisation privée'}</p>
               <p className="text-sm font-semibold">{activeSpace.title} · Modifications en cours</p>
             </div>
-            <Button autoFocus variant="outline" size="sm" onClick={() => setPreviewSpaceId(null)} icon={<X size={14} />}>
-              Retour à l’éditeur
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => setVisualEdit(v => !v)} icon={visualEdit ? <Eye size={13} /> : <Pencil size={13} />}>
+                {visualEdit ? 'Aperçu' : 'Modifier'}
+              </Button>
+              {visualEdit && <Button size="sm" loading={saving} onClick={saveVitrine} icon={<Save size={13} />}>Enregistrer le brouillon</Button>}
+              <Button autoFocus variant="outline" size="sm" onClick={() => setPreviewSpaceId(null)} icon={<X size={14} />}>
+                Retour à l’éditeur
+              </Button>
+            </div>
           </div>
+          <div className={visualEdit ? 'grid items-start lg:grid-cols-[minmax(0,1fr)_360px]' : ''}>
+          <div className="min-w-0">
           <UniversalSite
             privateMedia
+            editing={visualEdit ? { selected: selectedIndex, onSelect: setSelectedIndex } : undefined}
             title={activeSpace.title}
             branding={{ accent: typeof activeSpace.branding?.accent === 'string' ? activeSpace.branding.accent : undefined, font: typeof activeSpace.branding?.font === 'string' ? activeSpace.branding.font : undefined }}
             vocabulary={activeSpace.vocabulary}
@@ -192,6 +217,15 @@ export default function ProMiniSite() {
               city: spacesData.identity.city ?? undefined,
             } : null}
           />
+          </div>
+          {visualEdit && (
+            <aside className="border-l border-line bg-white p-4 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto">
+              <h3 className="mb-2 font-semibold uppercase">Propriétés</h3>
+              <p className="mb-4 text-xs text-muted">Sélectionnez une section de la vitrine. Les modifications apparaissent immédiatement dans le brouillon.</p>
+              <SpaceEditor key={activeSpace.id} blocks={blocks} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex} />
+            </aside>
+          )}
+          </div>
         </div>
       )}
 

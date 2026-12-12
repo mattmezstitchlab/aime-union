@@ -137,7 +137,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                     Activer
                   </Button>
                 )}
-                <Link to="/pro">
+                <Link to="/pro" onClick={() => setActiveSpace(space.id)}>
                   <Button size="sm" variant="outline">
                     Ouvrir
                   </Button>
