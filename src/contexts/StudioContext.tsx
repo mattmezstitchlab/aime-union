@@ -5,6 +5,8 @@ import type { Section, StudioBundle, Wedding } from '../lib/types';
 interface StudioValue {
   bundle: StudioBundle | null;
   wedding: Wedding | null;
+  needsWedding: boolean;
+  createWedding: (data: Record<string,unknown>) => Promise<void>;
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
@@ -26,6 +28,7 @@ const STORAGE_KEY = 'union.active-wedding';
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [bundle, setBundle] = useState<StudioBundle | null>(null);
   const [loading, setLoading] = useState(true);
+  const [needsWedding,setNeedsWedding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -33,9 +36,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setError(null);
       const stored = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
       const query = stored ? `?wedding=${encodeURIComponent(stored)}` : '';
-      const data = await apiGet<StudioBundle>(`/api/studio${query}`);
-      setBundle(data);
-      if (data?.wedding?.slug) window.localStorage.setItem(STORAGE_KEY, data.wedding.slug);
+      const data = await apiGet<StudioBundle | {wedding:null;needsWedding:true}>(`/api/studio${query}`);
+      if (data.wedding === null) {setBundle(null);setNeedsWedding(true);window.localStorage.removeItem(STORAGE_KEY);return;}
+      setNeedsWedding(false);
+      setBundle(data as StudioBundle);
+      if (data.wedding.slug) window.localStorage.setItem(STORAGE_KEY, data.wedding.slug);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Chargement impossible.');
     } finally {
@@ -46,6 +51,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  const createWedding = useCallback(async (data:Record<string,unknown>)=>{
+    const created = await apiSend<{wedding:Wedding}>('/api/studio','POST',{resource:'wedding',action:'new',current:data});
+    window.localStorage.setItem(STORAGE_KEY,created.wedding.slug);
+    await refresh();
+  },[refresh]);
 
   const saveWedding = useCallback(
     async (patch: Partial<Wedding>) => {
@@ -107,6 +118,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     () => ({
       bundle,
       wedding: bundle?.wedding ?? null,
+      needsWedding,
+      createWedding,
       loading,
       error,
       refresh,
@@ -116,7 +129,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       updateResource,
       deleteResource,
     }),
-    [bundle, loading, error, refresh, saveWedding, saveSection, createResource, updateResource, deleteResource],
+    [bundle, needsWedding, createWedding, loading, error, refresh, saveWedding, saveSection, createResource, updateResource, deleteResource],
   );
 
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;

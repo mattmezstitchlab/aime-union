@@ -1,6 +1,8 @@
-import { getScopedSupabase } from './_supabase.js';
+import { requireUser, HttpError } from './_permissions.js';
 
-let db = null;
+const publicEnabled = () => process.env.UNION_PUBLIC_WEDDING_ENABLED === 'true' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+const cleanText = (value, max = 200) => typeof value === 'string' ? value.trim().slice(0,max) : '';
+const randomToken = () => crypto.randomUUID().replace(/-/g,'') + crypto.randomUUID().replace(/-/g,'');
 
 const RESOURCE_TABLES = {
   sections: 'sections',
@@ -139,34 +141,28 @@ function cors(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
-async function authUser(req) {
-  const raw = req.headers.authorization || '';
-  const token = raw.replace('Bearer ', '').trim();
-  if (!token) return null;
-  const { data, error } = await db.auth.getUser(token);
-  if (error || !data || !data.user) return null;
-  return data.user;
-}
-
-async function createWedding(user, overrides = {}) {
-  const metaName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
-  const first = metaName.split(' ')[0] || 'Camille';
+async function createWedding(db, user, overrides = {}) {
+  const first = cleanText(overrides.partner_a,100);
+  const second = cleanText(overrides.partner_b,100);
+  if (!first || !second) throw new HttpError(400,'Renseignez les deux prénoms.');
+  const date = cleanText(overrides.wedding_date,40);
+  if (!date || !Number.isFinite(Date.parse(date))) throw new HttpError(400,'Date du mariage requise.');
   const base = {
     user_id: user.id,
     partner_a: first,
-    partner_b: 'Prénom',
-    title: 'Notre mariage',
-    wedding_date: null,
-    venue: '',
-    address: '',
-    city: '',
+    partner_b: second,
+    title: cleanText(overrides.title) || first + ' & ' + second,
+    wedding_date: new Date(date).toISOString(),
+    venue: cleanText(overrides.venue),
+    address: cleanText(overrides.address,300),
+    city: cleanText(overrides.city),
     theme: 'noir',
     accent: '#0a0a0a',
     hero_image: '',
     published: false,
     rsvp_deadline: null,
   };
-  const payload = { ...base, ...overrides };
+  const payload = { ...base };
   payload.slug = `${slugify(payload.partner_a)}-${slugify(payload.partner_b)}-${randomSuffix(4)}`;
 
   const { data, error } = await db.from('weddings').insert(payload).select().single();
@@ -183,7 +179,7 @@ async function createWedding(user, overrides = {}) {
     updated_at: new Date().toISOString(),
   }));
   const { error: sectionError } = await db.from('sections').insert(sectionRows);
-  if (sectionError) throw sectionError;
+  if (sectionError) { await db.from('weddings').delete().eq('id',data.id).eq('user_id',user.id); throw sectionError; }
 
   // Le créateur est propriétaire : registre de membres du mariage.
   const { error: memberError } = await db.from('members').insert({
@@ -201,12 +197,12 @@ async function createWedding(user, overrides = {}) {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
-  if (memberError) throw memberError;
+  if (memberError) { await db.from('weddings').delete().eq('id',data.id).eq('user_id',user.id); throw memberError; }
 
   return data;
 }
 
-async function loadBundle(wedding) {
+async function loadBundle(db, wedding) {
   const id = wedding.id;
   const [sections, guests, tables, schedule, tasks, budget, faqs, inspirations, messages] = await Promise.all([
     db.from('sections').select('*').eq('wedding_id', id).order('sort_order', { ascending: true }),
@@ -225,6 +221,7 @@ async function loadBundle(wedding) {
 
   return {
     wedding,
+    publicEnabled: publicEnabled(),
     sections: sections.data || [],
     guests: guests.data || [],
     tables: tables.data || [],
@@ -239,14 +236,10 @@ async function loadBundle(wedding) {
 
 export default async function handler(req, res) {
   cors(res);
-  const rawAuth = req.headers.authorization || '';
-  const bearer = rawAuth.replace('Bearer ', '').trim();
-  db = await getScopedSupabase(bearer);
   if (req.method === 'OPTIONS') return res.status(204).end();
-
+  res.setHeader('Cache-Control','private, no-store');
   try {
-    const user = await authUser(req);
-    if (!user) return res.status(401).json({ error: 'Session expirée, reconnectez-vous.' });
+    const {user,db} = await requireUser(req);
 
     if (req.method === 'GET') {
       const wanted = req.query && req.query.wedding ? String(req.query.wedding) : null;
@@ -272,9 +265,8 @@ export default async function handler(req, res) {
         wedding = data && data[0] ? data[0] : null;
       }
 
-      if (!wedding) wedding = await createWedding(user);
-
-      const bundle = await loadBundle(wedding);
+      if (!wedding) return res.status(200).json({wedding:null,needsWedding:true});
+      const bundle = await loadBundle(db,wedding);
       return res.status(200).json(bundle);
     }
 
@@ -285,17 +277,14 @@ export default async function handler(req, res) {
     if (resource === 'wedding') {
       if (req.method === 'POST' && action === 'new') {
         const current = body.current || {};
-        const created = await createWedding(user, {
-          partner_a: current.partner_a,
-          partner_b: current.partner_b,
-          title: current.title,
-          venue: current.venue,
-          city: current.city,
-        });
+        const created = await createWedding(db,user,current);
         return res.status(201).json({ wedding: created });
       }
       const id = Number(body.id || (body.data && body.data.id));
-      const { id: _ignored, ...patch } = body.data || {};
+      if (req.method !== 'PUT') return res.status(405).json({error:'Méthode non autorisée.'});
+      const allowed = ['partner_a','partner_b','title','wedding_date','venue','address','city','theme','accent','display_font','body_font','hero_image','published','rsvp_deadline'];
+      const patch = Object.fromEntries(Object.entries(body.data || {}).filter(([key])=>allowed.includes(key)));
+      if (patch.published === true && !publicEnabled()) throw new HttpError(409,'Publication publique non ouverte dans cette recette. Utilisez l’aperçu privé.');
       const { data, error } = await db
         .from('weddings')
         .update(patch)
@@ -312,22 +301,23 @@ export default async function handler(req, res) {
     const table = RESOURCE_TABLES[resource];
     if (!table) return res.status(400).json({ error: 'Ressource inconnue.' });
 
-    const { data: owned } = await db
+    const { data: owned, error: ownedError } = await db
       .from('weddings')
       .select('id')
       .eq('user_id', user.id);
-    const ownedIds = (owned || []).map((w) => w.id);
+    if (ownedError) throw ownedError;
     const requestedId = Number(body.weddingId);
-    const weddingId = ownedIds.includes(requestedId) ? requestedId : ownedIds[0] ?? null;
-    if (!weddingId) return res.status(400).json({ error: 'Aucun mariage associé à ce compte.' });
+    if (!Number.isSafeInteger(requestedId) || !(owned || []).some(w=>w.id===requestedId)) throw new HttpError(404,'Mariage introuvable ou non autorisé.');
+    const weddingId = requestedId;
+    const {id:_id,user_id:_user,wedding_id:_wedding,token:_token,created_at:_created,...resourcePatch} = body.data || {};
 
     if (req.method === 'POST') {
       const payload = {
-        ...(body.data || {}),
+        ...resourcePatch,
         wedding_id: weddingId,
         user_id: user.id,
       };
-      if (resource === 'guests' && !payload.token) payload.token = randomSuffix(10);
+      if (resource === 'guests') payload.token = randomToken();
       const { data, error } = await db.from(table).insert(payload).select().single();
       if (error) throw error;
       return res.status(201).json(data);
@@ -338,7 +328,7 @@ export default async function handler(req, res) {
       if (!id) return res.status(400).json({ error: 'Identifiant manquant.' });
       const { data, error } = await db
         .from(table)
-        .update(body.data || {})
+        .update(resourcePatch)
         .eq('id', id)
         .eq('wedding_id', weddingId)
         .select();
@@ -352,14 +342,15 @@ export default async function handler(req, res) {
     if (req.method === 'DELETE') {
       const id = Number(body.id);
       if (!id) return res.status(400).json({ error: 'Identifiant manquant.' });
-      const { error } = await db.from(table).delete().eq('id', id).eq('wedding_id', weddingId);
+      const { data,error } = await db.from(table).delete().eq('id', id).eq('wedding_id', weddingId).select('id');
       if (error) throw error;
+      if (!data?.length) throw new HttpError(404,'Élément introuvable ou non autorisé.');
       return res.status(200).json({ ok: true });
     }
 
     return res.status(405).json({ error: 'Méthode non autorisée.' });
   } catch (err) {
     console.error('studio API error:', err);
-    return res.status(500).json({ error: err.message || 'Erreur serveur' });
+    return res.status(err instanceof HttpError ? err.status : 500).json({ error: err.message || 'Erreur serveur' });
   }
 }

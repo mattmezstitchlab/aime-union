@@ -17,6 +17,7 @@ import type { Faq, ScheduleItem, Section, Wedding } from '../lib/types';
 import { getTheme, themeVars } from '../lib/themes';
 import { deriveSectionContent } from '../lib/universe';
 import { countdownParts, formatDate, formatTime } from '../lib/format';
+import PrivateMediaImage from './PrivateMediaImage';
 
 interface SiteRendererProps {
   wedding: Wedding;
@@ -180,7 +181,7 @@ export default function SiteRenderer({
                 style={{ background: '#0a0a0a' }}
               >
                 {heroImage && (
-                  <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <PrivateMediaImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 )}
                 <div
                   className="absolute inset-0"
@@ -269,7 +270,7 @@ export default function SiteRenderer({
                         </p>
                       )}
                       {t('image') && (
-                        <img
+                        <PrivateMediaImage
                           src={t('image')}
                           alt=""
                           className="mt-10 aspect-[4/3] w-full object-cover"
@@ -405,7 +406,7 @@ export default function SiteRenderer({
                           className="overflow-hidden"
                           style={{ aspectRatio: index % 3 === 0 ? '3 / 4' : '4 / 3' }}
                         >
-                          <img
+                          <PrivateMediaImage
                             src={image.url}
                             alt={image.caption || ''}
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"

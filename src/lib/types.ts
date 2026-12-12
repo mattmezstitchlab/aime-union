@@ -129,6 +129,7 @@ export interface GuestMessage {
 
 export interface StudioBundle {
   wedding: Wedding;
+  publicEnabled?: boolean;
   sections: Section[];
   guests: Guest[];
   tables: Table[];
@@ -142,6 +143,7 @@ export interface StudioBundle {
 
 export interface PublicBundle {
   wedding: Wedding;
+  publicEnabled?: boolean;
   sections: Section[];
   schedule: ScheduleItem[];
   faqs: Faq[];

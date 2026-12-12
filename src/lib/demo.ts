@@ -13,7 +13,7 @@ export const DEMO_MODE = {
   active: true,
   label: 'Mode démonstration',
   notice:
-    'Données fictives de démonstration — aucun compte réel, aucune donnée personnelle. Les services connectés (RSVP, messages, espace de travail) sont désactivés tant qu’aucune base de production n’est configurée.',
+    'Données fictives de démonstration — aucun compte réel, aucune donnée personnelle collectée. Les formulaires de cette démonstration ne transmettent rien.',
   disabledServices: [
     'Réponses RSVP (base de données)',
     'Livre d’or et messages',
@@ -23,34 +23,19 @@ export const DEMO_MODE = {
   ],
 };
 
-const blocks = [
-  {
-    type: 'hero',
-    eyebrow: 'Démonstration',
-    title: 'Camille & Étienne',
-    subtitle: '19 juin 2027 · Domaine de la Verrerie, Annecy',
-    cta: 'Découvrir',
-  },
-  {
-    type: 'intro',
-    title: 'Un oui, entourés de vous.',
-    body: 'Données de démonstration : elles illustrent le rendu du mini-site sans aucune donnée réelle.',
-  },
-  {
-    type: 'list',
-    title: 'Le déroulé',
-    items: [
-      { title: 'Cérémonie civile', meta: '15 h 30' },
-      { title: 'Cocktail', meta: '17 h 00' },
-      { title: 'Dîner', meta: '20 h 00' },
-    ],
-  },
-  {
-    type: 'contact',
-    title: 'Une question ?',
-    email: 'demo@exemple.invalid',
-    address: 'Domaine de la Verrerie, Annecy',
-  },
+const blocks: {key:string;label:string;content:Record<string,unknown>}[] = [
+  {key:'hero',label:'Couverture',content:{kicker:'Mariage de démonstration',title:'Camille & Étienne',subtitle:'19 juin 2027 · Annecy',image:'/images/hero.jpg',cta:'Découvrir',secondary_cta:'Le programme',overlay:38}},
+  {key:'intro',label:'Accueil',content:{eyebrow:'Bienvenue',title:'Un oui, entourés de vous.',body:'Une journée pour célébrer ensemble. Ce mariage est entièrement fictif.',image:'/images/ceremony.jpg',signature:'Camille & Étienne'}},
+  {key:'countdown',label:'Compte à rebours',content:{title:'Nous nous marions dans',note:'Date fictive de démonstration'}},
+  {key:'story',label:'Histoire',content:{title:'Une histoire à deux',body:'Voici un exemple de récit à personnaliser.',milestones:[]}},
+  {key:'gallery',label:'Galerie',content:{title:'Quelques inspirations',images:[{url:'/images/gallery-1.jpg',caption:'La lumière'},{url:'/images/gallery-3.jpg',caption:'Les détails'},{url:'/images/gallery-4.jpg',caption:'Le partage'}]}},
+  {key:'schedule',label:'Programme',content:{title:'Le déroulé de la journée',note:'Programme fictif'}},
+  {key:'practical',label:'Informations pratiques',content:{title:'Préparer votre venue',blocks:[{icon:'car',title:'Transport',text:'Les accès seront précisés par les mariés.'},{icon:'bed',title:'Hébergement',text:'Exemple de rubrique pour les logements.'},{icon:'utensils',title:'Repas',text:'Les préférences sont recueillies lors de la réponse.'}]}},
+  {key:'rsvp',label:'Réponse',content:{title:'Serez-vous avec nous ?',body:'Formulaire présenté à titre de démonstration.',deadline:'2027-04-15'}},
+  {key:'faq',label:'FAQ',content:{title:'Vos questions'}},
+  {key:'registry',label:'Liste de mariage',content:{title:'Votre présence est notre cadeau',body:'Exemple de liste, aucun paiement.',items:[]}},
+  {key:'guestbook',label:'Livre d’or',content:{title:'Un mot pour les mariés',body:'Exemple sans enregistrement.'}},
+  {key:'contact',label:'Contact',content:{title:'Restons en lien',email:'',phone:'',address:'Annecy · lieu fictif'}}
 ];
 
 export const DEMO_PUBLIC_BUNDLE: PublicBundle = {
@@ -77,11 +62,11 @@ export const DEMO_PUBLIC_BUNDLE: PublicBundle = {
   sections: blocks.map((block, index) => ({
     id: index + 1,
     wedding_id: 0,
-    section_key: ['hero', 'intro', 'schedule', 'contact'][index] || 'text',
-    label: 'Démonstration',
+    section_key: block.key,
+    label: block.label,
     enabled: true,
     sort_order: index + 1,
-    content: block,
+    content: block.content,
   })),
   schedule: [
     { id: 1, wedding_id: 0, start_time: '15 h 30', end_time: '16 h 00', title: 'Cérémonie civile', description: null, location: 'Jardin du domaine', category: 'Cérémonie', sort_order: 1 },

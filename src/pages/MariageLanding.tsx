@@ -21,7 +21,7 @@ import {
 
 const TOOLS = [
   { icon: Palette, title: 'Éditeur de mini-site', text: 'Hero, histoire, galerie, programme, infos pratiques, FAQ, liste de mariage : chaque section se modifie en direct.' },
-  { icon: Users, title: 'Liste d’invités & RSVP', text: 'Importez vos contacts, suivez les réponses en temps réel, unsetez chaque convive et relancez les absents.' },
+  { icon: Users, title: 'Liste d’invités & RSVP', text: 'Importez vos contacts, suivez les réponses en temps réel, attribuez les places de chaque convive et relancez les absents.' },
   { icon: ClipboardList, title: 'Plan de table', text: 'Glissez-déposez vos invités dans les tables, suivez les capacités et les convives à part.' },
   { icon: CalendarDays, title: 'Programme du jour', text: 'Cérémonie, cocktail, dîner, danses : le déroulé affiché sur le site et dans vos e-mails.' },
   { icon: ListChecks, title: 'Check-list', text: 'Toutes les tâches à faire avant le grand jour, avec échéances, priorités et progression.' },
@@ -181,20 +181,20 @@ export default function Landing() {
             >
               Commencer mon mini-site <ArrowRight size={14} />
             </Link>
-            <a
-              href="#journal"
+            <Link
+              to="/site/demonstration"
               className="inline-flex items-center gap-2.5 border border-white/60 px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/10"
             >
-              Voir un exemple
-            </a>
+              Voir le mariage de démonstration
+            </Link>
           </motion.div>
 
           <div className="mt-14 grid grid-cols-2 border-t border-white/25 sm:grid-cols-4">
             {[
               { label: 'Ateliers', value: '12' },
-              { label: 'Réponses en direct', value: '24 h' },
+              { label: 'Organisation', value: 'Jour J' },
               { label: 'Fichiers Excel', value: '0' },
-              { label: 'Projets livrés', value: '1 480' },
+              { label: 'Mini-site', value: '12 sections' },
             ].map((item) => (
               <div key={item.label} className="border-r border-white/20 py-4 pr-4 last:border-r-0">
                 <p className="text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-white/60">

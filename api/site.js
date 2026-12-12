@@ -1,4 +1,4 @@
-import { getServiceSupabase, getPublicSupabase, resolveUser, rateLimit, probePublicIsolation } from './_supabase.js';
+import { getServiceSupabase, getScopedSupabase, resolveUser, rateLimit } from './_supabase.js';
 
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -29,30 +29,31 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   try {
-    const service = await getServiceSupabase();
-    if (!service) {
-      console.warn('[union] SUPABASE_SERVICE_ROLE_KEY absente : mode dégradé (clé publique confinée par RLS).');
-    }
-    const supabase = service || (await getPublicSupabase());
-
+    res.setHeader('Cache-Control','private, no-store');
+    const publicEnabled = process.env.UNION_PUBLIC_WEDDING_ENABLED === 'true' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const bearer = (req.headers.authorization || '').replace('Bearer ','').trim();
+    const scoped = bearer ? await getScopedSupabase(bearer) : null;
+    const user = scoped ? await resolveUser(scoped,bearer) : null;
+    const service = publicEnabled ? await getServiceSupabase() : null;
+    let supabase = service;
     if (req.method === 'GET') {
       const slug = req.query && req.query.slug ? String(req.query.slug) : '';
       const inviteToken = req.query && req.query.invite ? String(req.query.invite) : '';
       if (!slug) return res.status(400).json({ error: 'Slug manquant.' });
 
-      const { data: weddings, error: weddingError } = await supabase
-        .from('weddings')
-        .select('*')
-        .eq('slug', slug)
-        .limit(1);
-      if (weddingError) throw weddingError;
-      const wedding = weddings && weddings[0];
-      if (!wedding) return res.status(404).json({ error: 'Ce mini-site est introuvable.' });
-
-      const owner = await canReadDraft(supabase, wedding, req);
-      if (!wedding.published && !owner) {
-        return res.status(404).json({ error: 'Ce mini-site est introuvable.' });
+      let wedding = null;
+      let owner = false;
+      if (user && scoped) {
+        const {data,error} = await scoped.from('weddings').select('*').eq('slug',slug).eq('user_id',user.id).limit(1);
+        if (error) throw error;
+        if (data?.length) { wedding=data[0]; owner=true; supabase=scoped; }
       }
+      if (!wedding && service) {
+        const {data,error} = await service.from('weddings').select('*').eq('slug',slug).eq('published',true).limit(1);
+        if (error) throw error;
+        wedding=data?.[0];
+      }
+      if (!wedding || !supabase) return res.status(404).json({ error: 'Ce mini-site est introuvable.' });
 
       const id = wedding.id;
       const [sections, schedule, faqs, guests] = await Promise.all([
@@ -62,6 +63,8 @@ export default async function handler(req, res) {
         supabase.from('guests').select('status, party_size').eq('wedding_id', id),
       ]);
 
+      const failed = [sections,schedule,faqs,guests].find(r=>r.error);
+      if (failed) throw failed.error;
       const all = guests.data || [];
       const stats = {
         invited: all.length,
@@ -74,7 +77,7 @@ export default async function handler(req, res) {
       // Pré-remplissage du formulaire via un lien d’invitation personnel :
       // le jeton est le secret, il n’est transmis que par l’invité concerné.
       let invite = null;
-      if (inviteToken) {
+      if (inviteToken && publicEnabled && wedding.published) {
         const { data: invited } = await supabase
           .from('guests')
           .select('name, email, party_size, token')
@@ -110,6 +113,7 @@ export default async function handler(req, res) {
           published: wedding.published,
           rsvp_deadline: wedding.rsvp_deadline,
         },
+        publicEnabled,
         sections: (sections.data || []).filter((s) => s.enabled),
         schedule: schedule.data || [],
         faqs: faqs.data || [],
@@ -119,6 +123,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      if (!service) return res.status(503).json({error:'Les services invités ne sont pas encore ouverts.'});
       const body = req.body || {};
       const slug = String(body.slug || '');
       const { data: weddings, error: weddingError } = await supabase

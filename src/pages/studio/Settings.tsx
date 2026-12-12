@@ -108,6 +108,7 @@ export default function Settings() {
           title: form.title,
           venue: form.venue,
           city: form.city,
+          wedding_date: form.wedding_date ? form.wedding_date+'T12:00:00Z' : null,
         },
       });
       window.localStorage.setItem('union.active-wedding', result.wedding.slug);
@@ -241,13 +242,12 @@ export default function Settings() {
             <Badge tone={wedding.published ? 'sage' : 'amber'}>
               {wedding.published ? 'Publié' : 'Brouillon'}
             </Badge>
-            <Button size="sm" variant={wedding.published ? 'outline' : 'primary'} onClick={togglePublish}>
+            <Button size="sm" disabled={!wedding.published && !bundle.publicEnabled} variant={wedding.published ? 'outline' : 'primary'} onClick={togglePublish}>
               {wedding.published ? 'Dépublier' : 'Publier'}
             </Button>
           </div>
           <p className="mt-4 text-[0.8rem] leading-relaxed text-muted">
-            Tant que le mini-site est en brouillon, il reste accessible par votre lien mais affiche un
-            bandeau « mode brouillon ».
+            {bundle.publicEnabled ? 'Un brouillon est accessible uniquement par son propriétaire connecté.' : 'Recette privée : la publication publique et les réponses invités ne sont pas encore ouvertes. Vous pouvez prévisualiser le mini-site.'}
           </p>
         </Card>
 
@@ -257,7 +257,7 @@ export default function Settings() {
             {publicUrl}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={copyLink} icon={<Copy size={13} />}>
+            <Button disabled={!bundle.publicEnabled || !wedding.published} variant="outline" size="sm" onClick={copyLink} icon={<Copy size={13} />}>
               Copier
             </Button>
             <a href={publicUrl} target="_blank" rel="noreferrer">

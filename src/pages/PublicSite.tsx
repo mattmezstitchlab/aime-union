@@ -4,7 +4,7 @@ import { Check, Loader2 } from 'lucide-react';
 import SiteRenderer from '../components/SiteRenderer';
 import RsvpForm from '../components/RsvpForm';
 import { apiGet, apiSend } from '../lib/api';
-import { DEMO_MODE, DEMO_PUBLIC_BUNDLE } from '../lib/demo';
+import { DEMO_PUBLIC_BUNDLE } from '../lib/demo';
 import DemoBanner from '../components/DemoBanner';
 import type { PublicBundle } from '../lib/types';
 import { Button, ErrorState, Input, Spinner } from '../components/ui';
@@ -24,6 +24,7 @@ export default function PublicSite() {
     try {
       setLoading(true);
       setError(null);
+      if (slug === 'demonstration') {setBundle(DEMO_PUBLIC_BUNDLE);setDemo(true);return;}
       const query = inviteToken
         ? `?slug=${encodeURIComponent(slug)}&invite=${encodeURIComponent(inviteToken)}`
         : `?slug=${encodeURIComponent(slug)}`;
@@ -31,14 +32,8 @@ export default function PublicSite() {
       setBundle(data);
       setDemo(false);
     } catch (err) {
-      // Aucune base de production configurée : on affiche la démonstration
-      // (données fictives), jamais un contenu simulé comme opérationnel.
-      if (slug === 'demonstration' || (err as { status?: number }).status === 503) {
-        setBundle(DEMO_PUBLIC_BUNDLE);
-        setDemo(true);
-      } else {
-        setError(err instanceof Error ? err.message : 'Mini-site introuvable.');
-      }
+      setBundle(null);setDemo(false);
+      setError(err instanceof Error ? err.message : 'Mini-site introuvable.');
     } finally {
       setLoading(false);
     }
@@ -128,8 +123,8 @@ export default function PublicSite() {
 
   return (
     <div>
-      {demo && <DemoBanner />}
-      {!bundle.wedding.published && (
+      {demo && <><DemoBanner /><div className="p-4 text-center"><a className="underline text-sm" href="/mariage">Retour à l’atelier mariage</a></div></>}
+      {!demo && (!bundle.wedding.published || !bundle.publicEnabled) && (
         <div className="bg-night px-4 py-2.5 text-center text-[0.72rem] uppercase tracking-[0.18em] text-white/85">
           Mini-site en mode brouillon — visible uniquement par vous
         </div>
@@ -139,7 +134,7 @@ export default function PublicSite() {
         sections={bundle.sections}
         schedule={bundle.schedule}
         faqs={bundle.faqs}
-        rsvpForm={
+        rsvpForm={demo || !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">{demo ? 'Exemple de réponse : aucun envoi ni donnée collectée.' : 'Aperçu privé : les réponses invités ne sont pas ouvertes.'}</p> :
           <div>
             {bundle.invite && (
               <p className="mb-6 border border-line bg-sand px-4 py-3 text-[0.78rem] font-semibold uppercase tracking-[0.12em]">
@@ -154,7 +149,7 @@ export default function PublicSite() {
             />
           </div>
         }
-        guestbookForm={guestbookForm}
+        guestbookForm={demo || !bundle.publicEnabled || !bundle.wedding.published ? <p className="text-sm">Livre d’or en aperçu, aucun envoi.</p> : guestbookForm}
       />
     </div>
   );

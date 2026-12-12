@@ -1,3 +1,4 @@
+import PrivateMediaImage from '../../components/PrivateMediaImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -394,7 +395,7 @@ export default function Editor() {
               <div className="max-h-[760px] space-y-6 overflow-y-auto p-5">
                 <div>
                   <p className="mb-3 text-[0.68rem] uppercase tracking-[0.18em] text-muted">Image de couverture</p>
-                  <img
+                  <PrivateMediaImage
                     src={wedding.hero_image || '/images/hero.jpg'}
                     alt=""
                     className="mb-3 h-40 w-full rounded-none border border-line object-cover"
@@ -423,7 +424,7 @@ export default function Editor() {
                   <div className="grid grid-cols-2 gap-3">
                     {galleryImages.map((image, index) => (
                       <div key={index} className="overflow-hidden rounded-none border border-line">
-                        <img src={image.url} alt="" className="h-24 w-full object-cover" />
+                        <PrivateMediaImage src={image.url} alt="" className="h-24 w-full object-cover" />
                         <div className="flex items-center justify-between gap-2 p-2">
                           <span className="truncate text-[0.7rem] text-muted">{image.caption || 'Sans légende'}</span>
                           <button

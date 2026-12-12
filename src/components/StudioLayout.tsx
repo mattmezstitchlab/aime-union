@@ -22,7 +22,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useStudio } from '../contexts/StudioContext';
 import { countdownParts, formatDate, initials } from '../lib/format';
-import { Button, Spinner, ErrorState } from './ui';
+import { Button, Spinner, ErrorState, Field, Input } from './ui';
 
 const NAV = [
   { to: '/studio', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
@@ -41,7 +41,10 @@ const NAV = [
 ];
 
 export default function StudioLayout() {
-  const { wedding, bundle, loading, error, refresh } = useStudio();
+  const { wedding, bundle, loading, error, refresh, needsWedding, createWedding } = useStudio();
+  const [form,setForm] = useState({partner_a:'',partner_b:'',wedding_date:'',venue:'',city:''});
+  const [creating,setCreating] = useState(false);
+  const [createError,setCreateError] = useState('');
   const { user, signOut } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,6 +62,7 @@ export default function StudioLayout() {
 
   const copyLink = async () => {
     try {
+      if (!bundle?.publicEnabled || !wedding?.published) return;
       await navigator.clipboard.writeText(publicUrl);
     } catch {
       /* clipboard indisponible */
@@ -72,6 +76,22 @@ export default function StudioLayout() {
       </div>
     );
   }
+
+  if (needsWedding && !error) return <main className="mx-auto max-w-2xl p-6 sm:py-20">
+    <Link to="/espaces" className="text-sm font-bold uppercase">UNION · Mes espaces</Link>
+    <p className="mt-12 index-tag">[MARIAGE]</p><h1 className="mt-4 text-4xl font-extrabold uppercase tracking-tight">Créons votre mariage.</h1>
+    <p className="my-5 text-sm text-muted">Un mini-site privé, un atelier et toutes vos listes. Aucune donnée fictive dans votre projet.</p>
+    <form className="space-y-4" onSubmit={async e=>{e.preventDefault();if(creating)return;setCreating(true);setCreateError('');try{await createWedding({...form,wedding_date:form.wedding_date+'T12:00:00Z'});}catch(e){setCreateError(e instanceof Error?e.message:'Création impossible.');}finally{setCreating(false);}}}>
+      <Field label="Premier prénom"><Input required maxLength={100} value={form.partner_a} onChange={e=>setForm({...form,partner_a:e.target.value})}/></Field>
+      <Field label="Second prénom"><Input required maxLength={100} value={form.partner_b} onChange={e=>setForm({...form,partner_b:e.target.value})}/></Field>
+      <Field label="Date du mariage"><Input required type="date" value={form.wedding_date} onChange={e=>setForm({...form,wedding_date:e.target.value})}/></Field>
+      <Field label="Lieu (facultatif)"><Input value={form.venue} onChange={e=>setForm({...form,venue:e.target.value})}/></Field>
+      <Field label="Ville (facultative)"><Input value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></Field>
+      {createError && <p role="alert" className="text-sm">{createError}</p>}
+      <Button type="submit" loading={creating}>Créer mon atelier privé</Button>
+      <Link to="/site/demonstration" className="ml-4 text-sm underline">Voir un exemple</Link>
+    </form>
+  </main>;
 
   if (error || !wedding) {
     return (
@@ -190,7 +210,7 @@ export default function StudioLayout() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={copyLink} className="hidden sm:inline-flex">
+              <Button disabled={!bundle?.publicEnabled || !wedding.published} variant="outline" size="sm" onClick={copyLink} className="hidden sm:inline-flex">
                 Copier le lien
               </Button>
               <Link
@@ -199,7 +219,7 @@ export default function StudioLayout() {
                 className="inline-flex h-9 items-center gap-2 border border-ink bg-ink px-3.5 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#242422]"
               >
                 <ExternalLink size={13} />
-                <span className="hidden sm:inline">Voir le site</span>
+                <span className="hidden sm:inline">Aperçu du site</span>
               </Link>
             </div>
           </div>
