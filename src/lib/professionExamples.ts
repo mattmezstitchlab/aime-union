@@ -1,5 +1,6 @@
 import type {UniversalBlock} from '../components/UniversalSite';
 import type {VitrineProfile} from './vitrineProfiles';
+import {PROFESSIONS} from './professionRegistry.ts';
 export const PROFESSION_EXAMPLES:Record<string,string[][]> = {
   "musicien": [
     [
@@ -187,4 +188,11 @@ export function professionExample(id:string,cover:string):{title:string;blocks:U
  {type:'list',layout:'editorial',title:'Les prestations',items:offers.map(([title,meta,body])=>({title,meta,body}))},
  {type:'gallery',title:'Univers visuel',items:[{title:'Image d’ambiance',image:cover,body:'Illustration du domaine d’activité, pas une réalisation attestée.'}]},
  {type:'contact',layout:'editorial',title:'Préparer un rendez-vous',body:'Choisissez une prestation pour explorer le parcours. Aucune disponibilité, demande ou réservation réelle.',items:offers.map(([title])=>({title})),image:cover}]};
+}
+
+/** All registry entries have a transparent scaffold; only the eight editorial examples are bespoke. */
+export function professionTemplate(id:string,cover:string):{title:string;blocks:UniversalBlock[]}|null{
+ const p=PROFESSIONS.find(p=>p.id===id);if(!p)return null;
+ const detailed=professionExample(id,cover);if(detailed){return {...detailed,blocks:[...detailed.blocks.slice(0,-1),{type:'list',layout:'editorial',title:'Informations pratiques',items:p.fields.map(title=>({title,body:'À renseigner par le professionnel avant publication.'}))},detailed.blocks[detailed.blocks.length-1]]};}
+ return {title:p.label,blocks:[{type:'hero',title:p.label,subtitle:p.family,image:cover,eyebrow:'Modèle de vitrine · À personnaliser',cta:'Découvrir',profile:{name:'Votre nom',role:p.label,description:'Votre présentation, à personnaliser.'}},{type:'intro',layout:'editorial',title:'Votre savoir-faire',body:'Présentez votre parcours, votre méthode et votre activité. Ce modèle est à personnaliser avant toute publication : aucune identité professionnelle, réalisation ni qualification n’est affirmée.'},{type:'list',layout:'editorial',title:'Prestations',items:p.offers.map(title=>({title,meta:'À préciser',body:'Décrivez le contenu, les modalités, la durée et les conditions de cette prestation.'}))},{type:'list',layout:'editorial',title:'Informations pratiques',items:p.fields.map(title=>({title,body:'À renseigner par le professionnel avant publication.'}))},{type:'gallery',title:'Univers visuel',items:[{title:'Image d’ambiance',image:cover,body:'Illustration de la famille d’activité. À remplacer par vos propres médias.'}]},{type:'contact',layout:'editorial',title:'Préparer un rendez-vous',body:'Démonstration sans envoi ni réservation réelle.',items:p.offers.map(title=>({title})),image:cover}]};
 }

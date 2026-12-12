@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
+import type {PROFESSIONS} from '../lib/professionRegistry';
 import {
   ArrowRight,
   CalendarDays,
@@ -122,17 +123,19 @@ export default function Landing() {
   return <UniverseProductLanding universe={UNIVERSES.find(u=>u.id==='mariage')!}/>;
 }
 
-export function UniverseProductLanding({universe}:{universe:Universe}) {
-  const wedding=universe.id==='mariage';
-  const destination=universeStartPath(universe.id);
-  const example=universeExamplePath(universe.id);
-  const tools=wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
+export function UniverseProductLanding({universe,profession}:{universe:Universe;profession?:typeof PROFESSIONS[number]}) {
+  const wedding=!profession&&universe.id==='mariage';
+  const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id);
+  const example=profession?'/metiers/'+profession.id+'/exemple':universeExamplePath(universe.id);
+  const label=profession?.label||universe.label;
+  const bookingPath=profession?'/booking?profession='+encodeURIComponent(profession.id):'/booking';
+  const tools=profession?[{icon:Palette,title:'Vitrine & identité',text:'Présentez votre activité, vos informations et vos visuels.'},{icon:CalendarDays,title:'Booking privé',text:'Préparez vos prestations et comparez les créneaux de votre agenda.'},{icon:Users,title:'Compte unique',text:'Retrouvez vos différents espaces depuis la même identité.'},...profession.fields.map(title=>({icon:ClipboardList,title,text:'Information propre au métier, à renseigner dans votre vitrine.'}))]:wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
   const steps=wedding?WEDDING_STEPS:[
     {number:'01',title:'Créez votre espace',text:'Connectez-vous avec votre compte UNION. Nommez votre espace dans cet univers.'},
     {number:'02',title:'Personnalisez votre atelier',text:'Choisissez vos contenus, vos médias et votre identité visuelle.'},
     {number:'03',title:'Organisez votre activité',text:'Retrouvez vos espaces privés. Les fonctions de partage et de collaboration sont activées après validation.'},
   ];
-  const stats=wedding?[{label:'Boîte à outils',value:String(tools.length)},{label:'Organisation',value:'Jour J'},{label:'Mini-site',value:'12 sections'},{label:'Compte',value:'Unique'}]:[
+  const stats=profession?[{label:'Famille',value:profession.family},{label:'Prestations modèles',value:String(profession.offers.length)},{label:'Compte',value:'Unique'},{label:'Réservation',value:'Pilote privé'}]:wedding?[{label:'Boîte à outils',value:String(tools.length)},{label:'Organisation',value:'Jour J'},{label:'Mini-site',value:'12 sections'},{label:'Compte',value:'Unique'}]:[
     {label:'Univers',value:universe.label},{label:'Boîte à outils',value:String(tools.length)},{label:'Compte',value:'Unique'},{label:'État',value:'En validation'},
   ];
   const [scrolled, setScrolled] = useState(false);
@@ -158,7 +161,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
               Outils
             </a>
             <a href="#minisite" className="transition-opacity hover:opacity-60">Exemple</a>
-            <Link to="/univers" className="transition-opacity hover:opacity-60">Univers</Link>
+            <Link to={profession?"/metiers":"/univers"} className="transition-opacity hover:opacity-60">{profession?"Métiers":"Univers"}</Link>
             <a href="#methode" className="transition-opacity hover:opacity-60">
               Méthode
             </a>
@@ -185,7 +188,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
       </header>
 
       <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <img src={universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={profession?universe.cover:universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]" />
         <div className="gridlines gridlines-light" />
         <div className="grain" />
@@ -197,7 +200,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             transition={{ duration: 0.6 }}
             className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/80"
           >
-            {wedding?'L’atelier des mariés':'L’atelier · '+universe.label}
+            {profession?'L’atelier métier · '+profession.family:wedding?'L’atelier des mariés':'L’atelier · '+universe.label}
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -205,7 +208,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             transition={{ duration: 0.7, delay: 0.08 }}
             className="max-w-[13ch] text-[3.2rem] font-extrabold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7rem]"
           >
-            {wedding?'Tout le mariage, dans un seul atelier.':HEADLINES[universe.id]||universe.signature}
+            {profession?profession.label:wedding?'Tout le mariage, dans un seul atelier.':HEADLINES[universe.id]||universe.signature}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -213,7 +216,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             transition={{ duration: 0.7, delay: 0.16 }}
             className="mt-8 max-w-xl text-[1rem] leading-relaxed text-white/85"
           >
-            {wedding?'Mini-site de mariage, RSVP, liste d’invités, plan de table, programme, budget et communication : Union rassemble les outils du couple, du premier save the date au dernier merci.':universe.summary}
+            {profession?'Votre savoir-faire, votre vitrine et vos prestations dans un même atelier. Un compte UNION pour organiser vos activités.':wedding?'Mini-site de mariage, RSVP, liste d’invités, plan de table, programme, budget et communication : Union rassemble les outils du couple, du premier save the date au dernier merci.':universe.summary}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -259,7 +262,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             <div className="lg:col-span-5 lg:pt-3">
               <p className="index-tag mb-4">[{String(tools.length).padStart(2,'0')}]</p>
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                {wedding?'Retrouvez vos outils dans le même atelier. La publication et les réponses invités restent en validation.':'Les instruments et les vues de travail de cet univers, dans un même espace. La disponibilité des fonctions métier reste à valider.'}
+                {profession?'Les outils communs et les informations indispensables à votre métier. Booking reste un pilote privé.':wedding?'Retrouvez vos outils dans le même atelier. La publication et les réponses invités restent en validation.':'Les instruments et les vues de travail de cet univers, dans un même espace. La disponibilité des fonctions métier reste à valider.'}
               </p>
             </div>
           </div>
@@ -291,19 +294,20 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
             <div className="lg:col-span-7">
               <p className="index-tag mb-4">[MINI-SITE]</p>
               <h2 className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
-                {wedding?'Un site que vos invités regardent vraiment.':'Un espace qui vous ressemble.'}
+                {profession?'Votre métier mérite sa vitrine.':wedding?'Un site que vos invités regardent vraiment.':'Un espace qui vous ressemble.'}
               </h2>
             </div>
             <div className="lg:col-span-5 lg:pt-3">
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                {wedding?'Retrouvez le mini-site complet de Camille & Étienne, sur ordinateur et sur mobile. Explorez leur histoire, les photos, le programme et la réponse à l’invitation.':'Explorez le site complet de cet univers, directement sur ordinateur et sur mobile. Les deux aperçus utilisent le même contenu.'}
+                {profession?'Explorez un modèle de vitrine métier sur ordinateur et sur mobile. Les exemples sont fictifs, les images illustrent la famille d’activité.':wedding?'Retrouvez le mini-site complet de Camille & Étienne, sur ordinateur et sur mobile. Explorez leur histoire, les photos, le programme et la réponse à l’invitation.':'Explorez le site complet de cet univers, directement sur ordinateur et sur mobile. Les deux aperçus utilisent le même contenu.'}
               </p>
             </div>
           </div>
-          <UniverseDevicePreview key={universe.id} examplePath={example} title={wedding?'Camille & Étienne':universe.label}/>
+          <UniverseDevicePreview key={profession?.id||universe.id} examplePath={example} title={wedding?'Camille & Étienne':label}/>
+          {profession&&<div className="mt-8 text-center"><Link to={example} className="text-sm font-semibold underline">Ouvrir le modèle de vitrine en pleine page</Link></div>}
           <div className="mx-auto mt-12 max-w-3xl">
             <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
-              {(wedding?[
+              {(profession?profession.offers:wedding?[
                 'Directions artistiques, palettes et typographies réglables',
                 'Photos et galeries personnalisables',
                 'RSVP interactif en exemple, sans envoi',
@@ -352,7 +356,8 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
         </div>
       </section>}
 
-      {(wedding||universe.id==='professionnel'||universe.id==='artiste'||universe.id==='evenement')&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">LES MÉTIERS</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Des vitrines adaptées à chaque activité.</h2><p className="mt-2 text-sm text-muted">Découvrez les métiers et leurs informations essentielles.</p></div><Link to="/metiers" className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Explorer les métiers <ArrowRight size={14}/></Link></div></section>}
+      {!profession&&(wedding||universe.id==='professionnel'||universe.id==='artiste'||universe.id==='evenement')&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">LES MÉTIERS</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Des vitrines adaptées à chaque activité.</h2><p className="mt-2 text-sm text-muted">Découvrez les métiers et leurs informations essentielles.</p></div><Link to="/metiers" className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Explorer les métiers <ArrowRight size={14}/></Link></div></section>}
+      {profession&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">UNION BOOKING · PILOTE PRIVÉ</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Préparez vos prestations.</h2><p className="mt-2 text-sm text-muted">Choisissez une prestation de votre métier et comparez vos créneaux. Aucune réservation publique.</p></div><Link to={bookingPath} className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Ouvrir Booking <ArrowRight size={14}/></Link></div></section>}
       <section id="methode" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
@@ -387,7 +392,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
         <div className="relative mx-auto max-w-[1500px]">
           <p className="index-tag mb-6 !text-white/50">[INVITATION]</p>
           <h2 className="max-w-[16ch] text-[2.6rem] font-extrabold uppercase leading-[0.88] tracking-[-0.05em] sm:text-[5rem]">
-            {wedding?'Votre site de mariage mérite mieux qu’un PDF.':'Votre '+universe.label.toLowerCase()+', votre espace.'}
+            {profession?'Votre activité, votre espace.':wedding?'Votre site de mariage mérite mieux qu’un PDF.':'Votre '+universe.label.toLowerCase()+', votre espace.'}
           </h2>
           <p className="mt-8 max-w-xl text-[1rem] leading-relaxed text-white/70">
             {wedding?'Créez votre atelier privé et préparez votre mini-site. Le partage public sera ouvert après validation.':'Créez votre espace, personnalisez-le et retrouvez vos outils depuis votre compte UNION.'}
@@ -402,7 +407,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
       </section>
 
       <section className="border-t border-line px-5 py-14 sm:px-8">
-        <div className="mx-auto max-w-[1500px]"><h2 className="text-2xl font-extrabold uppercase">Explorer les autres univers</h2><div className="mt-6 flex flex-wrap gap-2">
+        <div className="mx-auto max-w-[1500px]"><h2 className="text-2xl font-extrabold uppercase">{profession?"Explorer les univers associés":"Explorer les autres univers"}</h2>{profession&&<Link to="/metiers" className="mt-3 inline-block underline text-sm">Tous les métiers</Link>}<div className="mt-6 flex flex-wrap gap-2">
           {UNIVERSES.filter(u=>u.id!==universe.id).map(u=><Link key={u.id} to={universeLandingPath(u.id)} className="border border-line px-4 py-3 text-xs font-semibold uppercase hover:border-ink">{u.label}</Link>)}
         </div></div>
       </section>
@@ -411,7 +416,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
           <div>
             <p className="text-[1.4rem] font-extrabold uppercase tracking-[-0.03em]">Union</p>
             <p className="mt-2 text-[0.78rem] text-muted">
-              {wedding?'L’atelier de mariage — mini-site et organisation.':universe.signature}
+              {profession?profession.label+' · Modèle métier':wedding?'L’atelier de mariage — mini-site et organisation.':universe.signature}
             </p>
           </div>
           <div className="flex gap-8 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted">

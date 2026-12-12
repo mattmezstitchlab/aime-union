@@ -11,3 +11,7 @@ const windows=localBookingWindows('2027-01-30','09:00','18:00',3);assert.deepEqu
 assert.equal(localBookingWindows('2027-01-30','09:00','18:00',7).length,7);
 for(const args of [['2027-02-30','09:00','18:00',1],['2027-01-30','18:00','09:00',1],['2027-01-30','09:00','18:00',8]])assert.throws(()=>localBookingWindows(...args));
 console.log('Booking templates and calendar windows verified');
+
+import {professionTemplate,PROFESSION_EXAMPLES} from '../src/lib/professionExamples.ts';
+for(const p of PROFESSIONS){const u=UNIVERSES.find(u=>u.id===p.universe);const model=professionTemplate(p.id,u.cover);assert.ok(model?.blocks.find(b=>b.type==='hero')?.profile);assert.ok(model.blocks.some(b=>b.type==='list'&&b.items?.length===p.fields.length));assert.ok(model.blocks.some(b=>b.type==='contact'));}
+assert.equal(Object.keys(PROFESSION_EXAMPLES).length,8);assert.equal(professionTemplate('absent',''),null);console.log('46 profession example routes: 8 editorial examples and 38 editable scaffolds verified');

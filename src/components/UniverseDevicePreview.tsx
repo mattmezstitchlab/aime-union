@@ -7,7 +7,7 @@ type Mode='desktop'|'mobile'|'mobile-full';
 
 // Only paths generated from the existing public example registry are accepted.
 // The actual examples are rendered inside their own responsive viewport, not recreated.
-const allowedPath=(path:string)=>path==='/site/demonstration'||/^\/univers\/[a-z]+\/exemple$/.test(path);
+const allowedPath=(path:string)=>path==='/site/demonstration'||/^\/univers\/[a-z]+\/exemple$/.test(path)||/^\/metiers\/[a-z]+(?:-[a-z]+)*\/exemple$/.test(path);
 
 function DeviceViewport({device,path,title,full=false}:{device:Device;path:string;title:string;full?:boolean}){
  const host=useRef<HTMLDivElement>(null);
