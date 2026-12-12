@@ -1,4 +1,5 @@
 import { HttpError, requireUser } from './_permissions.js';
+import { handleBooking } from './_booking-handler.js';
 import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
   assertScopeNotAbove,
@@ -113,7 +114,7 @@ export default async function handler(req, res) {
       if (!workspace) throw new HttpError(404, 'Cet espace n’existe pas ou n’est pas publié.');
 
       const [publications, projects, entries, organization, identity] = await Promise.all([
-        publicDb.from('publications').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public'),
+        publicDb.from('publications').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public').neq('kind','booking-offer'),
         publicDb.from('projects').select('*').eq('workspace_id', workspace.id).eq('status', 'published'),
         publicDb.from('agenda_entries').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public'),
         workspace.organization_id
@@ -185,6 +186,7 @@ export default async function handler(req, res) {
     }
 
     const { user, db } = await requireUser(req);
+    if(req.method==='POST' && await handleBooking({db,user,body,res}))return;
     const identity = await ensureIdentity(db, user);
     const relations = await getRelations(db, user, identity);
 
@@ -547,6 +549,7 @@ export default async function handler(req, res) {
 
       /* ----------------------------- publications ---------------------------- */
       if (action === 'publication') {
+        if(body.kind==='booking-offer')throw new HttpError(400,'Utilisez le catalogue Booking privé.');
         const workspaceId = Number(body.workspace_id);
         const access = await resolveAccess(db, workspaceId, user, identity, relations);
         if (scopeLevel(access.level) < scopeLevel('contribute')) {

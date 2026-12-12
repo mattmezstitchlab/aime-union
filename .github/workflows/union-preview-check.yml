@@ -21,4 +21,6 @@ jobs:
       - run: node --experimental-strip-types scripts/test-universe-examples.mjs
       - run: node --experimental-strip-types scripts/test-time-presentation.mjs
       - run: node --experimental-strip-types scripts/test-profession-registry.mjs
+      - run: node scripts/test-booking.mjs
+      - run: node --check api/_booking-handler.js
       - run: node --check api/studio.js && node --check api/site.js && node --check api/universe.js

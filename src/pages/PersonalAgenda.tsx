@@ -72,7 +72,7 @@ export default function PersonalAgenda() {
   return <main className="mx-auto max-w-[1300px] px-5 py-10 sm:px-8">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
-      <Link to="/plus" className="text-sm font-semibold">+ Studio ONE</Link>
+      <div className="flex flex-wrap gap-4"><Link to="/booking" className="text-sm font-semibold">Booking</Link><Link to="/plus" className="text-sm font-semibold">+ Studio ONE</Link></div>
     </div>
     <div className="my-8 flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-xs uppercase tracking-widest text-muted">Une identité · Plusieurs univers</p><h1 className="mt-2 text-4xl font-extrabold uppercase tracking-tight">Mon agenda</h1></div>
