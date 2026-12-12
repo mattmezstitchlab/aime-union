@@ -16,3 +16,10 @@ VITE_SUPABASE_URL = ""
 VITE_SUPABASE_ANON_KEY = ""
 VITE_GOOGLE_CLIENT_ID = ""
 
+# Private pilot only. Public publishable key, never a service-role key.
+[env.preview.vars]
+VITE_SUPABASE_URL = "https://chkpbwpxwtrorxkzijwi.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_dtCC0-R61UxtyakPJmgAxw_tkEUPUGC"
+NEXT_PUBLIC_SUPABASE_URL = "https://chkpbwpxwtrorxkzijwi.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_dtCC0-R61UxtyakPJmgAxw_tkEUPUGC"
+VITE_GOOGLE_CLIENT_ID = ""
