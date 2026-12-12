@@ -1,0 +1,2 @@
+# Commitment register UI
+Embedded below existing Booking simulation, four mutually exclusive filters. Explicit fictional examples, no writes, no real API, no claim of completion from time alone. Read model type shared with lab client. Demo examples independent of the interactive simulation, not persisted. No invitations inbox yet. Browser and hosted connection remain unverified. Classification unit tests in CI.

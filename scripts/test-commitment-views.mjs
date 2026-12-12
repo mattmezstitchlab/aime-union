@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {groupCommitments,commitmentView,commitmentLabel} from '../src/lib/commitmentViews.ts';
+import {commitmentExamples} from '../src/lib/commitmentExamples.ts';
+const now=Date.parse('2027-01-01T10:00:00Z'),items=commitmentExamples(now),g=groupCommitments(items,now);
+assert.deepEqual(Object.values(g).map(v=>v.length),[1,1,1,2]);
+assert.equal(commitmentView({...items[0],can_accept:false},now),'pending');
+assert.equal(commitmentView({...items[0],role:'coordinator'},now),'pending');
+assert.equal(commitmentView({...items[0],status:'cancelled'},now),'history');
+assert.equal(commitmentView({...items[0],starts_at:new Date(now-3600000).toISOString(),ends_at:new Date(now+3600000).toISOString()},now),'pending');
+assert.match(commitmentLabel(items[4],now),/Créneau passé/);
+assert.equal(groupCommitments([],now).history.length,0);
+console.log('PASS commitment view classification and history semantics');
