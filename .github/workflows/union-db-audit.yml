@@ -41,3 +41,7 @@ jobs:
         run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/isolation.sql
       - name: Test two-provider transaction and concurrency in isolated engine lab
         run: bash scripts/audit-db/engine-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test existing account and agenda bridge (isolated)
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge-test.sql
