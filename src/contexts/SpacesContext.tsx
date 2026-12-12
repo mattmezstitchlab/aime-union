@@ -37,7 +37,7 @@ export interface SpacesPayload {
   activities: { id: number; kind: string; title: string; summary: string | null; universe: string; is_primary: boolean }[];
   relations: { id: number; relation: string; status: string; from_type: string; to_type: string }[];
   pendingRelations: { id: number; relation: string; from_type: string; from_id: number }[];
-  invitations: { id: number; workspace_id: number; email: string; scope: string; token: string }[];
+  invitations: { id: number; workspace_id: number; email: string; scope: string; status: string; expires_at: string|null }[];
   publications: {
     id: number;
     workspace_id: number;

@@ -26,7 +26,10 @@
     "test:local": "npm run check:release && npm run verify:migrations",
     "test:integration": "npm run test:aime-one && npm run test:recette && npm run test:cloudflare && npm run verify:security",
     "deploy:cloudflare:demo": "npm run build && wrangler pages deploy dist --project-name=union-demo --branch=main",
-    "build:clean": "node scripts/build-clean.mjs"
+    "build:clean": "node scripts/build-clean.mjs",
+    "lint:hooks": "eslint --config eslint.hooks.config.js src",
+    "check:release:production": "node scripts/check-release.mjs --production",
+    "test:integration:required": "UNION_REQUIRE_INTEGRATION=1 npm run test:integration"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.1",

@@ -17,6 +17,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run lint:hooks
+      - run: npm run check:release
       - run: node scripts/test-one-views.mjs
       - run: node --experimental-strip-types scripts/test-universe-examples.mjs
       - run: node --experimental-strip-types scripts/test-time-presentation.mjs
@@ -32,3 +34,4 @@ jobs:
       - run: node scripts/test-draft-history.mjs
       - run: node scripts/test-shop.mjs && node --check api/_shop-handler.js
       - run: node --experimental-strip-types scripts/test-control-registry.mjs
+      - run: node scripts/test-invitation-secret.mjs

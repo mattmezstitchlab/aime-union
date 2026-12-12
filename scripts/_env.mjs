@@ -33,5 +33,5 @@ export function hasDatabase() {
 export function skipWithoutDatabase(label) {
   console.log(`\n\u001b[33m⏭  ${label} — ignoré (aucune base configurée)\u001b[0m`);
   console.log('    Renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY pour exécuter cette suite.');
-  process.exit(0);
+  process.exit(process.env.UNION_REQUIRE_INTEGRATION==='1'?1:0);
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Copy, ExternalLink, Plus, UserPlus } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
 import { UNIVERSES } from '../lib/universes';
 import {apiSend} from '../lib/api';
@@ -11,16 +11,13 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../c
  * changement d’espace actif, invitation d’un collaborateur.
  */
 export default function MySpaces({ compact = false }: { compact?: boolean }) {
-  const { data, loading, activeSpace, setActiveSpace, createSpace, invite, refresh } = useSpaces();
+  const { data, loading, activeSpace, setActiveSpace, createSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
   const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
   const [open, setOpen] = useState(Boolean(!compact&&requestedUniverse&&params.get('creer')==='1'));
   const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};
-  const [inviteOpen, setInviteOpen] = useState(false);
   const [form, setForm] = useState({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
-  const [inviteForm, setInviteForm] = useState({ email: '', scope: 'view' });
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -58,28 +55,6 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
     finally{setCatalogBusy(null);}
   };
 
-  const sendInvite = async () => {
-    if (!activeSpace) return;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inviteForm.email.trim())) {
-      setError('Adresse e-mail invalide.');
-      return;
-    }
-    setSaving(true);
-    try {
-      const result = await invite({
-        workspace_id: activeSpace.id,
-        email: inviteForm.email.trim(),
-        scope: inviteForm.scope,
-      });
-      setInviteLink(`${window.location.origin}${result.url}`);
-      toast('Invitation prête à partager.');
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Invitation impossible.', 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
     <div>
       {!compact && (
@@ -95,11 +70,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {activeSpace && (
-              <Button variant="outline" size="sm" onClick={() => setInviteOpen(true)} icon={<UserPlus size={13} />}>
-                Inviter un collaborateur
-              </Button>
-            )}
+            <span className="self-center text-xs text-muted">Invitations d’espace en validation</span>
             <Button size="sm" onClick={() => setOpen(true)} icon={<Plus size={14} />}>
               Créer un espace
             </Button>
@@ -111,11 +82,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[1.6rem] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">Mes espaces</h2>
           <div className="flex flex-wrap gap-2">
-            {activeSpace && (
-              <Button variant="outline" size="sm" onClick={() => setInviteOpen(true)} icon={<UserPlus size={13} />}>
-                Inviter
-              </Button>
-            )}
+            <span className="self-center text-xs text-muted">Invitations d’espace en validation</span>
             <Button size="sm" onClick={() => setOpen(true)} icon={<Plus size={14} />}>
               Créer
             </Button>
@@ -227,59 +194,6 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         </div>
       </Modal>
 
-      <Modal open={inviteOpen} onClose={() => setInviteOpen(false)} title="Inviter un collaborateur">
-        <div className="space-y-4">
-          {inviteLink ? (
-            <>
-              <p className="text-[0.9rem] leading-relaxed text-muted">
-                Lien d’invitation sécurisé, révocable et limité à l’espace « {activeSpace?.title} ».
-              </p>
-              <code className="block break-all border border-line bg-ivory p-3 text-[0.76rem]">{inviteLink}</code>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(inviteLink);
-                    toast('Lien copié.');
-                  }}
-                  icon={<Copy size={14} />}
-                >
-                  Copier
-                </Button>
-                <Button variant="outline" onClick={() => setInviteLink(null)}>
-                  Inviter quelqu’un d’autre
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Field label="E-mail du collaborateur" error={error}>
-                <Input
-                  type="email"
-                  value={inviteForm.email}
-                  onChange={(e) => {
-                    setInviteForm({ ...inviteForm, email: e.target.value });
-                    setError(null);
-                  }}
-                  placeholder="collaborateur@exemple.fr"
-                />
-              </Field>
-              <Field label="Permission">
-                <Select
-                  value={inviteForm.scope}
-                  onChange={(e) => setInviteForm({ ...inviteForm, scope: e.target.value })}
-                >
-                  <option value="view">Consulter</option>
-                  <option value="contribute">Contribuer</option>
-                  <option value="manage">Administrer</option>
-                </Select>
-              </Field>
-              <Button onClick={sendInvite} loading={saving} icon={<UserPlus size={14} />}>
-                Créer l’invitation
-              </Button>
-            </>
-          )}
-        </div>
-      </Modal>
     </div>
   );
 }

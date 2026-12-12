@@ -207,7 +207,7 @@ export default async function handler(req, res) {
           db.from('projects').select('*').order('id'),
           db.from('agenda_entries').select('*').eq('subject_user_id', user.id).order('starts_at'),
           getPendingRelations(db, identity),
-          db.from('space_invitations').select('*').eq('status', 'pending').order('id'),
+          db.from('space_invitations').select('id,workspace_id,email,scope,status,expires_at').eq('status', 'pending').order('id'),
         ]);
 
       const myWorkspaces = (workspaces.data || []).map(space=>({...space, vocabulary:catalogVocabulary(space,UNIVERSES.find(u=>u.id===space.universe)), vocabulary_overrides:space.vocabulary||{}}));
@@ -260,7 +260,7 @@ export default async function handler(req, res) {
           relation: relation.relation,
           from_type: relation.from_type,
         })),
-        invitations: (invitations.data || []).filter((item) => item.email === (user.email || '').toLowerCase()),
+        invitations: (invitations.data || []).filter((item) => item.email === (user.email || '').toLowerCase()).map(({id,workspace_id,email,scope,status,expires_at})=>({id,workspace_id,email,scope,status,expires_at})),
         grants: grants.data || [],
         publications: myPublications,
         projects: myProjects,
@@ -778,83 +778,10 @@ export default async function handler(req, res) {
       }
 
       /* ------------------------- invitation d'un collaborateur ------------------ */
-      if (action === 'invite') {
-        const workspaceId = Number(body.workspace_id);
-        const access = await resolveAccess(db, workspaceId, user, identity, relations);
-        if (access.level !== 'manage') throw new HttpError(403, 'Vous n’administrez pas cet espace.');
-        const email = String(body.email || '').trim().toLowerCase();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'Adresse e-mail invalide.');
-        const scope = String(body.scope || 'view');
-        assertScopeNotAbove(access.level, scope);
-        const token = `${Math.random().toString(36).slice(2, 12)}${Date.now().toString(36)}`;
-        const { data, error } = await db
-          .from('space_invitations')
-          .insert({
-            workspace_id: workspaceId,
-            email,
-            scope,
-            token,
-            invited_by: user.id,
-            note: body.note || null,
-            status: 'pending',
-            expires_at: body.expires_at || null,
-            created_at: new Date().toISOString(),
-          })
-          .select()
-          .single();
-        if (error) throw error;
-        return res.status(201).json({ ...data, url: `/rejoindre?token=${token}` });
-      }
-
-      if (action === 'accept-invite') {
-        const token = String(body.token || '').trim();
-        if (!token) throw new HttpError(400, 'Jeton d’invitation manquant.');
-        const { data: rows } = await db.from('space_invitations').select('*').eq('token', token).limit(1);
-        const invitation = rows && rows[0];
-        if (!invitation) throw new HttpError(404, 'Cette invitation n’existe pas.');
-        if (invitation.status !== 'pending') throw new HttpError(400, 'Cette invitation a déjà été utilisée.');
-        if (invitation.expires_at && new Date(invitation.expires_at).getTime() < Date.now()) {
-          throw new HttpError(410, 'Cette invitation a expiré.');
-        }
-        // L’invitation est personnelle : elle n’est acceptable que par le
-        // compte dont l’adresse (authentifiée) correspond.
-        const accountEmail = (user.email || '').toLowerCase();
-        if (!accountEmail || invitation.email !== accountEmail) {
-          throw new HttpError(403, 'Cette invitation n’est pas adressée à votre compte.');
-        }
-
-        const { data: workspace } = await db.from('workspaces').select('*').eq('id', invitation.workspace_id).limit(1);
-        if (!workspace || !workspace[0]) throw new HttpError(404, 'Espace introuvable.');
-
-        await db.from('space_permissions').insert({
-          workspace_id: invitation.workspace_id,
-          subject_type: 'user',
-          subject_id: identity.id,
-          scope: invitation.scope,
-          resources: {},
-          note: 'Invitation acceptée',
-          expires_at: invitation.expires_at,
-          created_at: new Date().toISOString(),
-        });
-
-        await db.from('relations').insert({
-          from_type: 'user',
-          from_id: identity.id,
-          to_type: 'workspace',
-          to_id: invitation.workspace_id,
-          relation: 'collaborateur',
-          status: 'active',
-          permissions: { scope: invitation.scope },
-          created_at: new Date().toISOString(),
-        });
-
-        await db
-          .from('space_invitations')
-          .update({ status: 'accepted' })
-          .eq('id', invitation.id)
-          .eq('status', 'pending');
-
-        return res.status(200).json({ workspace: workspace[0], scope: invitation.scope });
+      // Closed until atomic, hashed invitation commands are deployed and verified.
+      if (action === 'invite' || action === 'accept-invite') {
+        res.setHeader('Cache-Control','private, no-store');
+        throw new HttpError(503,'Les invitations d’espace sont temporairement indisponibles.');
       }
 
       throw new HttpError(400, 'Action inconnue.');

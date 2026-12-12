@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { GripVertical, Plus, Trash2, Users } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../../components/ui';
@@ -19,7 +19,7 @@ export default function Tables() {
   const placed = guests.filter((guest) => guest.table_id);
   const unplaced = guests.filter((guest) => !guest.table_id);
 
-  const guestsOfTable = useMemo(() => {
+  const guestsOfTable = (() => {
     const map = new Map<number, typeof guests>();
     placed.forEach((guest) => {
       const list = map.get(guest.table_id as number) || [];
@@ -27,7 +27,7 @@ export default function Tables() {
       map.set(guest.table_id as number, list);
     });
     return map;
-  }, [guests]);
+  })();
 
   const assign = async (guestId: number, tableId: number | null) => {
     try {
