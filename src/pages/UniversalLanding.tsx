@@ -2,23 +2,8 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
-import { UNIVERSES, universeStatusLabel } from '../lib/universes';
+import { UNIVERSES, universeLandingPath } from '../lib/universes';
 import MySpaces from '../components/MySpaces';
-
-const DESTINATIONS: Record<string, string> = {
-  mariage: '/connexion?next=/studio',
-  professionnel: '/connexion?next=/pro',
-  portefeuille: '/connexion?next=/pro/espaces',
-  artiste: '/connexion?next=/pro/espaces',
-  association: '/connexion?next=/pro/espaces',
-  culture: '/connexion?next=/pro/espaces',
-  territoire: '/connexion?next=/pro/espaces',
-  entreprise: '/connexion?next=/pro/espaces',
-  tourisme: '/connexion?next=/pro/espaces',
-  evenement: '/connexion?next=/pro/espaces',
-  personnel: '/connexion?next=/pro/espaces',
-  personnalise: '/connexion?next=/pro/espaces',
-};
 
 const ORDER = [
   'mariage',
@@ -68,7 +53,7 @@ export default function UniversalLanding() {
             <Link to="/mariage" className="transition-opacity hover:opacity-60">
               Mariage
             </Link>
-            <Link to="/pro" className="transition-opacity hover:opacity-60">
+            <Link to={universeLandingPath("professionnel")} className="transition-opacity hover:opacity-60">
               Professionnel
             </Link>
             {data && (
@@ -137,12 +122,11 @@ export default function UniversalLanding() {
 
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ordered.map((universe) => {
-              const destination = DESTINATIONS[universe.id] || '/espaces';
               const operational = universe.status === 'operational';
               return (
                 <Link
                   key={universe.id}
-                  to={`/univers/${universe.id}`}
+                  to={universeLandingPath(universe.id)}
                   className="group border border-line transition-colors hover:border-ink"
                 >
                   <div className="relative overflow-hidden">
@@ -157,7 +141,7 @@ export default function UniversalLanding() {
                         operational ? 'bg-ink text-white' : 'bg-white text-ink'
                       }`}
                     >
-                      {universeStatusLabel(universe.status)}
+                      {operational ? 'Atelier à découvrir' : 'En préparation'}
                     </span>
                     <span className="absolute bottom-4 right-4 grid h-9 w-9 place-items-center bg-white opacity-0 transition-opacity group-hover:opacity-100">
                       <ArrowRight size={15} />
@@ -176,7 +160,6 @@ export default function UniversalLanding() {
                     <p className="mt-3 flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.16em] opacity-0 transition-opacity group-hover:opacity-100">
                       Explorer l’univers <ArrowRight size={12} />
                     </p>
-                    <span className="sr-only">{destination}</span>
                   </div>
                 </Link>
               );
@@ -200,7 +183,7 @@ export default function UniversalLanding() {
             <Link to="/mariage" className="hover:text-ink">
               Mariage
             </Link>
-            <Link to="/pro" className="hover:text-ink">
+            <Link to={universeLandingPath("professionnel")} className="hover:text-ink">
               Professionnel
             </Link>
             <Link to="/legal/confidentialite" className="hover:text-ink">

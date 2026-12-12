@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, type Universe } from '../lib/universes';
 import {
   ArrowRight,
   CalendarDays,
@@ -15,11 +16,15 @@ import {
   Palette,
   Send,
   Sparkles,
+  Briefcase,
+  FileText,
+  Image,
+  Settings,
   Users,
   Wallet,
 } from 'lucide-react';
 
-const TOOLS = [
+const WEDDING_TOOLS = [
   { icon: Palette, title: 'Éditeur de mini-site', text: 'Hero, histoire, galerie, programme, infos pratiques, FAQ, liste de mariage : chaque section se modifie en direct.' },
   { icon: Users, title: 'Liste d’invités & RSVP', text: 'Importez vos contacts, suivez les réponses en temps réel, attribuez les places de chaque convive et relancez les absents.' },
   { icon: ClipboardList, title: 'Plan de table', text: 'Glissez-déposez vos invités dans les tables, suivez les capacités et les convives à part.' },
@@ -34,7 +39,7 @@ const TOOLS = [
   { icon: Heart, title: 'Liste de mariage', text: 'Cagnottes et cadeaux intégrés à votre liste, avec un lien direct depuis le site.' },
 ];
 
-const STEPS = [
+const WEDDING_STEPS = [
   {
     number: '01',
     title: 'Créez votre atelier',
@@ -52,7 +57,7 @@ const STEPS = [
   },
 ];
 
-const JOURNAL = [
+const WEDDING_JOURNAL = [
   {
     date: 'Mai 12, 2027',
     title: 'Le menu définitif, validé avec le traiteur',
@@ -85,7 +90,50 @@ const JOURNAL = [
   },
 ];
 
+const HEADLINES: Record<string,string> = {
+  professionnel:'Tout votre métier, dans un seul atelier.',
+  portefeuille:'Tout votre parcours, dans un seul portfolio.',
+  artiste:'Votre art, de l’atelier à la scène.',
+  association:'Toutes vos actions, dans un même espace.',
+  culture:'Une saison, des artistes, des publics.',
+  territoire:'Un territoire, mille liens.',
+  entreprise:'Vos projets, vos équipes, un atelier.',
+  tourisme:'Donnez envie de découvrir.',
+  evenement:'Tout votre événement, dans un seul atelier.',
+  personnel:'Votre temps, vos projets, votre espace.',
+  personnalise:'Un atelier à votre image.',
+};
+const TOOL_INFO:Record<string,{icon:typeof Palette;text:string}>={
+  '/pro':{icon:LayoutDashboard,text:'Le point de départ de votre atelier et de ses informations.'},
+  '/pro/mariages':{icon:Briefcase,text:'Une vue de travail pour organiser les dossiers et projets de votre univers.'},
+  '/pro/missions':{icon:ClipboardList,text:'Un espace de suivi des missions et des interventions.'},
+  '/pro/agenda':{icon:CalendarDays,text:'Les rendez-vous et les moments de votre activité. Fonctions métier à valider.'},
+  '/pro/portfolio':{icon:Image,text:'Une représentation de vos références et de vos réalisations.'},
+  '/pro/documents':{icon:FileText,text:'Un espace prévu pour retrouver les ressources et documents utiles.'},
+  '/pro/demandes':{icon:Users,text:'Le volet des relations et demandes. Collaboration en cours de validation.'},
+  '/pro/budget':{icon:Wallet,text:'Le volet des montants et du suivi des dépenses.'},
+  '/pro/messages':{icon:MessageSquare,text:'Le volet des échanges. Envoi externe non garanti.'},
+  '/pro/mini-site':{icon:Palette,text:'Composez une vitrine à partir de blocs, de textes et de visuels. Aperçu privé.'},
+  '/pro/espaces':{icon:Sparkles,text:'Retrouvez vos espaces et vos différentes activités.'},
+  '/pro/reglages':{icon:Settings,text:'Les paramètres associés à votre activité.'},
+};
 export default function Landing() {
+  return <UniverseProductLanding universe={UNIVERSES.find(u=>u.id==='mariage')!}/>;
+}
+
+export function UniverseProductLanding({universe}:{universe:Universe}) {
+  const wedding=universe.id==='mariage';
+  const destination=universeStartPath(universe.id);
+  const example=universeExamplePath(universe.id);
+  const tools=wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
+  const steps=wedding?WEDDING_STEPS:[
+    {number:'01',title:'Créez votre espace',text:'Connectez-vous avec votre compte UNION. Nommez votre espace dans cet univers.'},
+    {number:'02',title:'Personnalisez votre atelier',text:'Choisissez vos contenus, vos médias et votre identité visuelle.'},
+    {number:'03',title:'Organisez votre activité',text:'Retrouvez vos espaces privés. Les fonctions de partage et de collaboration sont activées après validation.'},
+  ];
+  const stats=wedding?[{label:'Boîte à outils',value:String(tools.length)},{label:'Organisation',value:'Jour J'},{label:'Mini-site',value:'12 sections'},{label:'Compte',value:'Unique'}]:[
+    {label:'Univers',value:universe.label},{label:'Boîte à outils',value:String(tools.length)},{label:'Compte',value:'Unique'},{label:'État',value:'En validation'},
+  ];
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -103,27 +151,26 @@ export default function Landing() {
         }`}
       >
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
-          <span className="text-[1rem] font-extrabold uppercase tracking-[-0.02em]">Union</span>
+          <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.02em]">Union</Link>
           <nav className="hidden items-center gap-8 text-[0.66rem] font-semibold uppercase tracking-[0.18em] md:flex">
             <a href="#outils" className="transition-opacity hover:opacity-60">
               Outils
             </a>
-            <a href="#journal" className="transition-opacity hover:opacity-60">
-              Journal
-            </a>
+            <a href="#minisite" className="transition-opacity hover:opacity-60">Exemple</a>
+            <Link to="/univers" className="transition-opacity hover:opacity-60">Univers</Link>
             <a href="#methode" className="transition-opacity hover:opacity-60">
               Méthode
             </a>
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              to="/connexion?next=/studio"
+              to={destination}
               className="hidden text-[0.66rem] font-semibold uppercase tracking-[0.18em] transition-opacity hover:opacity-60 sm:inline"
             >
               Se connecter
             </Link>
             <Link
-              to="/connexion?next=/studio"
+              to={destination}
               className={`border px-4 py-2.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] transition-colors ${
                 scrolled
                   ? 'border-ink bg-ink text-white hover:bg-[#242422]'
@@ -137,7 +184,7 @@ export default function Landing() {
       </header>
 
       <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <img src="/images/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={wedding?'/images/hero.jpg':universe.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]" />
         <div className="gridlines gridlines-light" />
         <div className="grain" />
@@ -149,7 +196,7 @@ export default function Landing() {
             transition={{ duration: 0.6 }}
             className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/80"
           >
-            L’atelier des mariés
+            {wedding?'L’atelier des mariés':'L’atelier · '+universe.label}
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -157,7 +204,7 @@ export default function Landing() {
             transition={{ duration: 0.7, delay: 0.08 }}
             className="max-w-[13ch] text-[3.2rem] font-extrabold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7rem]"
           >
-            Tout le mariage, dans un seul atelier.
+            {wedding?'Tout le mariage, dans un seul atelier.':HEADLINES[universe.id]||universe.signature}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -165,9 +212,7 @@ export default function Landing() {
             transition={{ duration: 0.7, delay: 0.16 }}
             className="mt-8 max-w-xl text-[1rem] leading-relaxed text-white/85"
           >
-            Mini-site de mariage, RSVP, liste d’invités, plan de table, programme, budget et
-            communication : Union rassemble tout ce dont un couple a besoin, du premier save the date au
-            dernier merci.
+            {wedding?'Mini-site de mariage, RSVP, liste d’invités, plan de table, programme, budget et communication : Union rassemble les outils du couple, du premier save the date au dernier merci.':universe.summary}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -176,26 +221,21 @@ export default function Landing() {
             className="mt-10 flex flex-wrap items-center gap-3"
           >
             <Link
-              to="/connexion?next=/studio"
+              to={destination}
               className="inline-flex items-center gap-2.5 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85"
             >
-              Commencer mon mini-site <ArrowRight size={14} />
+              {wedding?'Commencer mon mini-site':'Créer mon espace'} <ArrowRight size={14} />
             </Link>
             <Link
-              to="/site/demonstration"
+              to={example}
               className="inline-flex items-center gap-2.5 border border-white/60 px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/10"
             >
-              Voir le mariage de démonstration
+              {wedding?'Voir le mariage de démonstration':'Voir un exemple'}
             </Link>
           </motion.div>
 
           <div className="mt-14 grid grid-cols-2 border-t border-white/25 sm:grid-cols-4">
-            {[
-              { label: 'Ateliers', value: '12' },
-              { label: 'Organisation', value: 'Jour J' },
-              { label: 'Fichiers Excel', value: '0' },
-              { label: 'Mini-site', value: '12 sections' },
-            ].map((item) => (
+            {stats.map((item) => (
               <div key={item.label} className="border-r border-white/20 py-4 pr-4 last:border-r-0">
                 <p className="text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-white/60">
                   {item.label}
@@ -207,7 +247,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="outils" className="px-5 py-20 sm:px-8 sm:py-28">
+      <section id="outils" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -216,16 +256,15 @@ export default function Landing() {
               </h2>
             </div>
             <div className="lg:col-span-5 lg:pt-3">
-              <p className="index-tag mb-4">[12]</p>
+              <p className="index-tag mb-4">[{String(tools.length).padStart(2,'0')}]</p>
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                Plus de fichiers dispersés, plus de groupes confondus. Chaque outil d’Union alimente le
-                même mini-site et les mêmes listes.
+                {wedding?'Retrouvez vos outils dans le même atelier. La publication et les réponses invités restent en validation.':'Les instruments et les vues de travail de cet univers, dans un même espace. La disponibilité des fonctions métier reste à valider.'}
               </p>
             </div>
           </div>
 
           <div className="mt-14 grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
-            {TOOLS.map((tool, index) => {
+            {tools.map((tool, index) => {
               const Icon = tool.icon;
               return (
                 <div
@@ -245,7 +284,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="journal" className="bg-sand px-5 py-20 sm:px-8 sm:py-28">
+      {wedding && <section id="journal" className="bg-sand px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -256,14 +295,13 @@ export default function Landing() {
             <div className="lg:col-span-5 lg:pt-3">
               <p className="index-tag mb-4">[06]</p>
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                Conseils, modèles et retours d’expérience pour organiser un mariage sans y passer ses
-                soirées.
+                Exemples de sujets éditoriaux pour préparer un mariage.
               </p>
             </div>
           </div>
 
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {JOURNAL.map((post) => (
+            {WEDDING_JOURNAL.map((post) => (
               <article key={post.title} className="group">
                 <div className="overflow-hidden">
                   <img
@@ -274,34 +312,32 @@ export default function Landing() {
                   />
                 </div>
                 <p className="mt-4 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                  {post.date}
+                  Sujet proposé
                 </p>
                 <h3 className="mt-2 text-[1.1rem] font-semibold leading-snug tracking-[-0.01em]">{post.title}</h3>
               </article>
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section id="minisite" className="px-5 py-20 sm:px-8 sm:py-28">
+      <section id="minisite" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-[1500px] items-center gap-14 lg:grid-cols-2">
           <div className="border-t border-line pt-8">
             <p className="index-tag mb-4">[MINI-SITE]</p>
             <h2 className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
-              Un site que vos invités regardent vraiment.
+              {wedding?'Un site que vos invités regardent vraiment.':'Un espace qui vous ressemble.'}
             </h2>
             <p className="mt-7 max-w-lg text-[1rem] leading-relaxed text-muted">
-              Couverture pleine page, compte à rebours en direct, votre histoire, la galerie photo, le
-              programme, l’accès au domaine, les FAQs, la liste de mariage et le formulaire de réponse :
-              tout est éditable en direct, sans coder.
+              {wedding?'Couverture pleine page, compte à rebours, votre histoire, galerie photo, programme et informations pratiques. Un mini-site à personnaliser, sans coder.':'Découvrez un exemple de présentation pour '+universe.label.toLowerCase()+'. Les contenus, la couverture et les rubriques s’adaptent à votre activité. Cet exemple est fictif et ne publie aucune donnée.'}
             </p>
             <ul className="mt-9 space-y-0 border-t border-line">
-              {[
+              {(wedding?[
                 'Cinq directions artistiques au choix, palettes et typographies réglables',
                 'Importez vos photos ou piochez dans nos images de démonstration',
-                'Formulaire RSVP avec repas, allergies, chanson et groupe d’invités',
-                'Compte à rebours en direct, mis à jour chaque seconde',
-              ].map((item) => (
+                'Formulaire RSVP prévu pour les invités — ouverture en validation',
+                'Compte à rebours et programme',
+              ]:(universe.collections||[]).map(c=>'Collection · '+c)).map((item) => (
                 <li key={item} className="flex items-start gap-3 border-b border-line py-4 text-[0.92rem]">
                   <Check size={15} className="mt-0.5 shrink-0" />
                   {item}
@@ -309,14 +345,14 @@ export default function Landing() {
               ))}
             </ul>
             <Link
-              to="/connexion?next=/studio"
+              to={destination}
               className="mt-10 inline-flex items-center gap-2.5 bg-ink px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#242422]"
             >
               Ouvrir l’atelier <ArrowRight size={14} />
             </Link>
           </div>
 
-          <div className="border border-line bg-white">
+          {wedding?<div className="border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
               <span className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
                 Camille & Étienne
@@ -342,15 +378,22 @@ export default function Landing() {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between bg-ink px-5 py-4 text-white">
-              <span className="text-[0.66rem] font-semibold uppercase tracking-[0.16em]">Confirmer ma présence</span>
+            <Link to={example} className="flex items-center justify-between bg-ink px-5 py-4 text-white">
+              <span className="text-[0.66rem] font-semibold uppercase tracking-[0.16em]">Explorer le mini-site fictif</span>
               <ArrowRight size={14} />
+            </Link>
+          </div>:<div className="border border-line bg-white">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3"><span className="index-tag">{universe.label} · Exemple fictif</span><span className="text-muted">•••</span></div>
+            <img src={universe.cover} alt="" className="aspect-[16/9] w-full object-cover"/>
+            <div className="p-5"><h3 className="text-2xl font-extrabold uppercase tracking-tight">{universe.signature}</h3>
+              {(universe.blocks||[]).filter(b=>b.type!=='hero').slice(0,4).map((b,i)=><div key={i} className="mt-3 border-t border-line pt-3 text-sm font-medium">{String(b.title||'Rubrique')}</div>)}
             </div>
-          </div>
+            <Link to={example} className="flex items-center justify-between bg-ink px-5 py-4 text-white"><span className="text-xs font-semibold uppercase tracking-widest">Explorer cet exemple</span><ArrowRight size={14}/></Link>
+          </div>}
         </div>
       </section>
 
-      <section id="methode" className="px-5 py-20 sm:px-8 sm:py-28">
+      <section id="methode" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -361,13 +404,13 @@ export default function Landing() {
             <div className="lg:col-span-5 lg:pt-3">
               <p className="index-tag mb-4">[03]</p>
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                Un mariage plus léger, un seul outil, une seule source de vérité.
+                {wedding?'Un mariage plus léger, un seul atelier.':'Une identité, un espace, une méthode commune.'}
               </p>
             </div>
           </div>
 
           <div className="mt-14 grid border-t border-line lg:grid-cols-3">
-            {STEPS.map((step) => (
+            {steps.map((step) => (
               <div key={step.number} className="border-b border-r border-line px-5 py-10 last:border-r-0">
                 <p className="text-[2.6rem] font-extrabold leading-none tracking-[-0.05em] text-line">{step.number}</p>
                 <h3 className="mt-7 text-[1.25rem] font-bold uppercase tracking-[-0.02em]">{step.title}</h3>
@@ -379,19 +422,18 @@ export default function Landing() {
       </section>
 
       <section className="relative overflow-hidden bg-ink px-5 py-24 text-white sm:px-8">
-        <img src="/images/gallery-4.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+        <img src={wedding?"/images/gallery-4.jpg":universe.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="gridlines gridlines-light" />
         <div className="relative mx-auto max-w-[1500px]">
           <p className="index-tag mb-6 !text-white/50">[INVITATION]</p>
           <h2 className="max-w-[16ch] text-[2.6rem] font-extrabold uppercase leading-[0.88] tracking-[-0.05em] sm:text-[5rem]">
-            Votre site de mariage mérite mieux qu’un PDF.
+            {wedding?'Votre site de mariage mérite mieux qu’un PDF.':'Votre '+universe.label.toLowerCase()+', votre espace.'}
           </h2>
           <p className="mt-8 max-w-xl text-[1rem] leading-relaxed text-white/70">
-            Créez votre atelier, partagez le lien, et recevez les réponses de vos invités en quelques
-            minutes.
+            {wedding?'Créez votre atelier privé et préparez votre mini-site. Le partage public sera ouvert après validation.':'Créez votre espace, personnalisez-le et retrouvez vos outils depuis votre compte UNION.'}
           </p>
           <Link
-            to="/connexion?next=/studio"
+            to={destination}
             className="mt-10 inline-flex items-center gap-2.5 bg-white px-8 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85"
           >
             Créer mon atelier <ArrowRight size={14} />
@@ -399,24 +441,27 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="border-t border-line px-5 py-14 sm:px-8">
+        <div className="mx-auto max-w-[1500px]"><h2 className="text-2xl font-extrabold uppercase">Explorer les autres univers</h2><div className="mt-6 flex flex-wrap gap-2">
+          {UNIVERSES.filter(u=>u.id!==universe.id).map(u=><Link key={u.id} to={universeLandingPath(u.id)} className="border border-line px-4 py-3 text-xs font-semibold uppercase hover:border-ink">{u.label}</Link>)}
+        </div></div>
+      </section>
       <footer className="border-t border-line px-5 py-12 sm:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <p className="text-[1.4rem] font-extrabold uppercase tracking-[-0.03em]">Union</p>
             <p className="mt-2 text-[0.78rem] text-muted">
-              L’atelier de mariage — mini-site, RSVP & organisation.
+              {wedding?'L’atelier de mariage — mini-site et organisation.':universe.signature}
             </p>
           </div>
           <div className="flex gap-8 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted">
-            <Link to="/connexion?next=/studio" className="hover:text-ink">
+            <Link to={destination} className="hover:text-ink">
               Connexion
             </Link>
             <a href="#outils" className="hover:text-ink">
               Outils
             </a>
-            <a href="#journal" className="hover:text-ink">
-              Journal
-            </a>
+            <Link to="/univers" className="hover:text-ink">Tous les univers</Link>
           </div>
         </div>
       </footer>

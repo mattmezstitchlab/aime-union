@@ -17,6 +17,6 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user) return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/connexion" replace state={{ from: location.pathname + location.search + location.hash }} />;
   return <>{children}</>;
 }

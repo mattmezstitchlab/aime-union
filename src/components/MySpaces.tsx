@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Copy, ExternalLink, Plus, UserPlus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
 import { UNIVERSES } from '../lib/universes';
@@ -12,9 +12,12 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../c
 export default function MySpaces({ compact = false }: { compact?: boolean }) {
   const { data, loading, activeSpace, setActiveSpace, createSpace, invite } = useSpaces();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  const [params,setParams]=useSearchParams();
+  const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
+  const [open, setOpen] = useState(Boolean(!compact&&requestedUniverse&&params.get('creer')==='1'));
+  const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [form, setForm] = useState({ title: '', universe: 'portefeuille', organization_id: '' });
+  const [form, setForm] = useState({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
   const [inviteForm, setInviteForm] = useState({ email: '', scope: 'view' });
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,8 +37,8 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         universe: form.universe,
         organization_id: form.organization_id || null,
       });
-      setOpen(false);
-      setForm({ title: '', universe: 'portefeuille', organization_id: '' });
+      closeCreator();
+      setForm({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
       toast('Espace créé — vous pouvez le publier quand vous le souhaitez.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Création impossible.', 'error');
@@ -161,7 +164,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Créer un espace">
+      <Modal open={open} onClose={closeCreator} title="Créer un espace">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nom de l’espace" error={error} className="sm:col-span-2">
             <Input
@@ -198,7 +201,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
           </Field>
         </div>
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setOpen(false)}>
+          <Button variant="ghost" onClick={closeCreator}>
             Annuler
           </Button>
           <Button onClick={create} loading={saving}>

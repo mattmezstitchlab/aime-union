@@ -12,8 +12,9 @@ export default function Login() {
   const location = useLocation();
   const [params] = useSearchParams();
   const requested = params.get('next');
-  const destination =
-    requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/espaces';
+  const safeLocal=(value:string|null|undefined)=>Boolean(value&&value.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\'));
+  const from = (location.state as {from?:string}|null)?.from;
+  const destination = safeLocal(from)?from!:safeLocal(requested)?requested!:'/espaces';
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,9 +44,7 @@ export default function Login() {
   }, []);
 
   if (!loading && user) {
-    const from = (location.state as { from?: string } | null)?.from;
-    const target = from && from.startsWith('/') ? from : destination;
-    return <Navigate to={target} replace />;
+    return <Navigate to={destination} replace />;
   }
 
   const submit = async (event: FormEvent) => {

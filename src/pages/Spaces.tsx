@@ -14,9 +14,9 @@ export default function Spaces() {
             <a href="/mariage" className="transition-opacity hover:opacity-60">
               Mariage
             </a>
-            <a href="/pro" className="transition-opacity hover:opacity-60">
+            <Link to="/univers/professionnel" className="transition-opacity hover:opacity-60">
               Professionnel
-            </a>
+            </Link>
           </nav>
           <a
             href="/pro"

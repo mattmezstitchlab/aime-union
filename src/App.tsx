@@ -9,6 +9,7 @@ import StudioLayout from './components/StudioLayout';
 import ProLayout from './components/ProLayout';
 import UniversalLanding from './pages/UniversalLanding';
 import UniverseExplore from './pages/UniverseExplore';
+import UniverseExample from './pages/UniverseExample';
 import MariageLanding from './pages/MariageLanding';
 import Spaces from './pages/Spaces';
 import PlusStudio from './pages/PlusStudio';
@@ -64,13 +65,12 @@ export default function App() {
                 </SpacesProvider>
               }
             />
-            <Route path="/univers" element={<UniversalLanding />} />
+            <Route path="/univers" element={<SpacesProvider><UniversalLanding /></SpacesProvider>} />
+            <Route path="/univers/:id/exemple" element={<UniverseExample />} />
             <Route
               path="/univers/:id"
               element={
-                <SpacesProvider>
-                  <UniverseExplore />
-                </SpacesProvider>
+                <UniverseExplore />
               }
             />
             <Route path="/mariage" element={<MariageLanding />} />
