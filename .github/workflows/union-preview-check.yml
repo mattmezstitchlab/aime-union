@@ -20,4 +20,5 @@ jobs:
       - run: node scripts/test-one-views.mjs
       - run: node --experimental-strip-types scripts/test-universe-examples.mjs
       - run: node --experimental-strip-types scripts/test-time-presentation.mjs
+      - run: node --experimental-strip-types scripts/test-profession-registry.mjs
       - run: node --check api/studio.js && node --check api/site.js && node --check api/universe.js

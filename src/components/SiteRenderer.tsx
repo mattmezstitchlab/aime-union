@@ -19,6 +19,8 @@ import { deriveSectionContent } from '../lib/universe';
 import { countdownParts, formatDate, formatTime } from '../lib/format';
 import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
+import IdentityCard from './IdentityCard';
+import {EXAMPLE_PROFILES} from '../lib/vitrineProfiles';
 
 interface SiteRendererProps {
   wedding: Wedding;
@@ -230,6 +232,7 @@ export default function SiteRenderer({
                     )}
                   </div>
 
+                  {demo&&<div className="mt-8"><IdentityCard profile={EXAMPLE_PROFILES.mariage}/></div>}
                   <div
                     className="mt-14 grid grid-cols-2 border-t border-white/25 sm:grid-cols-4"
                     style={{ borderColor: 'rgba(255,255,255,.28)' }}

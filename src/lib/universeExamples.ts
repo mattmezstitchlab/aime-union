@@ -1,5 +1,6 @@
 // Fictitious editorial examples only. Never used to seed real user spaces.
 import type {UniversalBlock} from '../components/UniversalSite';
+import {EXAMPLE_PROFILES,VITRINE_DETAILS} from './vitrineProfiles.ts';
 import type {Universe} from './universes';
 interface Example {name:string;headline:string;subtitle:string;introTitle:string;intro:string;offerTitle:string;offers:string[][];galleryTitle:string;gallery:string[][];agendaTitle:string;agenda:string[][];contactTitle:string;contact:string}
 const EXAMPLES:Record<string,Example> = {
@@ -886,13 +887,14 @@ export function getUniverseExample(u:Universe):{title:string;accent:string;block
  const [featureA,bodyA,featureB,bodyB,featureC,bodyC,featureImage,q1,a1,q2,a2]=rest;
  const items=(rows:string[][])=>rows.map(([title,meta,body])=>({title,meta,body}));
  return {title:e.name,accent,blocks:[
- {type:'hero',eyebrow:u.label+' · Exemple fictif',title:e.headline,subtitle:e.subtitle,image:u.cover,cta:'Découvrir'},
+ {type:'hero',eyebrow:u.label+' · Exemple fictif',title:e.headline,subtitle:e.subtitle,image:u.cover,cta:'Découvrir',profile:EXAMPLE_PROFILES[u.id]},
  {type:'intro',layout:'editorial',title:e.introTitle,body:e.intro},
  {type:'list',layout:'editorial',title:e.offerTitle,body:e.subtitle,items:items(e.offers)},
  {type:'intro',layout:'editorial',eyebrow:methodTitle,title:methodHeadline,body:methodBody,image:methodImage},
  {type:'gallery',title:e.galleryTitle,items:e.gallery.map(([title,body],i)=>({title,body,image:[u.cover,methodImage,featureImage][i]}))},
  {type:'list',layout:'editorial',title:featureTitle,body:methodTitle,items:[{title:featureA,body:bodyA,meta:'Découvrir',image:featureImage},{title:featureB,body:bodyB,meta:'Approfondir'},{title:featureC,body:bodyC,meta:'Comprendre'}]},
  {type:'agenda',title:e.agendaTitle,items:items(e.agenda)},
+ {type:'list',layout:'editorial',title:'Informations utiles',body:'Les informations qui permettent de choisir, de préparer une rencontre et de comprendre les conditions.',items:(VITRINE_DETAILS[u.id]||[]).map(([title,body])=>({title,body}))},
  {type:'faq',title:'Les questions fréquentes',body:'Informations sur cet exemple et son fonctionnement.',items:[{title:q1,body:a1},{title:q2,body:a2}]},
  {type:'contact',layout:'editorial',title:e.contactTitle,body:e.contact,image:u.cover,items:e.offers.map(([title])=>({title}))}
  ]};

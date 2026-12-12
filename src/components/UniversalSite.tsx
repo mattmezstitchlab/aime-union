@@ -2,10 +2,13 @@ import { ArrowRight, Mail, MapPin, Check } from 'lucide-react';
 import {useState} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
+import IdentityCard from './IdentityCard';
+import type {VitrineProfile} from '../lib/vitrineProfiles';
 
 export interface UniversalBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video' | 'faq';
   layout?: 'editorial' | 'cards' | 'timeline';
+  profile?: VitrineProfile;
   eyebrow?: string;
   title?: string;
   body?: string;
@@ -139,6 +142,7 @@ export default function UniversalSite({
                       {block.cta} <ArrowRight size={14} />
                     </a>
                   )}
+                  {block.profile?.name?.trim()&&<div className="mt-8"><IdentityCard key={block.profile.photo||block.profile.name} profile={block.profile} privateMedia={privateMedia}/></div>}
                 </div>
               </section>
             );

@@ -4,9 +4,11 @@ import { uploadFile } from '../lib/api';
 import PrivateMediaImage from './PrivateMediaImage';
 import MediaLibraryPicker from './MediaLibraryPicker';
 import { Button, Field, Input, Select, Textarea, useToast } from './ui';
+import type {VitrineProfile} from '../lib/vitrineProfiles';
 
 export interface SpaceBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
+  profile?: VitrineProfile;
   eyebrow?: string;
   title?: string;
   subtitle?: string;
@@ -152,6 +154,15 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                   <Field label="Bouton">
                     <Input value={block.cta || ''} onChange={(e) => update(index, { cta: e.target.value })} />
                   </Field>
+                  <div className="border-t border-line pt-4 space-y-3">
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(block.profile)} onChange={e=>update(index,{profile:e.target.checked?{name:''}:undefined})}/> Carte de présentation</label>
+                    {block.profile&&<>
+                      {([['name','Nom affiché'],['role','Métier / rôle'],['location','Lieu ou zone d’intervention'],['description','Présentation courte']] as const).map(([field,label])=><Field key={field} label={label}><Input value={block.profile?.[field]||''} onChange={e=>update(index,{profile:{name:'',...block.profile,[field]:e.target.value}})}/></Field>)}
+                      <Field label="Photo de profil" hint="Choisissez une image autorisée à être présentée. L’aperçu reste privé."><Input value={block.profile.photo||''} onChange={e=>update(index,{profile:{name:'',...block.profile,photo:e.target.value}})} placeholder="/images/… ou https://…"/></Field>
+                      <MediaLibraryPicker onSelect={photo=>update(index,{profile:{name:'',...block.profile,photo}})}/>
+                      {block.profile.photo&&<PrivateMediaImage src={block.profile.photo} alt="Photo de profil" className="h-24 w-24 object-cover"/>}
+                    </>}
+                  </div>
                 </>
               )}
 

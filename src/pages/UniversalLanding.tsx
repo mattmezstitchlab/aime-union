@@ -52,8 +52,9 @@ export default function UniversalLanding() {
           <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">
             Union
           </Link>
-          <nav aria-label="Navigation principale" className="flex items-center text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
+          <nav aria-label="Navigation principale" className="flex flex-wrap items-center gap-4 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
             <a href="#univers" className="transition-opacity hover:opacity-60">Les univers</a>
+            <Link to="/metiers" className="transition-opacity hover:opacity-60">Les métiers</Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link

@@ -352,6 +352,7 @@ export function UniverseProductLanding({universe}:{universe:Universe}) {
         </div>
       </section>}
 
+      {(wedding||universe.id==='professionnel'||universe.id==='artiste'||universe.id==='evenement')&&<section className="border-t border-line px-5 py-12 sm:px-8"><div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5"><div><p className="index-tag">LES MÉTIERS</p><h2 className="mt-3 text-2xl font-extrabold uppercase">Des vitrines adaptées à chaque activité.</h2><p className="mt-2 text-sm text-muted">Découvrez les métiers et leurs informations essentielles.</p></div><Link to="/metiers" className="inline-flex items-center gap-3 border border-ink px-5 py-3 text-xs font-semibold uppercase">Explorer les métiers <ArrowRight size={14}/></Link></div></section>}
       <section id="methode" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">

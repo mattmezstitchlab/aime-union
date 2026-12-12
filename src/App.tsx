@@ -17,6 +17,7 @@ import PersonalAgenda from './pages/PersonalAgenda';
 import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
+import ProfessionDirectory from './pages/ProfessionDirectory';
 import PublicWorkspace from './pages/PublicWorkspace';
 import PrivateWorkspacePreview from './pages/PrivateWorkspacePreview';
 import Legal from './pages/Legal';
@@ -77,6 +78,8 @@ export default function App() {
             <Route path="/connexion" element={<Login />} />
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
+            <Route path="/metiers" element={<ProfessionDirectory />} />
+            <Route path="/metiers/:id" element={<ProfessionDirectory />} />
             <Route path="/u/:slug" element={<PublicWorkspace />} />
             <Route path="/apercu/:slug" element={<ProtectedRoute><SpacesProvider><PrivateWorkspacePreview /></SpacesProvider></ProtectedRoute>} />
             <Route

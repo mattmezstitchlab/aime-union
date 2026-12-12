@@ -451,3 +451,14 @@
 .union-example-full section[class*="min-h-[62vh]"]{min-height:523px}
 .union-example-full header.sticky{position:relative}
 @media(min-width:900px){.union-device-stage{grid-template-columns:minmax(0,3.4fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1320px;margin-inline:auto;align-items:end}.union-device-mobile{margin-bottom:0}}
+
+/* Profile card: a single, optional hero component with an explicit identity. */
+.union-identity-card{display:grid;grid-template-columns: minmax(72px,104px) minmax(0,1fr);align-items:stretch;gap:16px;width:min(100%,520px);padding:12px;background:#fff;color:#161616;border-radius:4px;text-align:left;box-shadow:0 6px 24px #0002}
+.union-identity-photo{display:grid;place-items:center;min-height:96px;aspect-ratio:1/1;overflow:hidden;background:#e8e7e2;color:#333;font-size:1.75rem;font-weight:650;align-self:start}
+.union-identity-text{min-width:0;align-self:center;display:grid;gap:5px}
+.union-identity-text h2{font-size:clamp(1.125rem,2vw,1.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:750;text-transform:none;overflow-wrap:anywhere;margin:0;color:#161616}
+.union-identity-text p{font-size:.875rem;line-height:1.4;margin:0;color:#494945;overflow-wrap:anywhere}
+.union-identity-text .union-identity-role{font-size:.75rem;font-weight:600}
+.union-identity-location{display:flex;align-items:flex-start;gap:5px}
+.union-identity-location svg{flex-shrink:0;margin-top:2px}
+@media(min-width:640px){.union-identity-card{padding:16px;gap:20px;grid-template-columns:112px minmax(0,1fr)}}
