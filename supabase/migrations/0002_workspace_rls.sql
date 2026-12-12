@@ -32,11 +32,11 @@ create policy providers_read_shared_documents on documents
   for select to authenticated
   using (
     visibility in ('provider', 'public')
-    or exists (
+    and exists (
       select 1 from public.members m
       where m.wedding_id = documents.wedding_id
         and m.user_id = auth.uid()::text
-        and m.status <> 'revoked'
+        and m.status = 'active'
     )
   );
 
@@ -46,11 +46,11 @@ create policy providers_read_shared_messages on wedding_messages
   for select to authenticated
   using (
     visibility in ('providers', 'public')
-    or exists (
+    and exists (
       select 1 from public.members m
       where m.wedding_id = wedding_messages.wedding_id
         and m.user_id = auth.uid()::text
-        and m.status <> 'revoked'
+        and m.status = 'active'
     )
   );
 
@@ -65,6 +65,6 @@ create policy providers_read_own_missions on provider_missions
       where m.wedding_id = provider_missions.wedding_id
         and m.user_id = auth.uid()::text
         and m.role = 'owner'
-        and m.status <> 'revoked'
+        and m.status = 'active'
     )
   );

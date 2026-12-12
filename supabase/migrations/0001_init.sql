@@ -40,6 +40,17 @@ create table if not exists public.sections (
   updated_at  timestamptz not null default now()
 );
 
+create table if not exists public.guest_tables (
+  id         serial primary key,
+  wedding_id integer not null references public.weddings(id) on delete cascade,
+  user_id    text not null,
+  name       text not null,
+  capacity   integer not null default 10,
+  shape      text,
+  notes      text,
+  sort_order integer not null default 0
+);
+
 create table if not exists public.guests (
   id            serial primary key,
   wedding_id    integer not null references public.weddings(id) on delete cascade,
@@ -62,16 +73,6 @@ create table if not exists public.guests (
   created_at    timestamptz not null default now()
 );
 
-create table if not exists public.guest_tables (
-  id         serial primary key,
-  wedding_id integer not null references public.weddings(id) on delete cascade,
-  user_id    text not null,
-  name       text not null,
-  capacity   integer not null default 10,
-  shape      text,
-  notes      text,
-  sort_order integer not null default 0
-);
 
 create table if not exists public.schedule_items (
   id          serial primary key,
@@ -272,8 +273,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['weddings','sections','guests','guest_tables','schedule_items','tasks',
-                            'budget_items','faqs','inspirations','messages','media','members',
-                            'provider_missions','documents','wedding_messages']
+                            'budget_items','faqs','inspirations','messages','media']
   loop
     execute format('drop policy if exists owners_manage_%1$s on %1$I', t);
     execute format(
@@ -281,6 +281,28 @@ begin
       t);
   end loop;
 end $$;
+
+-- Wedding-scoped owner management; membership rows cannot self-promote.
+do $
+declare t text;
+begin
+  foreach t in array array['members','provider_missions','documents','wedding_messages']
+  loop
+    execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
+    execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text)) with check (exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text))', t);
+  end loop;
+end $;
+
+-- Existing owner rows must also belong to a wedding owned by the caller.
+do $
+declare t text;
+begin
+  foreach t in array array['sections','guests','guest_tables','schedule_items','tasks','budget_items','faqs','inspirations','messages','media']
+  loop
+    execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
+    execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (user_id = auth.uid()::text and exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text)) with check (user_id = auth.uid()::text and exists (select 1 from public.weddings w where w.id = %1$I.wedding_id and w.user_id = auth.uid()::text))', t);
+  end loop;
+end $;
 
 -- 2. Prestataires : lecture de leurs propres lignes et des lignes membre.
 drop policy if exists providers_read_own_membership on members;
@@ -319,14 +341,10 @@ create policy public_read_providers on providers
 
 -- 4. Écritures publiques limitées (RSVP, livre d’or) et sans lecture.
 drop policy if exists public_insert_guests on guests;
-create policy public_insert_guests on guests
-  for insert to anon, authenticated
-  with check (exists (select 1 from public.weddings w where w.id = guests.wedding_id and w.published = true));
+-- RSVP writes must pass through the gated server API, not direct client INSERT.
 
 drop policy if exists public_insert_messages on messages;
-create policy public_insert_messages on messages
-  for insert to anon, authenticated
-  with check (exists (select 1 from public.weddings w where w.id = messages.wedding_id and w.published = true));
+-- Public guestbook writes must pass through the gated server API.
 
 drop policy if exists public_read_media on media;
 create policy public_read_media on media
