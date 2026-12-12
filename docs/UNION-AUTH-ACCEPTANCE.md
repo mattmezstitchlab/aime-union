@@ -1,0 +1,7 @@
+# UNION — real local Auth acceptance gate
+
+Existing hosted projects are not used; the connector inventory showed no dedicated UNION staging project. No paid project is created. CI starts Supabase locally (CLI pinned), applies repository fresh baseline, then adds isolated lab SQL. The three users are synthetic test accounts but real Supabase Auth sessions, created and email-confirmed by local admin, signed in separately via password. Each privileged lab command verifies access token with Auth server and derives actor and email from returned user; no browser-supplied actor. No real email delivery. All SQL calls are test harness calls via local postgres container, not the production API. No service key in source or logs. Local-only guard.
+
+Test path: three accounts, identities/workspaces, two owned free offers, two invitations, wrong account denial, both accept invitations, collective request, two approvals, both agenda projections, coordinator does not see private personal projection, direct scoped clients cannot access private engine or grants, cancellation removes projections. The local baseline differs from hosted owner-only policies; this is not an exact hosted clone or proof of the deployed adapter. Real HTTP API, concurrent manual writes, grant races, actual email delivery, hosted migration, browser and release gate remain. Workflow may fail on environment setup or schema; do not mark as passed before logs confirm it.
+
+Run via .github/workflows/union-auth-lab.yml. The environment is discarded at end. No existing hosted DB mutation.

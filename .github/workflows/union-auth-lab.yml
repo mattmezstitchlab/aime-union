@@ -1,0 +1,61 @@
+name: UNION — recette Auth réelle locale
+on:
+  push:
+    branches: [union-auth-preview]
+    paths:
+      - 'scripts/auth-lab/**'
+      - '.github/workflows/union-auth-lab.yml'
+      - 'scripts/audit-db/engine-lab.sql'
+      - 'scripts/audit-db/engine-bridge.sql'
+      - 'scripts/audit-db/collaboration-candidate.sql'
+      - 'supabase/migrations/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auth-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+      - name: Initialise disposable Supabase
+        run: |
+          supabase --version
+          supabase init --help
+          supabase init
+          sed -i 's/^project_id = .*/project_id = "union-auth-local"/' supabase/config.toml
+          supabase start --help
+          supabase start
+      - name: Load private test schemas and close collaboration access
+        run: |
+          set -euo pipefail
+          for script in engine-lab engine-bridge collaboration-candidate; do
+            docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres < "scripts/audit-db/$script.sql"
+          done
+          docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c "REVOKE ALL ON public.space_permissions,public.space_invitations,public.relations FROM PUBLIC,anon,authenticated;"
+      - name: Three-account real Auth acceptance test
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Local generated keys only; never print them or persist them in artifacts.
+          supabase status --help
+          envfile="$(mktemp)"
+          chmod 600 "$envfile"
+          trap 'rm -f "$envfile"' EXIT
+          supabase status -o env > "$envfile"
+          set -a
+          source "$envfile"
+          set +a
+          export UNION_DB_CONTAINER=supabase_db_union-auth-local
+          node scripts/auth-lab/three-accounts.mjs
+      - name: Stop disposable environment
+        if: always()
+        run: supabase stop --no-backup
