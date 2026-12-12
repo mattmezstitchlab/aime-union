@@ -3,12 +3,12 @@ import { usePro } from '../../contexts/ProContext';
 import { categoryLabel } from '../../lib/pro';
 import { formatDate } from '../../lib/format';
 import { Badge, Card } from '../../components/ui';
+import {TimeRow} from '../../components/TimeRow';
 
 export default function ProAgenda() {
   const { data } = usePro();
-  if (!data) return null;
-
   const rows = useMemo(() => {
+    if (!data) return [];
     const weddingById = new Map(data.weddings.map((wedding) => [wedding.id, wedding]));
     return data.missions
       .map((mission) => ({ mission, wedding: weddingById.get(mission.wedding_id) }))
@@ -19,6 +19,7 @@ export default function ProAgenda() {
         return (a.mission.starts_at || '').localeCompare(b.mission.starts_at || '');
       });
   }, [data]);
+  if (!data) return null;
 
   return (
     <div className="space-y-6">
@@ -33,28 +34,9 @@ export default function ProAgenda() {
         {rows.length === 0 ? (
           <p className="px-6 py-14 text-center text-[0.88rem] text-muted">Aucune mission planifiée.</p>
         ) : (
-          <ul className="divide-y divide-line">
-            {rows.map(({ mission, wedding }) => (
-              <li key={mission.id} className="grid gap-3 px-5 py-4 lg:grid-cols-[160px_1fr_140px]">
-                <div>
-                  <p className="text-[0.8rem] font-bold uppercase tracking-[-0.01em]">{formatDate(wedding?.wedding_date)}</p>
-                  <p className="text-[0.7rem] uppercase tracking-[0.12em] text-muted">
-                    {mission.starts_at ? `${mission.starts_at}${mission.ends_at ? ` → ${mission.ends_at}` : ''}` : 'Horaire à définir'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[0.95rem] font-semibold">{mission.title}</p>
-                  <p className="text-[0.78rem] text-muted">
-                    {wedding?.title} · {categoryLabel(mission.category)}
-                    {mission.location ? ` · ${mission.location}` : ''}
-                  </p>
-                </div>
-                <div className="lg:text-right">
-                  <Badge tone={mission.status === 'confirmed' ? 'sage' : 'neutral'}>{mission.status}</Badge>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="union-time-list px-4 sm:px-6">
+            {rows.map(({mission,wedding})=><TimeRow key={mission.id} date={formatDate(wedding?.wedding_date)} time={mission.starts_at} end={mission.ends_at} title={mission.title} category={[wedding?.title,categoryLabel(mission.category)].filter(Boolean).join(' · ')} location={mission.location} actions={<Badge tone={mission.status==='confirmed'?'sage':'neutral'}>{mission.status}</Badge>}/>)}
+          </div>
         )}
       </Card>
     </div>

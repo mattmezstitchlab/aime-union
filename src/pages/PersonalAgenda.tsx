@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
+import {TimeRow} from '../components/TimeRow';
+import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
 import { apiSend } from '../lib/api';
 import { Button, Card, Field, Input, Select, Spinner, ErrorState, useToast } from '../components/ui';
@@ -11,7 +13,6 @@ const local = (iso: string | null) => {
   if (!Number.isFinite(d.getTime())) return '';
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
 };
-const format = (iso: string | null) => iso && Number.isFinite(Date.parse(iso)) ? new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(new Date(iso)) : 'Horaire non défini';
 type Draft = { id: number | null; title: string; workspace: string; start: string; end: string; location: string };
 
 export default function PersonalAgenda() {
@@ -112,19 +113,19 @@ export default function PersonalAgenda() {
             {['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=><div key={d} className="border-b border-r border-line p-2 text-xs font-semibold">{d}</div>)}
             {Array.from({length:pad},(_,i)=><div key={'pad'+i} className="min-h-20 border-b border-r border-line bg-sand"/>)}
             {Array.from({length:monthDays},(_,i)=>{const d=i+1;const key=dateKey(new Date(month.getFullYear(),month.getMonth(),d));return <div key={d} className="min-h-20 min-w-0 border-b border-r border-line p-1 sm:p-2">
-              <p className="text-xs font-bold">{d}</p>{rows.filter(r=>rowDay(r)===key).map(r=><p key={r.id} className="mt-1 break-words border border-line p-1 text-[10px] sm:text-xs">{r.title}</p>)}
+              <p className="text-sm font-bold tabular-nums sm:text-lg">{d}</p>{rows.filter(r=>rowDay(r)===key).map(r=><div key={r.id} className="mt-1 break-words border border-line p-1 text-[10px] sm:text-xs"><p className="font-bold tabular-nums">{localTimeLabel(r.starts_at)}</p><p>{r.title}</p></div>)}
             </div>})}
           </div>
           {rows.some(r=>!rowDay(r))&&<p className="mt-3 text-xs text-muted">Les rendez-vous sans date restent visibles dans Agenda.</p>}
-        </Card> : mode==='timeline' ? <Card className="p-5">
-          <h2 className="mb-4 font-bold">Chronologie · {target?.title}</h2>
-          {rows.length===0?<p className="text-sm text-muted">Aucun rendez-vous dans cet espace.</p>:<div className="ml-2 border-l border-ink pl-5">{rows.map(r=><div key={r.id} className="relative pb-6 last:pb-0"><span className="absolute -left-[25px] top-1 h-2 w-2 rounded-full bg-ink"/><p className="text-xs text-muted">{format(r.starts_at)}</p><p className="mt-1 font-semibold">{r.title}</p>{r.location&&<p className="text-xs text-muted">{r.location}</p>}</div>)}</div>}
         </Card> : rows.length === 0 ? <Card className="p-10 text-center text-sm text-muted"><CalendarDays className="mx-auto mb-4"/>Aucun rendez-vous dans cette sélection.</Card> :
-        <Card>{rows.map(row=><div key={row.id} className="grid gap-3 border-b border-line p-4 last:border-b-0 md:grid-cols-[220px_1fr_auto]">
-          <div><p className="text-sm font-semibold">{format(row.starts_at)}</p>{row.ends_at && <p className="text-xs text-muted">Fin : {format(row.ends_at)}</p>}</div>
-          <div><p className="font-semibold">{row.title}</p><p className="text-xs text-muted">{owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié')} · {row.visibility === 'private' ? 'Privé' : row.visibility}{row.location ? ' · '+row.location : ''}</p></div>
-          {editable(row) && <div className="flex flex-wrap gap-2"><Button disabled={busy} size="sm" variant="outline" onClick={()=>{setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id == null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location || ''})}}>Modifier</Button><Button disabled={busy} size="sm" variant="outline" onClick={()=>remove(row)}>Supprimer</Button></div>}
-        </div>)}</Card>}
+        <Card className="px-4 sm:px-6">
+          {mode==='timeline'&&<h2 className="py-5 font-bold">Chronologie · {target?.title}</h2>}
+          <div className="union-time-list">{rows.map(row=><TimeRow key={row.id}
+           time={localTimeLabel(row.starts_at)} end={localTimeLabel(row.ends_at)} date={localDateLabel(row.starts_at)} endDate={localDateLabel(row.ends_at)}
+           title={row.title} category={(owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié'))+' · '+(row.visibility==='private'?'Privé':row.visibility)}
+           location={row.location}
+           actions={mode==='agenda'&&editable(row)?<><Button disabled={busy} size="sm" variant="outline" onClick={()=>{setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''})}}>Modifier</Button><Button disabled={busy} size="sm" variant="outline" onClick={()=>remove(row)}>Supprimer</Button></>:undefined}/>)}</div>
+        </Card>}
     </div>
   </main>;
 }

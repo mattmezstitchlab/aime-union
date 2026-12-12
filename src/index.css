@@ -364,3 +364,22 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+
+/* UNION / Time design system: one alignment grid, readable time first. */
+.union-time-list{border-top:1px solid var(--line,#e4e4e1)}
+.union-time-row{display:grid;grid-template-columns: minmax(84px, .34fr) minmax(0,1fr);column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line,#e4e4e1);color:var(--ink,#0a0a0a)}
+.union-time-axis,.union-time-content{min-width:0}
+.union-time-clock{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1.75rem,3.8vw,3rem);font-weight:800;line-height:1.04;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
+.union-time-label{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1rem,2vw,1.5rem);font-weight:750;line-height:1.15;overflow-wrap:anywhere;margin:0}
+.union-time-context,.union-time-end{font-size:.8125rem;font-weight:600;line-height:1.45;color:var(--ink2,#545450);overflow-wrap:anywhere;margin:0}
+.union-time-context{margin-bottom:6px}
+.union-time-end{margin-top:8px;font-variant-numeric:tabular-nums}
+.union-time-title{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1.125rem,2vw,1.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;margin:0}
+.union-time-category{margin:6px 0 0}
+.union-time-description{font-size:.9375rem;line-height:1.55;max-width:65ch;color:var(--ink2,#545450);margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.union-time-location{display:flex;align-items:flex-start;gap:6px;font-size:.8125rem;line-height:1.4;color:var(--ink2,#545450);margin:8px 0 0;overflow-wrap:anywhere}
+.union-time-location svg{flex-shrink:0;margin-top:2px}
+.union-time-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(min-width:640px){.union-time-row{grid-template-columns: minmax(112px, 22%) minmax(0,1fr);padding:24px 0}}
+@media(min-width:1000px){.union-time-row:has(.union-time-actions){grid-template-columns:minmax(112px,22%) minmax(0,1fr) minmax(0,auto)}.union-time-actions{grid-column:3;justify-content:flex-end;max-width:190px}}
+@media(max-width:359px){.union-time-row{grid-template-columns:76px minmax(0,1fr);column-gap:12px}.union-time-clock{font-size:1.5rem}}

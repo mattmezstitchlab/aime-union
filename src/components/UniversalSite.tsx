@@ -1,6 +1,7 @@
 import { ArrowRight, Mail, MapPin, Check } from 'lucide-react';
 import {useState} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
+import {TimeRow} from './TimeRow';
 
 export interface UniversalBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video' | 'faq';
@@ -235,14 +236,10 @@ export default function UniversalSite({
               <section key={index} className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || ''} font={branding?.font} />
-                  <ul className="mt-8">
-                    {(block.items || []).map((item, itemIndex) => (
-                      <li key={itemIndex} className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line py-4">
-                        <div><span className="text-[0.95rem] font-medium">{item.title}</span>{demo&&item.body&&<p className="mt-1 text-sm text-muted">{item.body}</p>}</div>
-                        <span className="text-[0.78rem] uppercase tracking-[0.12em] text-muted">{item.meta}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="union-time-list mt-8">
+                    {(block.items || []).map((item, itemIndex) => <TimeRow key={itemIndex} time={item.meta} title={item.title} description={item.body}/>)}
+                    {!block.items?.length&&<p className="py-6 text-sm text-muted">Le programme sera renseigné prochainement.</p>}
+                  </div>
                 </div>
               </section>
             );
