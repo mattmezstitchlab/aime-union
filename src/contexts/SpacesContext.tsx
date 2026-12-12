@@ -10,6 +10,7 @@ export interface Space {
   status: string;
   instruments: string[];
   vocabulary: Record<string, string>;
+  vocabulary_overrides?: Record<string,string>;
   branding: Record<string, unknown>;
   activity_id: number | null;
   organization_id: number | null;

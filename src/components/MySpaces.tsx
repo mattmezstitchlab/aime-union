@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Copy, ExternalLink, Plus, UserPlus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
 import { UNIVERSES } from '../lib/universes';
+import {apiSend} from '../lib/api';
 import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../components/ui';
 
 /**
@@ -10,7 +11,7 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../c
  * changement d’espace actif, invitation d’un collaborateur.
  */
 export default function MySpaces({ compact = false }: { compact?: boolean }) {
-  const { data, loading, activeSpace, setActiveSpace, createSpace, invite } = useSpaces();
+  const { data, loading, activeSpace, setActiveSpace, createSpace, invite, refresh } = useSpaces();
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
   const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
@@ -45,6 +46,16 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const [catalogBusy,setCatalogBusy]=useState<number|null>(null);
+  const changeCatalog=async(id:number,operation:'link'|'unlink'|'reset')=>{
+    if(catalogBusy!==null)return;
+    if(operation==='reset'&&!window.confirm('Retirer les personnalisations de vocabulaire de cet espace et hériter de tous les termes du catalogue ?'))return;
+    setCatalogBusy(id);
+    try{await apiSend('/api/universe','POST',{action:'catalog-link',workspace_id:id,operation,confirmed:operation==='reset'});await refresh();toast('Configuration du vocabulaire enregistrée.');}
+    catch(e){toast(e instanceof Error?e.message:'Modification impossible.','error');}
+    finally{setCatalogBusy(null);}
   };
 
   const sendInvite = async () => {
@@ -117,6 +128,9 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {spaces.map((space) => {
           const universe = UNIVERSES.find((item) => item.id === space.universe);
+          const owned=(data?.workspaces||[]).some(s=>s.id===space.id);
+          const link=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
+          const linked=link?.version===1&&link.mode==='live'&&link.universe===space.universe;
           return (
             <Card key={space.id} className="flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
@@ -134,6 +148,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
               <p className="mt-4 flex-1 border-t border-line pt-4 text-[0.78rem] text-muted">
                 {space.instruments.length} instruments · {Object.keys(space.vocabulary || {}).length} termes
               </p>
+              {owned&&universe&&<div className="mt-3 border-t border-line pt-3 space-y-2"><p className="text-xs font-semibold">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><p className="text-xs text-muted">{linked?'Les termes locaux restent prioritaires.':'Lier les nouveaux termes sans effacer les réglages existants.'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,'reset')}>Hériter de tous les termes</Button>}</div></div>}
               <div className="mt-4 flex flex-wrap gap-2">
                 {space.id !== activeSpace?.id && (
                   <Button size="sm" variant="outline" onClick={() => setActiveSpace(space.id)}>

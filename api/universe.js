@@ -1,6 +1,7 @@
 import { HttpError, requireUser } from './_permissions.js';
 import { handleBooking } from './_booking-handler.js';
 import { validateSiteBindings } from './_causality.js';
+import {catalogVocabulary,catalogLinkPatch,catalogResetPatch} from './_catalog-causality.js';
 import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
   assertScopeNotAbove,
@@ -135,7 +136,7 @@ export default async function handler(req, res) {
           title: workspace.title,
           universe: workspace.universe,
           branding: workspace.branding || {},
-          vocabulary: workspace.vocabulary || {},
+          vocabulary: catalogVocabulary(workspace,UNIVERSES.find(u=>u.id===workspace.universe)),
           published: workspace.published,
         },
         // Aucune donnée interne (identifiants de compte, emails, permissions)
@@ -206,7 +207,7 @@ export default async function handler(req, res) {
           db.from('space_invitations').select('*').eq('status', 'pending').order('id'),
         ]);
 
-      const myWorkspaces = workspaces.data || [];
+      const myWorkspaces = (workspaces.data || []).map(space=>({...space, vocabulary:catalogVocabulary(space,UNIVERSES.find(u=>u.id===space.universe)), vocabulary_overrides:space.vocabulary||{}}));
       const myIds = myWorkspaces.map((workspace) => workspace.id);
 
       // Espaces rejoints : relations acceptées vers un espace, ou permission explicite.
@@ -444,6 +445,25 @@ export default async function handler(req, res) {
         if (error) throw error;
         if (!data || !data.length) throw new HttpError(404, 'Espace introuvable.');
         return res.status(200).json(data[0]);
+      }
+
+      /* Owner-only opt-in catalog vocabulary. CAS protects concurrent settings. */
+      if (action === 'catalog-link') {
+        const id=Number(body.workspace_id);
+        if (!Number.isSafeInteger(id)||id<1||!['link','unlink','reset'].includes(body.operation)) throw new HttpError(400,'Configuration invalide.');
+        const access=await resolveAccess(db,id,user,identity,relations);
+        const space=access.workspace;
+        if(space.owner_user_id!==user.id)throw new HttpError(403,'Espace non détenu.');
+        const config=UNIVERSES.find(u=>u.id===space.universe);
+        if(!config)throw new HttpError(409,'Univers inconnu.');
+        if(body.operation==='reset'&&body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
+        let patch;
+        try{patch=body.operation==='reset'?catalogResetPatch(space,config):catalogLinkPatch(space,config,body.operation)}catch{throw new HttpError(409,'Configuration indisponible.');}
+        const {data,error}=await db.from('workspaces').update(patch).eq('id',id).eq('owner_user_id',user.id).eq('universe',space.universe)
+          .eq('branding',JSON.stringify(space.branding||{})).eq('vocabulary',JSON.stringify(space.vocabulary||{})).select('id');
+        if(error)throw error;
+        if(!data?.length)throw new HttpError(409,'L’espace a changé. Actualisez puis recommencez.');
+        return res.status(200).json({ok:true});
       }
 
       /* ------------------------------- relations ----------------------------- */
