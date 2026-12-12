@@ -1,0 +1,61 @@
+{
+  "locale": "fr",
+  "meta": {
+    "name": "Union — l'atelier de mariage",
+    "tagline": "Tout le mariage, dans un seul atelier."
+  },
+  "nav": {
+    "studio.dashboard": "Tableau de bord",
+    "studio.editor": "Éditeur du site",
+    "studio.attendees": "Invités & RSVP",
+    "studio.seating": "Plan de table",
+    "studio.schedule": "Programme",
+    "studio.tasks": "Tâches",
+    "studio.budget": "Budget",
+    "studio.ideas": "Idées",
+    "studio.communication": "Communication",
+    "studio.messages": "Messages",
+    "studio.settings": "Réglages"
+  },
+  "sections": {
+    "hero": "Couverture",
+    "intro": "Mot d'accueil",
+    "countdown": "Compte à rebours",
+    "story": "Notre histoire",
+    "gallery": "Galerie",
+    "schedule": "Programme",
+    "practical": "Informations pratiques",
+    "rsvp": "Réponse",
+    "faq": "Questions fréquentes",
+    "registry": "Liste de mariage",
+    "guestbook": "Livre d'or",
+    "contact": "Contact"
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "add": "Ajouter",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "copy": "Copier",
+    "export": "Exporter",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "preview": "Aperçu",
+    "send": "Envoyer"
+  },
+  "rsvp": {
+    "title": "Confirmez votre présence",
+    "accepted": "Je serai des deux",
+    "maybe": "Je dois encore vérifier",
+    "declined": "Je ne pourrai pas venir",
+    "submit": "Envoyer ma réponse",
+    "confirm": "Merci {name} !"
+  },
+  "status": {
+    "pending": "En attente",
+    "accepted": "Accepte",
+    "declined": "Décline",
+    "maybe": "À confirmer"
+  }
+}

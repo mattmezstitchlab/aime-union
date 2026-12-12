@@ -1,0 +1,22 @@
+name = "union"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Variables publiques (la clé « publishable » est conçue pour être exposée).
+# La clé service role doit être ajoutée comme secret :
+#   npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name union-atelier-mariage
+[vars]
+# Les variables publiques sont définies par le projet Cloudflare (Settings →
+# Environment variables) ou par `wrangler pages secret put`. Aucune valeur
+# n’est stockée dans le dépôt.
+NEXT_PUBLIC_SUPABASE_URL = ""
+NEXT_PUBLIC_SUPABASE_ANON_KEY = ""
+VITE_SUPABASE_URL = ""
+VITE_SUPABASE_ANON_KEY = ""
+VITE_GOOGLE_CLIENT_ID = ""
+
+# Déploiement statique + Functions (dossier functions/ -> /api/*)
+[[pages_build]]
+command = "npm run build"
+output_dir = "dist"

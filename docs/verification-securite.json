@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-12",
+  "total": 27,
+  "passed": 26,
+  "failed": 0,
+  "preproduction": 1,
+  "results": [
+    {
+      "section": "1 · Authentification",
+      "label": "Connexion e-mail/mot de passe",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "1 · Authentification",
+      "label": "Route protégée refusée sans jeton",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "1 · Authentification",
+      "label": "Jeton falsifié refusé",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "1 · Authentification",
+      "label": "Inscription possible (Supabase Auth)",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "2 · Invitations",
+      "label": "Invitation d’espace créée avec jeton",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "2 · Invitations",
+      "label": "Invitation adressée à un autre compte refusée",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "3 · Permissions",
+      "label": "Permission Manage sur un espace tiers refusée",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "3 · Permissions",
+      "label": "Modification d’un espace tiers refusée",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "3 · Permissions",
+      "label": "Publication dans un espace tiers refusée",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "4 · Isolation des comptes et des espaces",
+      "label": "Brouillon inaccessible au public",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "4 · Isolation des comptes et des espaces",
+      "label": "Brouillon visible par les mariés",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "4 · Isolation des comptes et des espaces",
+      "label": "Autre compte ne peut pas administrer le mariage",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "5 · Organisations",
+      "label": "Espace sur une organisation non administrée refusé",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "6 · Publications & visibilité",
+      "label": "Charge utile publique sans identifiant interne ni e-mail",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "6 · Publications & visibilité",
+      "label": "Aucune permission interne exposée publiquement",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "7 · Protection des médias",
+      "label": "Média de brouillon masqué au public",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "7 · Protection des médias",
+      "label": "Média de brouillon lisible par les mariés",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "8 · Migrations, RLS, sauvegardes",
+      "label": "Migrations SQL ordonnées et complètes",
+      "ok": true,
+      "detail": "0001_init.sql, 0002_workspace_rls.sql, 0003_universal.sql, 0004_space_invitations.sql, 0005_identity_email.sql",
+      "level": "blocking"
+    },
+    {
+      "section": "8 · Migrations, RLS, sauvegardes",
+      "label": "RLS non activée sur cette instance",
+      "ok": false,
+      "detail": "constat préproduction : appliquer supabase/migrations/*.sql sur la base de production (le serveur impose déjà l’isolation)",
+      "level": "preproduction"
+    },
+    {
+      "section": "8 · Migrations, RLS, sauvegardes",
+      "label": "Sauvegarde automatique exécutable",
+      "ok": true,
+      "detail": "/vercel/sandbox/workspace/backups/union-2026-12-12.json",
+      "level": "blocking"
+    },
+    {
+      "section": "8 · Migrations, RLS, sauvegardes",
+      "label": "Restauration ordonnée (parents avant enfants)",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "9 · Variables d’environnement & secrets serveur",
+      "label": "Variables documentées dans .env.example",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "9 · Variables d’environnement & secrets serveur",
+      "label": "Aucun secret dans les fichiers versionnés",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "9 · Variables d’environnement & secrets serveur",
+      "label": "Aucune dépendance obligatoire aux services de recette",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "9 · Variables d’environnement & secrets serveur",
+      "label": "Aucun paiement, billetterie ou don activé",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "10 · Données personnelles & export",
+      "label": "Export des données personnelles disponible",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    },
+    {
+      "section": "10 · Données personnelles & export",
+      "label": "Export limité aux données du compte",
+      "ok": true,
+      "detail": "",
+      "level": "blocking"
+    }
+  ]
+}

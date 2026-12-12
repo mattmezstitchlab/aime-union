@@ -1,0 +1,19 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "installCommand": "npm install --ignore-scripts",
+  "env": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://wwhtastjqfpnqhnarufg.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_b0_i1nrB6j6cxyrbWMePHQ_thbWu9zI",
+    "VITE_SUPABASE_URL": "https://wwhtastjqfpnqhnarufg.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "sb_publishable_b0_i1nrB6j6cxyrbWMePHQ_thbWu9zI",
+    "VITE_GOOGLE_CLIENT_ID": "350158486184-g4q0p31btu499ojgudln6n4vicb2b66d.apps.googleusercontent.com",
+    "VITE_GOOGLE_AUTH_PROXY": "https://designarena.ai/auth/apps/google/callback",
+    "FULLSTACK_PROJECT_REF": "wwhtastjqfpnqhnarufg",
+    "FULLSTACK_RESTORE_API_URL": "https://designarena.ai/api/fullstack-restore"
+  }
+}

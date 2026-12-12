@@ -1,0 +1,26 @@
+{
+  "name": "UNION — l'atelier universel",
+  "short_name": "UNION",
+  "description": "Douze univers, un compte, plusieurs espaces : organiser, exposer et collaborer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
+  "categories": ["productivity", "lifestyle", "business"],
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Mariage", "url": "/mariage" },
+    { "name": "Mes espaces", "url": "/espaces" },
+    { "name": "Atelier professionnel", "url": "/pro" }
+  ]
+}

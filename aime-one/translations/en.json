@@ -1,0 +1,61 @@
+{
+  "locale": "en",
+  "meta": {
+    "name": "Union — the wedding studio",
+    "tagline": "Everything for the wedding, in a single studio."
+  },
+  "nav": {
+    "studio.dashboard": "Dashboard",
+    "studio.editor": "Site editor",
+    "studio.attendees": "Guests & RSVP",
+    "studio.seating": "Seating plan",
+    "studio.schedule": "Schedule",
+    "studio.tasks": "Tasks",
+    "studio.budget": "Budget",
+    "studio.ideas": "Ideas",
+    "studio.communication": "Communication",
+    "studio.messages": "Messages",
+    "studio.settings": "Settings"
+  },
+  "sections": {
+    "hero": "Cover",
+    "intro": "Welcome",
+    "countdown": "Countdown",
+    "story": "Our story",
+    "gallery": "Gallery",
+    "schedule": "Schedule",
+    "practical": "Practical information",
+    "rsvp": "Reply",
+    "faq": "FAQ",
+    "registry": "Gift list",
+    "guestbook": "Guest book",
+    "contact": "Contact"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "add": "Add",
+    "delete": "Delete",
+    "edit": "Edit",
+    "copy": "Copy",
+    "export": "Export",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "preview": "Preview",
+    "send": "Send"
+  },
+  "rsvp": {
+    "title": "Confirm your attendance",
+    "accepted": "I'll be there",
+    "maybe": "I still need to check",
+    "declined": "I won't be able to make it",
+    "submit": "Send my reply",
+    "confirm": "Thank you {name}!"
+  },
+  "status": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "maybe": "To confirm"
+  }
+}

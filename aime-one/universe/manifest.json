@@ -1,0 +1,259 @@
+{
+  "id": "mariage",
+  "version": "1.0.0",
+  "label": "Mariage",
+  "labelEn": "Wedding",
+  "engine": "aime-one",
+  "description": "Univers de mariage pour AIME ONE : mini-site, RSVP, invités, plan de table, programme, budget, tâches, moodboard, communication, messages, publication, médias.",
+  "compatibility": {
+    "aime-one": ">=1.0.0"
+  },
+  "instruments": [
+    {
+      "id": "editor",
+      "label": "Éditeur",
+      "labelEn": "Editor",
+      "universal": true,
+      "entity": "sections",
+      "apiResource": "sections",
+      "contractRole": "structured-content-blocks",
+      "derivesFrom": ["identity", "media"],
+      "capabilities": ["compose", "reorder", "activate", "preview"]
+    },
+    {
+      "id": "mini-site",
+      "label": "Mini-site",
+      "labelEn": "Mini-site",
+      "universal": true,
+      "entity": "sections",
+      "apiResource": "sections",
+      "contractRole": "published-web-rendering",
+      "derivesFrom": ["identity", "editor", "schedule"],
+      "capabilities": ["render", "publish", "share"]
+    },
+    {
+      "id": "themes",
+      "label": "Thèmes",
+      "labelEn": "Themes",
+      "universal": true,
+      "entity": "weddings",
+      "apiResource": "wedding",
+      "contractRole": "design-parameters",
+      "derivesFrom": ["tokens"],
+      "capabilities": ["preset", "accent", "typography", "radius"]
+    },
+    {
+      "id": "collections",
+      "label": "Collections",
+      "labelEn": "Collections",
+      "universal": true,
+      "entity": "inspirations",
+      "apiResource": "inspirations",
+      "contractRole": "curated-references",
+      "derivesFrom": ["media"],
+      "capabilities": ["capture", "tag", "filter"]
+    },
+    {
+      "id": "attendees",
+      "label": "Invités",
+      "labelEn": "Attendees",
+      "universal": true,
+      "entity": "guests",
+      "apiResource": "guests",
+      "contractRole": "attendee-records",
+      "derivesFrom": ["identity"],
+      "capabilities": ["import", "segment", "export", "invite"]
+    },
+    {
+      "id": "rsvp",
+      "label": "RSVP",
+      "labelEn": "RSVP",
+      "universal": true,
+      "entity": "guests",
+      "apiResource": "guests",
+      "contractRole": "attendance-response",
+      "derivesFrom": ["attendees", "identity"],
+      "capabilities": ["respond", "modify-with-token", "aggregate"]
+    },
+    {
+      "id": "seating",
+      "label": "Plan de table",
+      "labelEn": "Seating",
+      "universal": true,
+      "entity": "guest_tables",
+      "apiResource": "tables",
+      "contractRole": "capacity-allocation",
+      "derivesFrom": ["attendees"],
+      "capabilities": ["allocate", "balance", "export"]
+    },
+    {
+      "id": "schedule",
+      "label": "Programme",
+      "labelEn": "Schedule",
+      "universal": true,
+      "entity": "schedule_items",
+      "apiResource": "schedule",
+      "contractRole": "time-ordered-program",
+      "derivesFrom": ["identity"],
+      "capabilities": ["sequence", "publish"]
+    },
+    {
+      "id": "budget",
+      "label": "Budget",
+      "labelEn": "Budget",
+      "universal": true,
+      "entity": "budget_items",
+      "apiResource": "budget",
+      "contractRole": "cost-ledger",
+      "derivesFrom": ["identity"],
+      "capabilities": ["plan", "commit", "settle"]
+    },
+    {
+      "id": "tasks",
+      "label": "Tâches",
+      "labelEn": "Tasks",
+      "universal": true,
+      "entity": "tasks",
+      "apiResource": "tasks",
+      "contractRole": "checklist",
+      "derivesFrom": ["schedule"],
+      "capabilities": ["assign", "due", "complete"]
+    },
+    {
+      "id": "moodboard",
+      "label": "Moodboard",
+      "labelEn": "Moodboard",
+      "universal": true,
+      "entity": "inspirations",
+      "apiResource": "inspirations",
+      "contractRole": "visual-references",
+      "derivesFrom": ["media"],
+      "capabilities": ["capture", "annotate"]
+    },
+    {
+      "id": "communication",
+      "label": "Communication",
+      "labelEn": "Communication",
+      "universal": true,
+      "entity": "weddings",
+      "apiResource": "wedding",
+      "contractRole": "templated-messages",
+      "derivesFrom": ["identity", "schedule", "attendees"],
+      "capabilities": ["render", "copy", "remind"]
+    },
+    {
+      "id": "messages",
+      "label": "Messages",
+      "labelEn": "Messages",
+      "universal": true,
+      "entity": "messages",
+      "apiResource": "messages",
+      "contractRole": "attendee-messages",
+      "derivesFrom": ["attendees"],
+      "capabilities": ["receive", "moderate"]
+    },
+    {
+      "id": "publication",
+      "label": "Publication",
+      "labelEn": "Publication",
+      "universal": true,
+      "entity": "weddings",
+      "apiResource": "wedding",
+      "contractRole": "visibility-lifecycle",
+      "derivesFrom": ["mini-site"],
+      "capabilities": ["draft", "publish", "unpublish"]
+    },
+    {
+      "id": "media",
+      "label": "Médias",
+      "labelEn": "Media",
+      "universal": true,
+      "entity": "media",
+      "apiResource": "upload",
+      "contractRole": "binary-assets",
+      "derivesFrom": [],
+      "capabilities": ["upload", "serve", "attach"]
+    }
+  ],
+  "relations": [
+    {
+      "from": "identity",
+      "to": "mini-site",
+      "propagation": "derived",
+      "description": "Date, lieu et prénoms alimentent la couverture et le pied de page du mini-site."
+    },
+    {
+      "from": "identity",
+      "to": "communication",
+      "propagation": "derived",
+      "description": "Les messages utilisent les variables du mariage (date, lieu, lien)."
+    },
+    {
+      "from": "identity",
+      "to": "schedule",
+      "propagation": "derived",
+      "description": "Le programme est daté par la date du mariage."
+    },
+    {
+      "from": "attendees",
+      "to": "rsvp",
+      "propagation": "explicit",
+      "description": "Chaque réponse RSVP porte un jeton personnel et ne modifie que sa propre ligne."
+    },
+    {
+      "from": "rsvp",
+      "to": "dashboard",
+      "propagation": "aggregated",
+      "description": "Taux de réponse, personnes confirmées et menus sont agrégés à la volée."
+    },
+    {
+      "from": "rsvp",
+      "to": "seating",
+      "propagation": "aggregated",
+      "description": "Les convives sans table alimentent la file des convives à placer."
+    },
+    {
+      "from": "seating",
+      "to": "mini-site",
+      "propagation": "explicit",
+      "description": "Le plan de table est publié dans le mini-site."
+    },
+    {
+      "from": "schedule",
+      "to": "mini-site",
+      "propagation": "derived",
+      "description": "Le programme du jour est rendu dans la section Programme."
+    },
+    {
+      "from": "budget",
+      "to": "dashboard",
+      "propagation": "aggregated",
+      "description": "Prévu, réel et réglé sont agrégés par catégorie."
+    },
+    {
+      "from": "tasks",
+      "to": "schedule",
+      "propagation": "derived",
+      "description": "Les échéances alimentent le tableau de bord et les rappels."
+    },
+    {
+      "from": "media",
+      "to": "mini-site",
+      "propagation": "explicit",
+      "description": "Une image téléversée devient la couverture ou une entrée de galerie."
+    },
+    {
+      "from": "publication",
+      "to": "mini-site",
+      "propagation": "explicit",
+      "description": "Seul un mini-site publié est accessible publiquement."
+    }
+  ],
+  "tokens": "aime-one/tokens.json",
+  "translations": ["aime-one/translations/fr.json", "aime-one/translations/en.json"],
+  "tests": "scripts/test-aime-one.mjs",
+  "dependencies": {
+    "runtime": ["@supabase/supabase-js"],
+    "engine": ["react", "vite", "tailwindcss"]
+  }
+}

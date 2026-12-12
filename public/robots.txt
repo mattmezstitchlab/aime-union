@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Les espaces privés et les brouillons ne sont pas indexés.
+Disallow: /studio/
+Disallow: /pro/
+Disallow: /espaces/
+Disallow: /api/
+Disallow: /u/
+Disallow: /site/
+
+Sitemap: /sitemap.xml
