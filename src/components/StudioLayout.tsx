@@ -170,7 +170,7 @@ export default function StudioLayout() {
 
   return (
     <div className="min-h-screen bg-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] border-r border-line bg-white lg:block">
+      <aside className="fixed bottom-0 top-[76px] left-0 z-40 hidden w-[264px] border-r border-line bg-white lg:block">
         {sidebar}
       </aside>
 
@@ -191,7 +191,7 @@ export default function StudioLayout() {
       )}
 
       <div className="lg:pl-[264px]">
-        <header className="sticky top-0 z-30 border-b border-line bg-white/92 backdrop-blur-xl">
+        <header className="sticky top-[76px] z-30 border-b border-line bg-white/92 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-8">
             <div className="flex items-center gap-3">
               <button

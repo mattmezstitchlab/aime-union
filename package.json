@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "deploy:cloudflare": "npm run build && wrangler pages deploy dist --project-name=union --branch=main",
+    "deploy:cloudflare": "npm run check:release:production && npm run build && wrangler pages deploy dist --project-name=union --branch=main",
     "preview:cloudflare": "npm run build && wrangler pages dev dist",
     "seed:sections": "node scripts/seed-sections.mjs",
     "test:aime-one": "node scripts/test-aime-one.mjs",

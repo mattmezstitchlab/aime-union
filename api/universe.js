@@ -356,6 +356,7 @@ export default async function handler(req, res) {
         const config = getUniverse(universe);
 
         if (!id) {
+          if(!UNIVERSES.some(u=>u.id===universe))throw new HttpError(400,'Univers inconnu.');
           const title = String(body.title || '').trim() || 'Mon atelier';
           if (body.organization_id && !(await ownsOrganization(db, user.id, Number(body.organization_id), identity.id))) {
             throw new HttpError(403, 'Vous n’administrez pas cette organisation.');
@@ -429,6 +430,7 @@ export default async function handler(req, res) {
         allowed.forEach((key) => {
           if (patch[key] !== undefined) clean[key] = patch[key];
         });
+        if(clean.universe!==undefined&&!UNIVERSES.some(u=>u.id===clean.universe))throw new HttpError(400,'Univers inconnu.');
         if (clean.organization_id && !(await ownsOrganization(db, user.id, Number(clean.organization_id)))) {
           throw new HttpError(403, 'Vous n’administrez pas cette organisation.');
         }

@@ -99,7 +99,8 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
           const link=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
           const linked=link?.version===1&&link.mode==='live'&&link.universe===space.universe;
           return (
-            <Card key={space.id} className="flex flex-col p-5">
+            <Card key={space.id} className="flex flex-col overflow-hidden p-5">
+              {universe?.cover&&<div className="-mx-5 -mt-5 mb-4 aspect-[3/1] overflow-hidden bg-sand"><img src={universe.cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover grayscale transition-transform duration-300 hover:scale-[1.03]"/></div>}
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-[1.05rem] font-bold uppercase tracking-[-0.02em]">{space.title}</p>
@@ -127,8 +128,8 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                     Ouvrir
                   </Button>
                 </Link>
-                {owned && <Link to={'/shop?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Shop</Link>}
-                {(data?.workspaces || []).some((owned) => owned.id === space.id) && <Link to={'/booking?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Booking</Link>}
+                {owned && <Link onClick={()=>setActiveSpace(space.id)} to={'/shop?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Shop</Link>}
+                {(data?.workspaces || []).some((owned) => owned.id === space.id) && <Link onClick={()=>setActiveSpace(space.id)} to={'/booking?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Booking</Link>}
                 {(data?.workspaces || []).some((owned) => owned.id === space.id) && (
                   <Link to={`/apercu/${space.slug}`} target="_blank" rel="noopener noreferrer">
                     <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>

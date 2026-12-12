@@ -20,6 +20,7 @@ export async function handleBooking({db,user,body,res}){
   if(!data?.length)throw new HttpError(404,'Prestation privée introuvable.');
   return data[0];
  };
+ if(action==='booking-plan')throw new HttpError(503,'Admission atomique en validation. Aucun rendez-vous créé.');
  if(action==='booking-offer'){
   if(body.operation==='delete'){
    if(body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
@@ -49,12 +50,5 @@ export async function handleBooking({db,user,body,res}){
  if(!Array.isArray(entries)||entries.length>=500)throw new HttpError(409,'Agenda trop volumineux pour ce pilote. Aucun créneau proposé.');
  const slots=checked(()=>possibleSlots(entries,startIso,endIso,offer.duration,now));
  if(action==='booking-slots'){res.status(200).json({slots});return true;}
- if(body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
- const slot=slots.find(s=>s.start===body.start);
- if(!slot)throw new HttpError(409,'Ce créneau n’est plus disponible dans l’agenda. Actualisez.');
- // This is a private manual appointment, not an atomic customer reservation.
- // No contact, invoice, payment, notification or public slot is created.
- const result=await db.from('agenda_entries').insert({subject_user_id:user.id,workspace_id:workspaceId,project_id:null,title:offer.title,starts_at:slot.start,ends_at:slot.end,location:offer.location||null,source:'manual',visibility:'private'}).select('id').single();
- if(result.error)throw result.error;
- res.status(201).json({id:result.data.id});return true;
+ return false;
 }

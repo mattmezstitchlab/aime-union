@@ -5,6 +5,7 @@ import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
 import { ToastProvider } from './components/ui';
 import ProtectedRoute from './components/ProtectedRoute';
+import AccountNavigation from './components/AccountNavigation';
 import StudioLayout from './components/StudioLayout';
 import ProLayout from './components/ProLayout';
 import UniversalLanding from './pages/UniversalLanding';
@@ -61,6 +62,7 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
+          <AccountNavigation />
           <Routes>
             <Route
               path="/"

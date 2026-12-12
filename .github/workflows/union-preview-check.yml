@@ -37,3 +37,13 @@ jobs:
       - run: node scripts/test-invitation-secret.mjs
       - run: node scripts/test-backup-codec.mjs
       - run: node scripts/test-private-media.mjs
+      - run: node --experimental-strip-types scripts/test-navigation.mjs
+      - name: Record dependency audit (runtime and development separately)
+        run: |
+          npm audit --omit=dev --json > audit-runtime.json || true
+          npm audit --json > audit-all.json || true
+          node -e "for(const f of ['audit-runtime.json','audit-all.json']){const a=require('./'+f);console.log(f,JSON.stringify(a.metadata?.vulnerabilities||a.error||'unavailable'))}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: audit-*.json
