@@ -89,6 +89,23 @@ BEGIN
  RETURN QUERY SELECT 'manual'::text,e.id::bigint,e.title,e.starts_at,e.ends_at FROM public.agenda_entries e WHERE e.subject_user_id=actor
  UNION ALL SELECT 'collective'::text,a.commitment_id,a.title,a.starts_at,a.ends_at FROM agenda_projection a JOIN bridge_request b ON b.commitment_id=a.commitment_id WHERE a.provider_id=actor;
 END $fn$;
+-- Minimal participant-facing read model. No email, user UUID, other offer terms or private agenda.
+CREATE FUNCTION my_commitments() RETURNS jsonb
+LANGUAGE plpgsql SECURITY INVOKER SET search_path=union_engine_lab,public,pg_catalog AS $fn$
+DECLARE actor text:=account_actor(); result jsonb;
+BEGIN
+ SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.starts_at,x.id),'[]'::jsonb) INTO result FROM (
+  SELECT c.id,c.title,c.status,c.version,lower(c.period) AS starts_at,upper(c.period) AS ends_at,
+   CASE WHEN c.coordinator=actor THEN 'coordinator' ELSE 'provider' END AS role,
+   (SELECT count(*)::integer FROM participant p WHERE p.commitment_id=c.id AND p.accepted) AS accepted_count,
+   coalesce((SELECT p.accepted FROM participant p WHERE p.commitment_id=c.id AND p.provider_id=actor),false) AS my_accepted,
+   (c.status='requested' AND lower(c.period)>now() AND EXISTS(SELECT 1 FROM participant p WHERE p.commitment_id=c.id AND p.provider_id=actor AND NOT p.accepted) AND NOT EXISTS(SELECT 1 FROM participant p WHERE p.commitment_id=c.id AND NOT eligible(b.workspace_id,p.provider_id))) AS can_accept
+  FROM commitment c JOIN bridge_request b ON b.commitment_id=c.id
+  WHERE c.coordinator=actor OR EXISTS(SELECT 1 FROM participant p WHERE p.commitment_id=c.id AND p.provider_id=actor)
+  ORDER BY lower(c.period),c.id LIMIT 100
+ ) x;
+ RETURN result;
+END $fn$;
 REVOKE ALL ON ALL TABLES IN SCHEMA union_engine_lab FROM PUBLIC,anon,authenticated;
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA union_engine_lab FROM PUBLIC,anon,authenticated;
 RESET search_path;

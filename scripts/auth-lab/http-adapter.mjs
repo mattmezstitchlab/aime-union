@@ -35,6 +35,8 @@ export function makeCollectiveHandler({verify,commands}){
     case 'cancel':
      if(!positive(b.id)||!positive(b.version))return reply(400,{error:'Invalid cancellation'});
      return reply(200,{status:await commands.cancel(user,b.id,b.version)});
+    case 'commitments':
+     return reply(200,{items:await commands.commitments(user)});
     case 'agenda':
      return reply(200,{entries:await commands.agenda(user)});
     default:return reply(400,{error:'Unknown action'});

@@ -54,6 +54,7 @@ const commands={
  request:(u,b)=>Number(run(u,"SELECT union_engine_lab.request_account("+[b.workspace_id,q(b.key),q(b.title),q(b.start)+'::timestamptz',q(b.end)+'::timestamptz','ARRAY['+b.providers.join(',')+']'].join(',')+")")),
  accept:(u,id,offer)=>run(u,"SELECT union_engine_lab.accept_account("+id+","+offer+")"),
  cancel:(u,id,version)=>run(u,"SELECT union_engine_lab.cancel_account("+id+","+version+")"),
+ commitments:u=>JSON.parse(run(u,"SELECT union_engine_lab.my_commitments()")),
  agenda:u=>JSON.parse(run(u,"SELECT coalesce(json_agg(row_to_json(a)),'[]'::json) FROM union_engine_lab.my_account_agenda() a"))
 };
 const server=createServer(makeCollectiveHandler({verify:verified,commands}));
@@ -83,6 +84,13 @@ try{
  const start=new Date(Date.now()+2*86400000).toISOString(),end=new Date(Date.parse(start)+3600000).toISOString();
  const payload={action:'request',workspace_id:workspaces[0],key:randomUUID(),title:'Collective test',start,end,providers:identities.slice(1)};
  const {id:cid}=await call(owner,payload,201);
+ const other=await account('outsider');const otherUser=await verified(other.token);
+ sql('INSERT INTO public.identities(user_id,email,display_name) VALUES('+[q(otherUser.id),q(otherUser.email),q('Outsider')].join(',')+')');
+ assert.deepEqual(await clientFor(other).commitments(),[]);
+ const initial=(await clientFor(a).commitments())[0];
+ assert.equal(initial.id,cid);assert.equal(initial.role,'provider');assert.equal(initial.accepted_count,0);assert.equal(initial.can_accept,true);
+ assert.equal((await clientFor(owner).commitments())[0].role,'coordinator');
+ assert.ok(!Object.hasOwn(initial,'coordinator')&&!Object.hasOwn(initial,'email'));
  assert.equal((await call(owner,payload,201)).id,cid);
  await call(owner,{action:'accept',id:cid,offer_id:offers[0]},403);
  await call(a,{action:'accept',id:cid,offer_id:offers[1]},400);
@@ -98,8 +106,10 @@ try{
   assert.ok((await account.client.schema('union_engine_lab').from('commitment').select('id')).error);
   assert.ok((await account.client.from('space_permissions').select('id').limit(1)).error);
  }
- const version=Number(value(sql('SELECT version FROM union_engine_lab.commitment WHERE id='+cid)));
+ const current=(await clientFor(owner).commitments())[0];
+ assert.equal(current.status,'confirmed');assert.equal(current.accepted_count,2);assert.equal(current.can_accept,false);
+ const version=current.version;
  assert.equal(await clientFor(owner).cancel(cid,version),'cancelled');
- for(const account of [a,b])assert.deepEqual((await call(account,{action:'agenda'},200)).entries,[]);
+ for(const account of [a,b]){assert.deepEqual((await call(account,{action:'agenda'},200)).entries,[]);assert.equal((await clientFor(account).commitments())[0].status,'cancelled');}
  console.log('PASS: loopback HTTP, real Auth JWT, actor spoof denial, private invitation, atomic booking, personal agenda, cancellation');
 }finally{await new Promise(resolve=>server.close(resolve))}
