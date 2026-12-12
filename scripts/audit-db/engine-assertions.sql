@@ -21,6 +21,7 @@ BEGIN
  PERFORM cancel_booking('organisateur',next_id,(SELECT version FROM commitment WHERE id=next_id));
  IF cancel_booking('organisateur',win.id,win.version)<>'cancelled' THEN RAISE EXCEPTION 'Cancellation failed'; END IF;
  IF cancel_booking('organisateur',win.id,win.version)<>'cancelled' OR EXISTS(SELECT 1 FROM agenda_projection) THEN RAISE EXCEPTION 'Cancellation replay/projection failed'; END IF;
- IF accept_booking('musicien',lose.id)<>'confirmed' OR (SELECT count(*) FROM agenda_projection)<>2 THEN RAISE EXCEPTION 'Capacity not reusable'; END IF;
+ IF accept_booking('musicien',lose.id)<>'confirmed' THEN RAISE EXCEPTION 'Capacity not reusable'; END IF;
+ IF (SELECT count(*) FROM agenda_projection)<>2 THEN RAISE EXCEPTION 'Agenda not rebuilt after reuse'; END IF;
 END $test$;
 SELECT 'PASS: atomic two-provider confirmation, concurrency, consent, idempotency, cancellation and agenda projection' AS result;
