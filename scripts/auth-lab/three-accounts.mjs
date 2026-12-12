@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {createClient} from '@supabase/supabase-js';
+import {createServer} from 'node:http';
+import {makeCollectiveHandler} from './http-adapter.mjs';
 const {API_URL,ANON_KEY,SERVICE_ROLE_KEY,UNION_DB_CONTAINER}=process.env;
 if(!API_URL||!ANON_KEY||!SERVICE_ROLE_KEY||!UNION_DB_CONTAINER||!['127.0.0.1','localhost'].includes(new URL(API_URL).hostname)||UNION_DB_CONTAINER!=='supabase_db_union-auth-local')throw Error('Local-only guard');
 const options={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
@@ -40,28 +42,59 @@ const identities=users.map((u,i)=>Number(value(sql('INSERT INTO public.identitie
 const workspaces=users.map((u,i)=>Number(value(sql('INSERT INTO public.workspaces(owner_user_id,identity_id,slug,title) VALUES('+[q(u.id),identities[i],q('auth-lab-'+i),q('Test '+i)].join(',')+') RETURNING id'))));
 const offers=workspaces.slice(1).map(w=>Number(value(sql("INSERT INTO public.publications(workspace_id,kind,title,visibility,content) VALUES("+w+",'booking-offer','Test offer','private',"+q(JSON.stringify({version:1,offer:{title:'Test offer',duration:60,pricing:'free',priceCents:0}}))+"::jsonb) RETURNING id"))));
 assert.ok(offers.every(Number.isSafeInteger));
-const tokens=[randomBytes(32).toString('hex'),randomBytes(32).toString('hex')];
-for(let i=0;i<2;i++){
- const recipient=[a,b][i],token=tokens[i];
- await as(owner.token,u=>"SELECT union_collab_candidate.issue_invitation("+[q(u.id),workspaces[0],q(recipient.email),q(token),"now()+interval '1 day'"].join(',')+")");
- if(i===0)await assert.rejects(()=>as(b.token,u=>"SELECT union_collab_candidate.accept_invitation("+[q(u.id),q(u.email),q(token)].join(',')+")"),e=>/Forbidden/.test(String(e.stderr)));
- await as(recipient.token,u=>"SELECT union_collab_candidate.accept_invitation("+[q(u.id),q(u.email),q(token)].join(',')+")");
+// Actual loopback HTTP boundary with verified JWTs, no actor accepted from payload.
+function run(user,query){
+ try{return value(sql(query,user.id))}
+ catch(e){const message=String(e.stderr||'');const code=/Forbidden|Not a participant|Verified identity required|permission expired|no longer eligible/.test(message)?'42501':/conflict|exclusion constraint/.test(message)?'23P01':/Invalid|Eligible free offer/.test(message)?'22023':'unknown';throw Object.assign(Error('Database operation failed'),{code})}
 }
-const start=new Date(Date.now()+2*86400000).toISOString(),end=new Date(Date.parse(start)+3600000).toISOString();
-const cid=Number(await as(owner.token,()=> "SELECT union_engine_lab.request_account("+[workspaces[0],q(randomUUID()),q('Collective test'),q(start)+'::timestamptz',q(end)+'::timestamptz','ARRAY['+identities.slice(1).join(',')+']'].join(',')+")"));
-assert.equal(await as(a.token,()=> "SELECT union_engine_lab.accept_account("+cid+","+offers[0]+")"),'requested');
-assert.equal(await as(a.token,()=> "SELECT count(*) FROM union_engine_lab.my_account_agenda() WHERE source='collective'"),'0');
-assert.equal(await as(b.token,()=> "SELECT union_engine_lab.accept_account("+cid+","+offers[1]+")"),'confirmed');
-for(const account of [a,b])assert.equal(await as(account.token,()=> "SELECT count(*) FROM union_engine_lab.my_account_agenda() WHERE source='collective' AND source_id="+cid),'1');
-assert.equal(await as(owner.token,()=> "SELECT count(*) FROM union_engine_lab.my_account_agenda() WHERE source='collective'"),'0');
-// A real scoped PostgREST client must not see the private schemas.
-for(const account of [owner,a,b]){
- const result=await account.client.schema('union_engine_lab').from('commitment').select('id');
- assert.ok(result.error,'Private schema unexpectedly exposed');
- const grant=await account.client.from('space_permissions').select('id').limit(1);
- assert.ok(grant.error,'Direct grant access unexpectedly exposed');
+const commands={
+ invite:(u,w,email,token)=>Number(run(u,"SELECT union_collab_candidate.issue_invitation("+[q(u.id),w,q(email),q(token),"now()+interval '1 day'"].join(',')+")")),
+ acceptInvite:(u,token)=>Number(run(u,"SELECT union_collab_candidate.accept_invitation("+[q(u.id),q(u.email),q(token)].join(',')+")")),
+ request:(u,b)=>Number(run(u,"SELECT union_engine_lab.request_account("+[b.workspace_id,q(b.key),q(b.title),q(b.start)+'::timestamptz',q(b.end)+'::timestamptz','ARRAY['+b.providers.join(',')+']'].join(',')+")")),
+ accept:(u,id,offer)=>run(u,"SELECT union_engine_lab.accept_account("+id+","+offer+")"),
+ cancel:(u,id,version)=>run(u,"SELECT union_engine_lab.cancel_account("+id+","+version+")"),
+ agenda:u=>JSON.parse(run(u,"SELECT coalesce(json_agg(row_to_json(a)),'[]'::json) FROM union_engine_lab.my_account_agenda() a"))
+};
+const server=createServer(makeCollectiveHandler({verify:verified,commands}));
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port;
+async function call(account,body,status){
+ const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(account?{Authorization:'Bearer '+account.token}:{})},body:JSON.stringify(body)});
+ assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store');
+ return response.json();
 }
-const version=Number(value(sql('SELECT version FROM union_engine_lab.commitment WHERE id='+cid)));
-assert.equal(await as(owner.token,()=> "SELECT union_engine_lab.cancel_account("+cid+","+version+")"),'cancelled');
-for(const account of [a,b])assert.equal(await as(account.token,()=> "SELECT count(*) FROM union_engine_lab.my_account_agenda() WHERE source='collective'"),'0');
-console.log('PASS: three real local Auth sessions, invite binding, two consents, agenda projections, cancellation and closed client access');
+try{
+ await call(null,{action:'agenda'},401);
+ await call({token:'invalid'},{action:'agenda'},401);
+ await call(a,{action:'agenda',actor:users[0].id},400);
+ await call(a,{action:'invite',workspace_id:workspaces[0],email:b.email},403);
+ for(const recipient of [a,b]){
+  const issued=await call(owner,{action:'invite',workspace_id:workspaces[0],email:recipient.email},201);
+  assert.match(issued.token,/^[a-f0-9]{64}$/);
+  if(recipient===a)await call(b,{action:'accept-invite',token:issued.token},403);
+  const accepted=await call(recipient,{action:'accept-invite',token:issued.token},200);
+  assert.deepEqual(await call(recipient,{action:'accept-invite',token:issued.token},200),accepted);
+ }
+ const start=new Date(Date.now()+2*86400000).toISOString(),end=new Date(Date.parse(start)+3600000).toISOString();
+ const payload={action:'request',workspace_id:workspaces[0],key:randomUUID(),title:'Collective test',start,end,providers:identities.slice(1)};
+ const {id:cid}=await call(owner,payload,201);
+ assert.equal((await call(owner,payload,201)).id,cid);
+ await call(owner,{action:'accept',id:cid,offer_id:offers[0]},403);
+ await call(a,{action:'accept',id:cid,offer_id:offers[1]},400);
+ assert.equal((await call(a,{action:'accept',id:cid,offer_id:offers[0]},200)).status,'requested');
+ assert.deepEqual((await call(a,{action:'agenda'},200)).entries,[]);
+ assert.equal((await call(b,{action:'accept',id:cid,offer_id:offers[1]},200)).status,'confirmed');
+ for(const account of [a,b]){
+  const {entries}=await call(account,{action:'agenda'},200);
+  assert.equal(entries.length,1);assert.equal(Number(entries[0].source_id),cid);assert.equal(entries[0].source,'collective');
+ }
+ assert.deepEqual((await call(owner,{action:'agenda'},200)).entries,[]);
+ for(const account of [owner,a,b]){
+  assert.ok((await account.client.schema('union_engine_lab').from('commitment').select('id')).error);
+  assert.ok((await account.client.from('space_permissions').select('id').limit(1)).error);
+ }
+ const version=Number(value(sql('SELECT version FROM union_engine_lab.commitment WHERE id='+cid)));
+ assert.equal((await call(owner,{action:'cancel',id:cid,version},200)).status,'cancelled');
+ for(const account of [a,b])assert.deepEqual((await call(account,{action:'agenda'},200)).entries,[]);
+ console.log('PASS: loopback HTTP, real Auth JWT, actor spoof denial, private invitation, atomic booking, personal agenda, cancellation');
+}finally{await new Promise(resolve=>server.close(resolve))}
