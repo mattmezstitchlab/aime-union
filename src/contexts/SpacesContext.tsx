@@ -15,7 +15,20 @@ export interface Space {
   organization_id: number | null;
 }
 
+export interface PersonalAgendaEntry {
+  id: number;
+  workspace_id: number | null;
+  project_id: number | null;
+  title: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  location: string | null;
+  visibility: string;
+  source: string;
+}
 export interface SpacesPayload {
+  agenda?: PersonalAgendaEntry[];
+  agendaError?: string | null;
   identity: { id: number; display_name: string; headline: string | null; city: string | null; bio: string | null } | null;
   workspaces: Space[];
   joinedWorkspaces: Space[];

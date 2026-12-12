@@ -257,6 +257,7 @@ export default async function handler(req, res) {
         publications: myPublications,
         projects: myProjects,
         agenda: visibleAgenda(myEntries, 'manage', true),
+        agendaError: entries.error ? 'Lecture de l’agenda impossible.' : null,
         missions: missions || [],
         universes: UNIVERSES,
         instruments: ENGINE_INSTRUMENTS,
@@ -607,6 +608,54 @@ export default async function handler(req, res) {
           .single();
         if (error) throw error;
         return res.status(201).json(data);
+      }
+
+      /* --------- private personal agenda pilot: no remote delegation ---------- */
+      if (action === 'agenda-personal') {
+        const operation = String(body.operation || '');
+        if (!['create', 'update', 'delete'].includes(operation)) throw new HttpError(400, 'Opération inconnue.');
+        const id = Number(body.id);
+        const ownedEntry = () => db.from('agenda_entries')
+          .select('id').eq('id', id).eq('subject_user_id', user.id)
+          .eq('source', 'manual').eq('visibility', 'private').is('project_id', null).limit(1);
+        if (operation !== 'create') {
+          if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Identifiant invalide.');
+          const { data: existing, error } = await ownedEntry();
+          if (error) throw error;
+          if (!existing?.length) throw new HttpError(404, 'Événement introuvable ou non modifiable.');
+        }
+        if (operation === 'delete') {
+          if (body.confirmed !== true) throw new HttpError(400, 'Confirmation requise.');
+          const { data, error } = await db.from('agenda_entries').delete()
+            .eq('id', id).eq('subject_user_id', user.id).eq('source', 'manual').eq('visibility', 'private')
+            .is('project_id', null).select('id');
+          if (error) throw error;
+          if (!data?.length) throw new HttpError(404, 'Événement introuvable.');
+          return res.status(200).json({ ok: true });
+        }
+        const title = typeof body.title === 'string' ? body.title.trim() : '';
+        const location = typeof body.location === 'string' ? body.location.trim() : '';
+        const start = typeof body.starts_at === 'string' ? Date.parse(body.starts_at) : NaN;
+        const end = body.ends_at == null ? null : typeof body.ends_at === 'string' ? Date.parse(body.ends_at) : NaN;
+        if (!title || title.length > 200 || location.length > 300 || !Number.isFinite(start) ||
+          (end !== null && (!Number.isFinite(end) || end < start))) throw new HttpError(400, 'Titre, lieu ou horaires invalides.');
+        const workspaceId = body.workspace_id == null ? null : Number(body.workspace_id);
+        if (workspaceId !== null) {
+          if (!Number.isSafeInteger(workspaceId) || workspaceId < 1) throw new HttpError(400, 'Espace invalide.');
+          const access = await resolveAccess(db, workspaceId, user, identity, relations);
+          if (access.workspace.owner_user_id !== user.id) throw new HttpError(403, 'Choisissez un espace dont vous êtes propriétaire.');
+        }
+        const payload = {
+          title, location: location || null, workspace_id: workspaceId,
+          starts_at: new Date(start).toISOString(), ends_at: end === null ? null : new Date(end).toISOString(),
+          visibility: 'private', source: 'manual', project_id: null,
+        };
+        const result = operation === 'create'
+          ? await db.from('agenda_entries').insert({ ...payload, subject_user_id: user.id }).select().single()
+          : await db.from('agenda_entries').update(payload).eq('id', id).eq('subject_user_id', user.id)
+              .eq('source', 'manual').eq('visibility', 'private').is('project_id', null).select().single();
+        if (result.error) throw result.error;
+        return res.status(operation === 'create' ? 201 : 200).json(result.data);
       }
 
       /* -------------------------------- agenda ------------------------------- */

@@ -11,6 +11,8 @@ import UniversalLanding from './pages/UniversalLanding';
 import UniverseExplore from './pages/UniverseExplore';
 import MariageLanding from './pages/MariageLanding';
 import Spaces from './pages/Spaces';
+import PlusStudio from './pages/PlusStudio';
+import PersonalAgenda from './pages/PersonalAgenda';
 import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
@@ -86,6 +88,8 @@ export default function App() {
               }
             />
             <Route path="/legal/:doc" element={<Legal />} />
+            <Route path="/plus" element={<ProtectedRoute><SpacesProvider><PlusStudio /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/agenda-personnel" element={<ProtectedRoute><SpacesProvider><PersonalAgenda /></SpacesProvider></ProtectedRoute>} />
             <Route
               path="/espaces"
               element={

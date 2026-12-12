@@ -104,6 +104,8 @@ export default function ProLayout() {
       </div>
 
       <nav className="flex-1 space-y-px overflow-y-auto px-3 py-4">
+        <Link to="/plus" className="flex items-center gap-3 border border-line px-3 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] hover:bg-sand"><span aria-hidden="true">+</span> Studio ONE</Link>
+        <Link to="/agenda-personnel" className="flex items-center gap-3 px-3 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] hover:bg-sand"><CalendarDays size={14} /> Agenda personnel</Link>
         {visibleNav.map((item) => {
           const Icon = item.icon;
           return (
