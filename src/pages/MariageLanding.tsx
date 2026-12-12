@@ -149,6 +149,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
 
   return (
     <div className="min-h-screen bg-white">
+      <a className="union-skip-link" href="#union-main-content">Aller au contenu principal</a>
       <header
         className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
           scrolled ? 'border-line bg-white text-ink' : 'border-white/15 text-white'
@@ -187,7 +188,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
         </div>
       </header>
 
-      <section className="relative flex min-h-[92vh] items-end overflow-hidden">
+      <section id="union-main-content" tabIndex={-1} aria-label="Présentation" className="relative flex min-h-[92vh] items-end overflow-hidden">
         <img src={profession?universe.cover:universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]" />
         <div className="gridlines gridlines-light" />

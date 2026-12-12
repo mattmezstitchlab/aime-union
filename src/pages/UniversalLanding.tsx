@@ -47,6 +47,7 @@ export default function UniversalLanding() {
 
   return (
     <div className="min-h-screen bg-white">
+      <a className="union-skip-link" href="#univers">Aller au contenu principal</a>
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">
@@ -69,7 +70,7 @@ export default function UniversalLanding() {
 
       <UniverseHeroCarousel universes={ordered} />
 
-      <section id="univers" className="scroll-mt-6 border-t border-line px-5 py-16 sm:px-8 sm:py-24">
+      <section id="univers" tabIndex={-1} className="scroll-mt-6 border-t border-line px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">

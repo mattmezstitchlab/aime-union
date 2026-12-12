@@ -1,0 +1,41 @@
+name: UNION — audit SQL sur base vierge
+on:
+  push:
+    branches: [union-auth-preview]
+    paths:
+      - 'supabase/migrations/**'
+      - 'scripts/audit-db/**'
+      - '.github/workflows/union-db-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-audit-only
+          POSTGRES_DB: union_audit
+        options: >-
+          --health-cmd "pg_isready -U postgres -d union_audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise local authentication shim (test only)
+        run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/bootstrap.sql
+      - name: Execute each migration from a clean database
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in supabase/migrations/*.sql; do
+            echo "::group::$migration"
+            docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < "$migration"
+            echo "::endgroup::"
+          done
+      - name: Assert RLS isolation with synthetic identities
+        run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/isolation.sql
