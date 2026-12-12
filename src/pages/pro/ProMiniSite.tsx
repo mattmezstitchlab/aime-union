@@ -58,6 +58,8 @@ export default function ProMiniSite() {
   }, [activeSpace, vitrine, loadedSpace]);
 
   const profile = data?.profile;
+  const owned = Boolean(activeSpace && spacesData?.workspaces.some(s=>s.id===activeSpace.id));
+  const causalContext = owned && activeSpace ? {workspaceTitle:activeSpace.title,audience:'owner' as const,identity:spacesData?.identity} : undefined;
 
   const saveVitrine = async () => {
     if (!activeSpace || loadedSpace !== activeSpace.id) return;
@@ -178,7 +180,7 @@ export default function ProMiniSite() {
                   </Button>
                 </div>
               </div>
-              {activeSpace && loadedSpace === activeSpace.id && <SpaceEditor key={activeSpace.id} blocks={blocks} onChange={setBlocks} />}
+              {activeSpace && loadedSpace === activeSpace.id && <SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} />}
             </Card>
           </div>
         </div>
@@ -205,6 +207,7 @@ export default function ProMiniSite() {
           <div className="min-w-0">
           <UniversalSite
             privateMedia
+            causalContext={causalContext}
             editing={visualEdit ? { selected: selectedIndex, onSelect: setSelectedIndex } : undefined}
             title={activeSpace.title}
             branding={{ accent: typeof activeSpace.branding?.accent === 'string' ? activeSpace.branding.accent : undefined, font: typeof activeSpace.branding?.font === 'string' ? activeSpace.branding.font : undefined }}
@@ -222,7 +225,7 @@ export default function ProMiniSite() {
             <aside className="border-l border-line bg-white p-4 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto">
               <h3 className="mb-2 font-semibold uppercase">Propriétés</h3>
               <p className="mb-4 text-xs text-muted">Sélectionnez une section de la vitrine. Les modifications apparaissent immédiatement dans le brouillon.</p>
-              <SpaceEditor key={activeSpace.id} blocks={blocks} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex} />
+              <SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex} />
             </aside>
           )}
           </div>

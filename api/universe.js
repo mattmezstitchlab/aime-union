@@ -1,5 +1,6 @@
 import { HttpError, requireUser } from './_permissions.js';
 import { handleBooking } from './_booking-handler.js';
+import { validateSiteBindings } from './_causality.js';
 import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
   assertScopeNotAbove,
@@ -561,6 +562,7 @@ export default async function handler(req, res) {
         if (visibility === 'public' && access.level !== 'manage') {
           throw new HttpError(403, 'Seul un administrateur de l’espace peut publier publiquement.');
         }
+        if (body.kind==='site' && !validateSiteBindings(body.content,visibility)) throw new HttpError(400,'Références causales invalides ou réservées à un brouillon privé.');
         const payload = {
           workspace_id: workspaceId,
           project_id: body.project_id ? Number(body.project_id) : null,

@@ -4,11 +4,14 @@ import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
 import IdentityCard from './IdentityCard';
 import type {VitrineProfile} from '../lib/vitrineProfiles';
+import type {CausalBindings,CausalContext} from '../lib/causalTypes';
+import {resolveHero} from '../../api/_causality.js';
 
 export interface UniversalBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video' | 'faq';
   layout?: 'editorial' | 'cards' | 'timeline';
   profile?: VitrineProfile;
+  bindings?: CausalBindings;
   eyebrow?: string;
   title?: string;
   body?: string;
@@ -23,6 +26,7 @@ export interface UniversalBlock {
 
 interface Props {
   privateMedia?: boolean;
+  causalContext?: CausalContext;
   demo?: boolean;
   editing?: { selected: number | null; onSelect: (index: number) => void };
   title: string;
@@ -72,6 +76,7 @@ export default function UniversalSite({
   privateMedia = false,
   demo = false,
   editing,
+  causalContext,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
@@ -111,7 +116,8 @@ export default function UniversalSite({
         </div>
       </header>
 
-      {blocks.map((block, index) => {
+      {blocks.map((rawBlock, index) => {
+        const block = resolveHero(rawBlock,causalContext||{workspaceTitle:title,audience:'public'}) as UniversalBlock;
         const renderBlock = () => {
         const key = String(index + 1).padStart(2, '0');
         switch (block.type) {
