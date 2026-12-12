@@ -30,3 +30,4 @@ jobs:
       - run: node scripts/test-causality.mjs
       - run: node scripts/test-catalog-causality.mjs
       - run: node scripts/test-draft-history.mjs
+      - run: node scripts/test-shop.mjs && node --check api/_shop-handler.js

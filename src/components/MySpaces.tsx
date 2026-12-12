@@ -160,6 +160,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                     Ouvrir
                   </Button>
                 </Link>
+                {owned && <Link to={'/shop?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Shop</Link>}
                 {(data?.workspaces || []).some((owned) => owned.id === space.id) && <Link to={'/booking?space='+space.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Booking</Link>}
                 {(data?.workspaces || []).some((owned) => owned.id === space.id) && (
                   <Link to={`/apercu/${space.slug}`} target="_blank" rel="noopener noreferrer">

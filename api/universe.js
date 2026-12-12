@@ -1,5 +1,6 @@
 import { HttpError, requireUser } from './_permissions.js';
 import { handleBooking } from './_booking-handler.js';
+import {handleShop} from './_shop-handler.js';
 import { validateSiteBindings } from './_causality.js';
 import {nextDraftContent,restoreDraftContent,publicSiteContent} from './_draft-history.js';
 import {catalogVocabulary,catalogLinkPatch,catalogResetPatch} from './_catalog-causality.js';
@@ -117,7 +118,7 @@ export default async function handler(req, res) {
       if (!workspace) throw new HttpError(404, 'Cet espace n’existe pas ou n’est pas publié.');
 
       const [publications, projects, entries, organization, identity] = await Promise.all([
-        publicDb.from('publications').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public').neq('kind','booking-offer'),
+        publicDb.from('publications').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public').neq('kind','booking-offer').neq('kind','shop-resource'),
         publicDb.from('projects').select('*').eq('workspace_id', workspace.id).eq('status', 'published'),
         publicDb.from('agenda_entries').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public'),
         workspace.organization_id
@@ -190,6 +191,7 @@ export default async function handler(req, res) {
 
     const { user, db } = await requireUser(req);
     if(req.method==='POST' && await handleBooking({db,user,body,res}))return;
+    if(req.method==='POST' && await handleShop({db,user,body,res}))return;
     const identity = await ensureIdentity(db, user);
     const relations = await getRelations(db, user, identity);
 
@@ -598,7 +600,7 @@ export default async function handler(req, res) {
 
       /* ----------------------------- publications ---------------------------- */
       if (action === 'publication') {
-        if(body.kind==='booking-offer')throw new HttpError(400,'Utilisez le catalogue Booking privé.');
+        if(['booking-offer','shop-resource'].includes(body.kind))throw new HttpError(400,'Utilisez le catalogue Booking privé.');
         if(body.content && Object.hasOwn(body.content,'draft_history'))throw new HttpError(400,'Utilisez la commande de versionnement privée.');
         const workspaceId = Number(body.workspace_id);
         const access = await resolveAccess(db, workspaceId, user, identity, relations);
@@ -628,7 +630,7 @@ export default async function handler(req, res) {
           const existing=await db.from('publications').select('content,kind').eq('id',Number(body.id)).eq('workspace_id',workspaceId).maybeSingle();
           if(existing.error)throw existing.error;
           if(existing.data?.content && Object.hasOwn(existing.data.content,'draft_history'))throw new HttpError(409,'Ce brouillon utilise le versionnement privé.');
-          if(existing.data?.kind==='booking-offer')throw new HttpError(403,'Utilisez le catalogue Booking privé.');
+          if(['booking-offer','shop-resource'].includes(existing.data?.kind))throw new HttpError(403,'Utilisez le catalogue Booking privé.');
           const { data, error } = await db
             .from('publications')
             .update(payload)
@@ -903,6 +905,7 @@ export default async function handler(req, res) {
       if (body.resource === 'publication') {
         const { data: rows } = await db.from('publications').select('*').eq('id', id).limit(1);
         const publication = rows && rows[0];
+        if(publication?.kind==='shop-resource')throw new HttpError(400,'Utilisez le registre SHOP privé.');
         if (!publication) throw new HttpError(404, 'Publication introuvable.');
         const access = await resolveAccess(db, publication.workspace_id, user, identity, relations);
         if (scopeLevel(access.level) < scopeLevel('manage')) {
