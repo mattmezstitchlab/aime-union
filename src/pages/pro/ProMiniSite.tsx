@@ -5,10 +5,11 @@ import { useSpaces } from '../../contexts/SpacesContext';
 import SpaceEditor, { type SpaceBlock } from '../../components/SpaceEditor';
 import UniversalSite from '../../components/UniversalSite';
 import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui';
+import {apiSend} from '../../lib/api';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
-  const { data: spacesData, activeSpace, setActiveSpace, savePublication, updateSpace } = useSpaces();
+  const { data: spacesData, activeSpace, setActiveSpace, savePublication, updateSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [blocks, setBlocks] = useState<SpaceBlock[]>([]);
   const [saving, setSaving] = useState(false);
@@ -17,6 +18,8 @@ export default function ProMiniSite() {
   const [visualEdit, setVisualEdit] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const [savedBlocks, setSavedBlocks] = useState('');
+  const [revision,setRevision]=useState(0);
+  const [history,setHistory]=useState<{revision:number;saved_at:string;blocks:SpaceBlock[]}[]>([]);
   const dirty = loadedSpace !== null && JSON.stringify(blocks) !== savedBlocks;
   const previewOpen = Boolean(activeSpace && previewSpaceId === activeSpace.id && loadedSpace === activeSpace.id);
 
@@ -49,7 +52,8 @@ export default function ProMiniSite() {
 
   useEffect(() => {
     if (!activeSpace || loadedSpace === activeSpace.id) return;
-    const content = (vitrine?.content || {}) as { blocks?: SpaceBlock[] };
+    const content = (vitrine?.content || {}) as { blocks?: SpaceBlock[];draft_history?:{revision:number;previous:{revision:number;saved_at:string;blocks:SpaceBlock[]}[]} };
+    setRevision(content.draft_history?.revision||0);setHistory(content.draft_history?.previous||[]);
     const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : [{ type: 'hero', title: activeSpace.title }];
     setBlocks(initial);
     setSavedBlocks(JSON.stringify(initial));
@@ -65,7 +69,10 @@ export default function ProMiniSite() {
     if (!activeSpace || loadedSpace !== activeSpace.id) return;
     setSaving(true);
     try {
-      await savePublication({
+      if(vitrine?.id && vitrine.visibility==='private' && owned && !activeSpace.published){
+        const result=await apiSend<{content:{blocks:SpaceBlock[];draft_history:{revision:number;previous:typeof history}}}>('/api/universe','POST',{action:'site-draft-history',operation:'save',workspace_id:activeSpace.id,id:vitrine.id,expected_revision:revision,blocks});
+        setRevision(result.content.draft_history.revision);setHistory(result.content.draft_history.previous);await refresh();
+      }else await savePublication({
         id: vitrine?.id,
         workspace_id: activeSpace.id,
         title: activeSpace.title,
@@ -83,6 +90,15 @@ export default function ProMiniSite() {
     }
   };
 
+  const restore=async(target:number)=>{
+    if(!owned||!activeSpace||activeSpace.published||!vitrine?.id||saving)return;
+    if(!window.confirm('Restaurer cette version comme nouveau brouillon ? Les références LIVE seront relues avec leurs valeurs actuelles.'))return;
+    setSaving(true);
+    try{
+      const result=await apiSend<{content:{blocks:SpaceBlock[];draft_history:{revision:number;previous:typeof history}}}>('/api/universe','POST',{action:'site-draft-history',operation:'restore',workspace_id:activeSpace.id,id:vitrine.id,expected_revision:revision,restore_revision:target});
+      setBlocks(result.content.blocks);setSavedBlocks(JSON.stringify(result.content.blocks));setRevision(result.content.draft_history.revision);setHistory(result.content.draft_history.previous);setSelectedIndex(0);await refresh();toast('Version restaurée dans un nouveau brouillon.');
+    }catch(e){toast(e instanceof Error?e.message:'Restauration impossible.','error');}finally{setSaving(false);}
+  };
   return (
     <div className="space-y-7">
       <div className="border-t border-line pt-6">
@@ -180,6 +196,7 @@ export default function ProMiniSite() {
                   </Button>
                 </div>
               </div>
+              {owned&&loadedSpace===activeSpace?.id&&<div className="mb-5 border border-line p-4"><p className="index-tag">UNION HISTORY · Brouillons privés</p><p className="mt-2 text-sm font-bold">Version {revision}</p><p className="mt-2 text-xs text-muted">Jusqu’à 10 versions antérieures du contenu. Les références vivantes restent vivantes. Ce n’est pas un archivage contractuel.</p>{history.map(entry=><div key={entry.revision} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"><span className="text-sm">Version {entry.revision} · archivée le {new Date(entry.saved_at).toLocaleString('fr-FR')}</span><Button variant="outline" size="sm" disabled={saving||!!activeSpace?.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</div>}
               {activeSpace && loadedSpace === activeSpace.id && <SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} />}
             </Card>
           </div>

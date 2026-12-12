@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {nextDraftContent,restoreDraftContent,readDraftHistory,publicSiteContent} from '../api/_draft-history.js';
+const hero=title=>[{type:'hero',title}];
+const initial={blocks:hero('Original'),other:'preserved'};
+const first=nextDraftContent(initial,hero('Second'),0);
+assert.equal(first.draft_history.revision,1);assert.equal(first.draft_history.previous[0].blocks[0].title,'Original');
+assert.equal(initial.blocks[0].title,'Original');assert.equal(first.other,'preserved');
+assert.throws(()=>nextDraftContent(first,hero('Stale'),0),/changé/);
+const restored=restoreDraftContent(first,0,1);assert.equal(restored.blocks[0].title,'Original');assert.equal(restored.draft_history.revision,2);assert.equal(restored.draft_history.previous[0].blocks[0].title,'Second');
+assert.throws(()=>restoreDraftContent(restored,999,2),/indisponible/);
+assert.ok(!Object.hasOwn(publicSiteContent(restored),'draft_history'));
+let current=restored;for(let i=0;i<15;i++)current=nextDraftContent(current,hero(String(i)),readDraftHistory(current).revision);
+assert.equal(current.draft_history.previous.length,10);
+assert.throws(()=>nextDraftContent(current,[{type:'hero',bindings:{name:{version:1,mode:'live',source:'identity.email'}}}],current.draft_history.revision),/invalides/);
+console.log('PASS draft history, restore, conflict, retention, private projection');

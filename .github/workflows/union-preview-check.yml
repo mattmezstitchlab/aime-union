@@ -29,3 +29,4 @@ jobs:
       - run: node --experimental-strip-types scripts/test-commitment-views.mjs
       - run: node scripts/test-causality.mjs
       - run: node scripts/test-catalog-causality.mjs
+      - run: node scripts/test-draft-history.mjs

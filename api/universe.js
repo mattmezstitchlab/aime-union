@@ -1,6 +1,7 @@
 import { HttpError, requireUser } from './_permissions.js';
 import { handleBooking } from './_booking-handler.js';
 import { validateSiteBindings } from './_causality.js';
+import {nextDraftContent,restoreDraftContent,publicSiteContent} from './_draft-history.js';
 import {catalogVocabulary,catalogLinkPatch,catalogResetPatch} from './_catalog-causality.js';
 import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
@@ -169,7 +170,7 @@ export default async function handler(req, res) {
           kind: publication.kind,
           title: publication.title,
           summary: publication.summary,
-          content: publication.content || {},
+          content: publicSiteContent(publication.content),
         })),
         projects: (projects.data || []).map((project) => ({
           id: project.id,
@@ -568,9 +569,37 @@ export default async function handler(req, res) {
         return res.status(201).json(data);
       }
 
+      /* Versioned private site draft. One row, owner-only, compare-and-swap. */
+      if (action==='site-draft-history') {
+        const id=Number(body.id),workspaceId=Number(body.workspace_id);
+        if(!Number.isSafeInteger(workspaceId)||workspaceId<1||!Number.isSafeInteger(body.expected_revision)||body.expected_revision<0||!['save','restore'].includes(body.operation))throw new HttpError(400,'Commande invalide.');
+        const access=await resolveAccess(db,workspaceId,user,identity,relations);
+        if(access.workspace.owner_user_id!==user.id)throw new HttpError(403,'Espace non détenu.');
+        if(access.workspace.published)throw new HttpError(409,'Retirez la publication avant de modifier le brouillon.');
+        let row=null;
+        if(body.id!=null){
+          if(!Number.isSafeInteger(id)||id<1)throw new HttpError(400,'Identifiant invalide.');
+          const result=await db.from('publications').select('*').eq('id',id).eq('workspace_id',workspaceId).eq('kind','site').eq('visibility','private').maybeSingle();
+          if(result.error)throw result.error;
+          row=result.data;
+          if(!row)throw new HttpError(404,'Brouillon privé introuvable.');
+        }else{
+          // Creation is kept on existing generic flow; avoid duplicate initial drafts.
+          throw new HttpError(409,'Enregistrez d’abord le premier brouillon.');
+        }
+        let content;
+        try{content=body.operation==='restore'?restoreDraftContent(row.content,body.restore_revision,body.expected_revision):nextDraftContent(row.content,body.blocks,body.expected_revision)}
+        catch(e){throw new HttpError(e.code==='conflict'?409:400,e.message);}
+        const result=await db.from('publications').update({content}).eq('id',id).eq('workspace_id',workspaceId).eq('kind','site').eq('visibility','private').eq('content',JSON.stringify(row.content)).select('id,content');
+        if(result.error)throw result.error;
+        if(!result.data?.length)throw new HttpError(409,'Le brouillon a changé. Rechargez avant de poursuivre.');
+        return res.status(200).json(result.data[0]);
+      }
+
       /* ----------------------------- publications ---------------------------- */
       if (action === 'publication') {
         if(body.kind==='booking-offer')throw new HttpError(400,'Utilisez le catalogue Booking privé.');
+        if(body.content && Object.hasOwn(body.content,'draft_history'))throw new HttpError(400,'Utilisez la commande de versionnement privée.');
         const workspaceId = Number(body.workspace_id);
         const access = await resolveAccess(db, workspaceId, user, identity, relations);
         if (scopeLevel(access.level) < scopeLevel('contribute')) {
@@ -596,6 +625,10 @@ export default async function handler(req, res) {
           created_at: new Date().toISOString(),
         };
         if (body.id) {
+          const existing=await db.from('publications').select('content,kind').eq('id',Number(body.id)).eq('workspace_id',workspaceId).maybeSingle();
+          if(existing.error)throw existing.error;
+          if(existing.data?.content && Object.hasOwn(existing.data.content,'draft_history'))throw new HttpError(409,'Ce brouillon utilise le versionnement privé.');
+          if(existing.data?.kind==='booking-offer')throw new HttpError(403,'Utilisez le catalogue Booking privé.');
           const { data, error } = await db
             .from('publications')
             .update(payload)
