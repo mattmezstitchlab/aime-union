@@ -887,13 +887,13 @@ export function getUniverseExample(u:Universe):{title:string;accent:string;block
  const items=(rows:string[][])=>rows.map(([title,meta,body])=>({title,meta,body}));
  return {title:e.name,accent,blocks:[
  {type:'hero',eyebrow:u.label+' · Exemple fictif',title:e.headline,subtitle:e.subtitle,image:u.cover,cta:'Découvrir'},
- {type:'intro',title:e.introTitle,body:e.intro},
- {type:'list',title:e.offerTitle,body:e.subtitle,items:items(e.offers)},
- {type:'intro',eyebrow:methodTitle,title:methodHeadline,body:methodBody,image:methodImage},
+ {type:'intro',layout:'editorial',title:e.introTitle,body:e.intro},
+ {type:'list',layout:'editorial',title:e.offerTitle,body:e.subtitle,items:items(e.offers)},
+ {type:'intro',layout:'editorial',eyebrow:methodTitle,title:methodHeadline,body:methodBody,image:methodImage},
  {type:'gallery',title:e.galleryTitle,items:e.gallery.map(([title,body],i)=>({title,body,image:[u.cover,methodImage,featureImage][i]}))},
- {type:'list',title:featureTitle,body:methodTitle,items:[{title:featureA,body:bodyA,meta:'Découvrir'},{title:featureB,body:bodyB,meta:'Approfondir'},{title:featureC,body:bodyC,meta:'Comprendre'}]},
+ {type:'list',layout:'editorial',title:featureTitle,body:methodTitle,items:[{title:featureA,body:bodyA,meta:'Découvrir',image:featureImage},{title:featureB,body:bodyB,meta:'Approfondir'},{title:featureC,body:bodyC,meta:'Comprendre'}]},
  {type:'agenda',title:e.agendaTitle,items:items(e.agenda)},
  {type:'faq',title:'Les questions fréquentes',body:'Informations sur cet exemple et son fonctionnement.',items:[{title:q1,body:a1},{title:q2,body:a2}]},
- {type:'contact',title:e.contactTitle,body:e.contact,items:e.offers.map(([title])=>({title}))}
+ {type:'contact',layout:'editorial',title:e.contactTitle,body:e.contact,image:u.cover,items:e.offers.map(([title])=>({title}))}
  ]};
 }

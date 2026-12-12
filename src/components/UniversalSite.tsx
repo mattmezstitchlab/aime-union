@@ -74,10 +74,13 @@ export default function UniversalSite({
   const accent = branding?.accent || '#0a0a0a';
   const [choice,setChoice]=useState('');
   const [simulated,setSimulated]=useState(false);
+  const [stage,setStage]=useState('');
+  const firstIntro=blocks.findIndex(b=>b.type==='intro');
+  const exampleCounts=demo?(['list','gallery','agenda'] as const).flatMap(type=>{const b=blocks.find(x=>x.type===type);return b?.items?.length?[{label:b.title||type,value:b.items.length}]:[]}):[];
 
   return (
     <div
-      className="min-h-screen bg-white"
+      className={'min-h-screen bg-white'+(demo?' union-editorial':'')}
       style={branding?.font ? { ['--display' as string]: branding.font } : undefined}
     >
       <header className="border-b border-line" style={branding?.font ? { fontFamily: 'var(--display)' } : undefined}>
@@ -141,6 +144,16 @@ export default function UniversalSite({
             );
 
           case 'intro':
+            if(demo&&block.layout==='editorial')return <section className="union-editorial-section">
+              <div className="union-editorial-frame">
+                <div className="union-editorial-rule"><p className="index-tag">[{key}] {block.eyebrow||'Présentation'}</p><p className="union-editorial-kicker">{title}</p></div>
+                {index===firstIntro?<><h2 className="union-editorial-manifesto">{block.title}</h2><p className="union-editorial-lead">{block.body}</p>
+                  {exampleCounts.length>0&&<div className="union-editorial-metrics">{exampleCounts.map(m=><div key={m.label}><p className="union-editorial-number">{String(m.value).padStart(2,'0')}</p><p className="union-editorial-copy">{m.label}</p></div>)}</div>}
+                </>:<div className="union-editorial-grid">
+                  <div className="union-editorial-story"><h2 className="union-editorial-heading">{block.title}</h2><p className="union-editorial-copy">{block.body}</p></div>
+                  {block.image&&<figure className="union-editorial-story-image"><Image src={block.image} alt="" className="aspect-[4/3] w-full object-cover" loading="lazy"/><figcaption className="union-editorial-caption">Image d’illustration · {block.eyebrow||'Notre démarche'}</figcaption></figure>}
+                </div>}
+              </div></section>;
             return (
               <section key={index} className={demo?'px-5 py-12 sm:px-8 sm:py-16':'px-5 py-16 sm:px-8 sm:py-24'}>
                 <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-12">
@@ -162,7 +175,7 @@ export default function UniversalSite({
               <section key={index} className="px-5 py-16 sm:px-8 sm:py-24">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || ''} font={branding?.font} />
-                  <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className={demo?'union-editorial-gallery':'mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
                     {(block.items || []).map((item, itemIndex) => (
                       <figure key={itemIndex}>
                         <div className="aspect-[4/3] overflow-hidden">
@@ -175,9 +188,9 @@ export default function UniversalSite({
                             />
                           )}
                         </div>
-                        <figcaption className="mt-3 border-t border-line pt-2 text-[0.84rem] font-medium">
+                        <figcaption className={demo?'union-editorial-gallery-caption':'mt-3 border-t border-line pt-2 text-[0.84rem] font-medium'}>
                           {item.title}
-                          {demo&&item.body&&<p className="mt-2 text-sm font-normal text-muted">{item.body}</p>}
+                          {demo&&item.body&&<p className="union-editorial-copy mt-2 font-normal">{item.body}</p>}
                         </figcaption>
                       </figure>
                     ))}
@@ -197,6 +210,16 @@ export default function UniversalSite({
             );
 
           case 'list':
+            if(demo&&block.layout==='editorial')return <section className="union-editorial-section">
+              <div className="union-editorial-frame"><SectionHead index={key} title={block.title||''} font={branding?.font}/>
+              {block.body&&<p className="union-editorial-copy mt-5 max-w-3xl">{block.body}</p>}
+              <div className="union-editorial-service-list">{(block.items||[]).map((item,i)=><article key={i} className={'union-editorial-service'+(item.image?' union-editorial-service-illustrated':'')}>
+                <span className="union-editorial-service-number">{String(i+1).padStart(2,'0')}</span>
+                <div className="union-editorial-service-content"><h3>{item.title}</h3>{item.meta&&<p className="union-editorial-kicker mt-2">{item.meta}</p>}
+                  {item.body&&<p className="union-editorial-copy mt-4">{item.body}</p>}
+                  {(blocks.find(b=>b.type==='contact')?.items||[]).some(x=>x.title===item.title)&&<a href="#contact" className="union-editorial-link mt-5" onClick={()=>{setChoice(item.title);setSimulated(false)}}>Choisir pour l’essai <ArrowRight size={14}/></a>}
+                </div>{item.image&&<figure className="union-editorial-service-image"><Image src={item.image} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover"/><figcaption className="union-editorial-caption">Image d’illustration</figcaption></figure>}
+              </article>)}</div></div></section>;
             return (
               <section key={index} className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
@@ -286,12 +309,20 @@ export default function UniversalSite({
               <section key={index} id="contact" className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
                   <SectionHead index={key} title={block.title || 'Contact'} font={branding?.font} />
-                  {demo?<div className="mt-8 max-w-2xl border border-line bg-sand p-6 sm:p-8">
-                    <p className="text-sm leading-relaxed">{block.body}</p>
-                    <label className="mt-6 block text-xs font-bold uppercase tracking-widest" htmlFor="demo-choice">Choisir un sujet</label>
-                    <select id="demo-choice" className="mt-2 w-full border border-line bg-white p-3 text-sm" value={choice} onChange={e=>{setChoice(e.target.value);setSimulated(false)}}><option value="">Sélectionnez une proposition</option>{(block.items||[]).map(i=><option key={i.title}>{i.title}</option>)}</select>
-                    <button type="button" disabled={!choice} className="mt-4 bg-ink px-5 py-3 text-xs font-bold uppercase text-white disabled:opacity-40" onClick={()=>setSimulated(true)}>Simuler la demande</button>
-                    {simulated&&<p role="status" className="mt-4 flex items-center gap-2 text-sm"><Check size={16}/> Simulation : {choice}. Aucun envoi ni enregistrement.</p>}
+                  {demo?<div className="union-editorial-contact">
+                    <div className="union-editorial-contact-note">
+                      {block.image&&<Image src={block.image} alt="" className="mb-6 aspect-[4/3] w-full object-cover" loading="lazy"/>}
+                      <p className="union-editorial-copy">{block.body}</p>
+                      <p className="union-editorial-caption mt-5">Exemple interactif · aucune information personnelle demandée.</p>
+                    </div>
+                    <form className="union-editorial-form" onSubmit={event=>{event.preventDefault();if(choice)setSimulated(true);}}>
+                      <label htmlFor="demo-choice">Votre intention</label>
+                      <select id="demo-choice" required value={choice} onChange={event=>{setChoice(event.target.value);setSimulated(false)}}><option value="">Sélectionnez une proposition</option>{(block.items||[]).map(i=><option key={i.title}>{i.title}</option>)}</select>
+                      <label htmlFor="demo-stage">Votre projet en est à</label>
+                      <select id="demo-stage" value={stage} onChange={event=>{setStage(event.target.value);setSimulated(false)}}><option value="">Choisir une étape (facultatif)</option><option>Je découvre</option><option>Je prépare mon projet</option><option>Je souhaite avancer</option></select>
+                      <button type="submit" disabled={!choice} className="union-editorial-submit" style={{background:accent}}>Simuler la demande <ArrowRight size={16}/></button>
+                      {simulated&&<p role="status" className="flex items-start gap-2 text-sm"><Check size={16} className="shrink-0"/> Simulation : {choice}{stage?' · '+stage:''}. Aucun envoi ni enregistrement.</p>}
+                    </form>
                   </div>:<div className="mt-8 grid gap-px border-t border-line sm:grid-cols-2">
                     <div className="border-b border-r border-line px-5 py-6">
                       <p className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
