@@ -39,6 +39,7 @@ export default function Spaces() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/plus" className="border border-ink bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white">+ Studio ONE</Link>
           <Link to="/agenda-personnel" className="border border-line px-5 py-3 text-xs font-semibold uppercase tracking-widest">Agenda personnel</Link>
+          <Link to="/control" className="border border-line px-5 py-3 text-xs font-semibold uppercase tracking-widest">État du système</Link>
         </div>
         <div className="mt-12">
           <MySpaces />

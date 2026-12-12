@@ -16,6 +16,7 @@ import PlusStudio from './pages/PlusStudio';
 import PersonalAgenda from './pages/PersonalAgenda';
 import Booking from './pages/Booking';
 import Shop from './pages/Shop';
+import Control from './pages/Control';
 import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
@@ -99,6 +100,7 @@ export default function App() {
             <Route path="/agenda-personnel" element={<ProtectedRoute><SpacesProvider><PersonalAgenda /></SpacesProvider></ProtectedRoute>} />
             <Route path="/booking" element={<ProtectedRoute><SpacesProvider><Booking /></SpacesProvider></ProtectedRoute>} />
             <Route path="/shop" element={<ProtectedRoute><SpacesProvider><Shop /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/control" element={<ProtectedRoute><Control /></ProtectedRoute>} />
             <Route
               path="/espaces"
               element={
