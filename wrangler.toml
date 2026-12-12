@@ -16,7 +16,3 @@ VITE_SUPABASE_URL = ""
 VITE_SUPABASE_ANON_KEY = ""
 VITE_GOOGLE_CLIENT_ID = ""
 
-# Déploiement statique + Functions (dossier functions/ -> /api/*)
-[[pages_build]]
-command = "npm run build"
-output_dir = "dist"
