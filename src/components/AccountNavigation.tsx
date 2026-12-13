@@ -2,9 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,ShoppingBag,Activity,X,Search,House,Briefcase,LogOut,ChevronDown,Plus} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
-import {apiGet} from '../lib/api';
 import {relevantWorkshopTools,workshopPath} from '../lib/workshopRegistry';
-import {SOUTH_OPEN,NORTH_OPEN,DATA_CHANGED} from '../lib/capsuleEvents';
+import {SOUTH_OPEN,NORTH_OPEN} from '../lib/capsuleEvents';
 import {stackVisible,stackPin} from '../lib/portalStack';
 import {rememberPortal} from '../lib/portalMemory';
 import NorthPortal from './NorthPortal';
@@ -12,12 +11,12 @@ import ToolPortalLink from './ToolPortalLink';
 import {PORTAL_OPEN,openPortal,resolvePortal,type PortalRequest} from '../lib/toolPortal';
 import CapsuleAgenda from './CapsuleAgenda';
 import {CAPSULE_CONTEXT_EVENT,type CapsuleSummary} from '../lib/capsuleContext';
-import type {SpacesPayload} from '../contexts/SpacesContext';
+import {useSpaces} from '../contexts/SpacesContext';
 import {useHeroMode,setHeroMode} from '../lib/heroMode';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import {catalogSearch,ownedSpaceSearch,rankSearch,type SearchItem,type SearchSpace} from '../lib/searchRegistry';
-import {backTarget,contextualRoute,safeSpace} from '../lib/navigation';
+import {backTarget,contextualRoute} from '../lib/navigation';
 const links=[{path:'/',label:'Accueil',icon:House},{path:'/espaces',label:'Mes espaces',icon:LayoutGrid},{path:'/agenda-personnel',label:'Agenda personnel',icon:CalendarDays},{path:'/booking',label:'Booking',icon:CalendarCheck},{path:'/relations',label:'Mes relations',icon:Briefcase},{path:'/shop',label:'Shop',icon:ShoppingBag},{path:'/pro',label:'Atelier professionnel',icon:Briefcase},{path:'/studio',label:'Atelier mariage',icon:CalendarDays},{path:'/journal-studio',label:'Studio Journal',icon:Briefcase},{path:'/design-system',label:'Design System',icon:LayoutGrid},{path:'/atlas',label:'ATLAS · Cartographie',icon:LayoutGrid},{path:'/control',label:'État du système',icon:Activity}];
 const aliases:Record<string,string[]>={'/agenda-personnel':['calendrier','planning','temps','échéances'],'/booking':['réservation','rendez-vous','prestation','devis','demande'],'/shop':['boutique','vente','location','prêt','ressource','stock'],'/relations':['client','collaboration','partage','projet'],'/journal-studio':['article','magazine','blog','éditorial'],'/pro':['activité','atelier','missions'],'/studio':['mariés','invités','jour j'],'/design-system':['charte','typographie','couleurs','composants','tokens'],'/control':['audit','sécurité','moteurs'],'/espaces':['identité','compte','activité']};
 const instruments:SearchItem[]=[...links.map(l=>({id:'page:'+l.path,group:'instrument' as const,label:l.label,detail:'Instrument UNION',path:l.path,keywords:aliases[l.path]||[]})),{id:'page:/plus',group:'instrument',label:'Studio ONE',detail:'Création et personnalisation',path:'/plus',keywords:['éditeur','design','atelier']},{id:'page:/pro/mini-site',group:'instrument',label:'Ma vitrine',detail:'Éditeur professionnel',path:'/pro/mini-site',keywords:['site','publication','mini-site','portfolio']},{id:'page:/metiers',group:'instrument',label:'Tous les métiers',detail:'Catalogue public',path:'/metiers',keywords:['profession','activité']}];
@@ -33,8 +32,8 @@ function Capsule(){
  useEffect(()=>{const handle=(e:Event)=>{if(busyRef.current)return;portalOrigin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;const request=(e as CustomEvent<PortalRequest>).detail;setRemembered(old=>rememberPortal(old,request));setPortal(request);setSearch('');setOpen(true)};window.addEventListener(PORTAL_OPEN,handle);return()=>window.removeEventListener(PORTAL_OPEN,handle)},[]);
  useEffect(()=>{const closeSouth=()=>{if(busyRef.current)return;setSpacesOpen(false);setOpen(false);setPortal(null);setSearch('')};window.addEventListener(SOUTH_OPEN,closeSouth);return()=>window.removeEventListener(SOUTH_OPEN,closeSouth)},[]);
  useEffect(()=>{if(open){setSpacesOpen(false);window.dispatchEvent(new Event(NORTH_OPEN))}},[open]);
- const [snapshot,setSnapshot]=useState<SpacesPayload|null>(null);
- const [syncIssue,setSyncIssue]=useState('');const [syncedAt,setSyncedAt]=useState<number|null>(null);const syncSeq=useRef(0);
+ const {data:snapshot,loading:spacesLoading,error:spacesError,syncedAt,activeSpace:active,refresh:refreshNorth}=useSpaces();
+ const syncIssue=spacesError||'';
  const [liveContext,setLiveContext]=useState<CapsuleSummary|null>(null);
  useEffect(()=>{const receive=(e:Event)=>setLiveContext((e as CustomEvent<CapsuleSummary|null>).detail);window.addEventListener(CAPSULE_CONTEXT_EVENT,receive);return()=>window.removeEventListener(CAPSULE_CONTEXT_EVENT,receive)},[]);
  const path=location.pathname;const isHome=path==='/'||path==='/univers';const isProduct=path==='/mariage'||/^\/(univers|metiers)\/[^/]+$/.test(path);const isStudio=path==='/studio'||path.startsWith('/studio/');const isPro=path==='/pro'||path.startsWith('/pro/');
@@ -42,10 +41,9 @@ function Capsule(){
  const pageLinks=isHome?[['L’atelier','#atelier'],['Les univers','#univers'],['Les métiers','/metiers']]:isProduct?[['Outils','#outils'],['Modèle','#minisite'],['Atelier','#atelier'],['Journal','#journal'],['Méthode','#methode']]:[];
  const studioLinks=[['Tableau de bord','/studio'],['Éditeur du site','/studio/editeur'],['Invités & RSVP','/studio/invites'],['Plan de table','/studio/plan-de-table'],['Prestataires','/studio/prestataires'],['Programme','/studio/planning'],['Jour J','/studio/jour-j'],['Tâches','/studio/taches'],['Budget','/studio/budget'],['Idées','/studio/idees'],['Communication','/studio/communication'],['Messages','/studio/messages'],['Réglages','/studio/reglages']];
  const [tab,setTab]=useState<'universe'|'profession'|'instrument'|'context'|'agenda'>(isProduct||isPro||isStudio||isHome?'context':'universe');const [family,setFamily]=useState('');
- const [privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
+ const privateState:'idle'|'loading'|'ready'|'error'=!user?'idle':spacesError?'error':spacesLoading?'loading':snapshot?'ready':'idle';
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
- let stored:string|null=null;try{stored=safeSpace(window.localStorage.getItem('union.active-space'))}catch{/* stockage indisponible */}
- const space=safeSpace(new URLSearchParams(location.search).get('space'))||stored;
+ const space=active?String(active.id):null;
  function close(){if(busyRef.current)return;setOpen(false);setPortal(null);setSearch('');(portalOrigin.current?.isConnected?portalOrigin.current:toggle.current)?.focus({preventScroll:true});portalOrigin.current=null}
  useEffect(()=>{
   if(!open&&!spacesOpen)return;
@@ -54,15 +52,7 @@ function Capsule(){
   document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
   return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside)};
  },[open,spacesOpen]);
- async function refreshNorth(){const seq=++syncSeq.current;try{const fresh=await apiGet<SpacesPayload>('/api/universe');if(seq===syncSeq.current){setSnapshot(fresh);setPrivateState('ready');setSyncedAt(Date.now());setSyncIssue('')}}catch(e){if(seq===syncSeq.current){setSyncIssue('Actualisation impossible. Vérifiez la connexion.');setPrivateState('error')}throw e}}
- useEffect(()=>{
-  if(!user)return;
-  setPrivateState('loading');void refreshNorth().catch(()=>{});
-  const changed=()=>{void refreshNorth().catch(()=>{})};
-  window.addEventListener(DATA_CHANGED,changed);
-  return()=>{syncSeq.current++;window.removeEventListener(DATA_CHANGED,changed)};
- },[user?.id]);
- const allSpaces=[...(snapshot?.workspaces||[]),...(snapshot?.joinedWorkspaces||[])];const owned:SearchSpace[]=allSpaces;const active=allSpaces.find(s=>String(s.id)===space)||allSpaces[0];
+ const allSpaces=[...(snapshot?.workspaces||[]),...(snapshot?.joinedWorkspaces||[])];const owned:SearchSpace[]=allSpaces;
  function goSpace(id?:number){if(busyRef.current)return;if(id&&path==='/espaces'&&id===active?.id){setSpacesOpen(false);setOpen(false);setPortal(null);setSearch('');return}if(document.querySelector('[data-workspace-dirty="true"]')&&!window.confirm('Quitter ce brouillon sans enregistrer ?'))return;setSpacesOpen(false);setOpen(false);setPortal(null);setSearch('');navigate(id?'/espaces?space='+id:'/espaces?creer=1');}
  const activeConfig=UNIVERSES.find(u=>u.id===active?.universe);const activeProfession=PROFESSIONS.find(p=>p.id===(active?.branding?.profession as {id?:string}|undefined)?.id);
  const localContext=(isStudio||isPro)?liveContext:null;

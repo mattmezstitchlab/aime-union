@@ -60,6 +60,7 @@ interface SpacesValue {
   data: SpacesPayload | null;
   loading: boolean;
   error: string | null;
+  syncedAt: number | null;
   activeSpace: Space | null;
   setActiveSpace: (id: number) => void;
   refresh: () => Promise<void>;
@@ -80,17 +81,19 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SpacesPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [syncedAt,setSyncedAt]=useState<number|null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   const refreshSeq=useRef(0);
 
   const refresh = useCallback(async () => {
     const seq=++refreshSeq.current;
-    if(!accountId){setData(null);setActiveId(null);setError(null);setLoading(authLoading);return;}
+    if(!accountId){setData(null);setActiveId(null);setError(null);setSyncedAt(null);setLoading(authLoading);return;}
     try {
       setError(null);
       const payload = await apiGet<SpacesPayload>('/api/universe');
       if(seq!==refreshSeq.current)return;
       setData(payload);
+      setSyncedAt(Date.now());
       const requested = Number(new URLSearchParams(window.location.search).get('space')) || null;
       const stored = Number(window.localStorage.getItem(STORAGE_KEY)) || null;
       const all = [...(payload.workspaces || []), ...(payload.joinedWorkspaces || [])];
@@ -179,6 +182,7 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
       data,
       loading,
       error,
+      syncedAt,
       activeSpace,
       setActiveSpace,
       refresh,
@@ -187,7 +191,7 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
       invite,
       savePublication,
     }),
-    [data, loading, error, activeSpace, setActiveSpace, refresh, createSpace, updateSpace, invite, savePublication],
+    [data, loading, error, syncedAt, activeSpace, setActiveSpace, refresh, createSpace, updateSpace, invite, savePublication],
   );
 
   return <SpacesContext.Provider value={value}>{children}</SpacesContext.Provider>;

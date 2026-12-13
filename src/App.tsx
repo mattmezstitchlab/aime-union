@@ -81,6 +81,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <AccountBoundary>
+          <SpacesProvider>
           <ToastProvider>
           <AccessProvider>
           {!embedded&&<><AccountNavigation />
@@ -106,7 +107,7 @@ export default function App() {
             />
             <Route path="/mariage" element={<MariageLanding />} />
             <Route path="/journal/:kind/:id/:slug" element={<JournalArticle />} />
-            <Route path="/journal-studio" element={<ProtectedRoute><SpacesProvider><JournalStudio /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/journal-studio" element={<ProtectedRoute><JournalStudio /></ProtectedRoute>} />
             <Route path="/connexion" element={<Login />} />
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
@@ -114,27 +115,27 @@ export default function App() {
             <Route path="/metiers/:id" element={<ProfessionDirectory />} />
             <Route path="/metiers/:id/exemple" element={<ProfessionExample />} />
             <Route path="/u/:slug" element={<PublicWorkspace />} />
-            <Route path="/apercu/:slug" element={<ProtectedRoute><SpacesProvider><PrivateWorkspacePreview /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/apercu/:slug" element={<ProtectedRoute><PrivateWorkspacePreview /></ProtectedRoute>} />
             <Route
               path="/rejoindre"
               element={<Join />}
             />
             <Route path="/legal/:doc" element={<Legal />} />
-            <Route path="/plus" element={<ProtectedRoute><SpacesProvider><PlusStudio /></SpacesProvider></ProtectedRoute>} />
-            <Route path="/agenda-personnel" element={<ProtectedRoute><SpacesProvider><PersonalAgenda /></SpacesProvider></ProtectedRoute>} />
-            <Route path="/relations" element={<ProtectedRoute><SpacesProvider><Relations /></SpacesProvider></ProtectedRoute>} />
-            <Route path="/booking" element={<ProtectedRoute><SpacesProvider><Booking /></SpacesProvider></ProtectedRoute>} />
-            <Route path="/shop" element={<ProtectedRoute><SpacesProvider><Shop /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/plus" element={<ProtectedRoute><PlusStudio /></ProtectedRoute>} />
+            <Route path="/agenda-personnel" element={<ProtectedRoute><PersonalAgenda /></ProtectedRoute>} />
+            <Route path="/relations" element={<ProtectedRoute><Relations /></ProtectedRoute>} />
+            <Route path="/booking" element={<ProtectedRoute><Booking /></ProtectedRoute>} />
+            <Route path="/shop" element={<ProtectedRoute><Shop /></ProtectedRoute>} />
             <Route path="/design-system" element={<ProtectedRoute><DesignSystem /></ProtectedRoute>} />
-            <Route path="/atlas" element={<ProtectedRoute><SpacesProvider><Atlas /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/atlas" element={<ProtectedRoute><Atlas /></ProtectedRoute>} />
             <Route path="/control" element={<ProtectedRoute><Control /></ProtectedRoute>} />
             <Route
               path="/espaces"
               element={
                 <ProtectedRoute>
-                  <SpacesProvider>
+                  
                     <Spaces />
-                  </SpacesProvider>
+                  
                 </ProtectedRoute>
               }
             />
@@ -166,11 +167,11 @@ export default function App() {
               path="/pro"
               element={
                 <ProtectedRoute>
-                  <SpacesProvider>
+                  
                     <ProProvider>
                       <ProLayout />
                     </ProProvider>
-                  </SpacesProvider>
+                  
                 </ProtectedRoute>
               }
             >
@@ -191,6 +192,7 @@ export default function App() {
           </Routes>
           </AccessProvider>
           </ToastProvider>
+        </SpacesProvider>
         </AccountBoundary>
       </BrowserRouter>
     </AuthProvider>
