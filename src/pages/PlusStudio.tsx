@@ -1,3 +1,4 @@
+import UniverseComposition from '../components/UniverseComposition';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
@@ -78,13 +79,13 @@ export default function PlusStudio() {
   }
   return <main className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-      <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
+      <Link to="/espaces" className="text-sm font-semibold">AIME® · Mes espaces</Link>
       <span className="text-xs text-muted">Catalogue ONE</span>
     </div>
     <div className="my-12 flex items-center justify-center gap-6 text-center">
       <div><p className="text-6xl font-extrabold tracking-tighter">AI</p><p className="text-xs tracking-widest">ONE</p></div>
       <Plus size={40} strokeWidth={1} />
-      <div><p className="text-6xl font-extrabold tracking-tighter">ME</p><p className="text-xs tracking-widest">UNION</p></div>
+      <div><p className="text-6xl font-extrabold tracking-tighter">ME</p><p className="text-xs tracking-widest">AIME®</p></div>
     </div>
     <h1 className="text-3xl font-extrabold uppercase tracking-tight">Studio +</h1>
     <p className="mt-3 max-w-3xl text-sm text-muted">Choisissez une représentation disponible pour votre espace. Vos rendez-vous restent enregistrés dans UNION et ne sont pas transmis à ONE.</p>
@@ -100,6 +101,7 @@ export default function PlusStudio() {
       </div>
     </Card>}
     {notice && <p role="status" className="mt-4 border border-line p-3 text-sm">{notice}</p>}
+    <UniverseComposition spaces={owned}/>
     <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
       <Card className="p-5">
         <h2 className="text-xl font-bold uppercase">01 · Instruments ONE</h2>
