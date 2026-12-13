@@ -4,10 +4,19 @@ import {ArrowUpRight,ChevronLeft,ChevronRight} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
-import {relevantWorkshopTools,workshopPath} from '../lib/workshopRegistry';
+import {relevantWorkshopTools} from '../lib/workshopRegistry';
 import {PulseWave} from './PulseScale';
 import ProfessionDetails from './ProfessionDetails';
-import EmbeddedWorkspaceTool from './EmbeddedWorkspaceTool';
+import PersonalAgenda from '../pages/PersonalAgenda';
+import Booking from '../pages/Booking';
+import Shop from '../pages/Shop';
+import JournalStudio from '../pages/JournalStudio';
+import Relations from '../pages/Relations';
+import PlusStudio from '../pages/PlusStudio';
+import ProMiniSite from '../pages/pro/ProMiniSite';
+import {ProProvider} from '../contexts/ProContext';
+import {StudioProvider} from '../contexts/StudioContext';
+import Dashboard from '../pages/studio/Dashboard';
 import {apiSend} from '../lib/api';
 import {Button,useToast} from './ui';
 
@@ -45,11 +54,11 @@ export default function SpaceHero({space,data,owned,refresh,requestedField}:{spa
     {current.id==='identity'&&owned&&<Link to={'/apercu/'+space.slug} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-black">Aperçu privé <ArrowUpRight size={16}/></Link>}
    </div>
    <div className="mt-8 border-t border-white/20 pt-4">
-    <div className="flex items-center justify-between"><span className="text-xs font-bold tracking-widest">PULSE</span><div className="flex gap-2"><button type="button" aria-label="Outil précédent" disabled={index===0} onClick={()=>select(slides[index-1].id)} className="min-h-11 min-w-11 rounded border border-white/30 disabled:opacity-30"><ChevronLeft className="mx-auto" size={18}/></button><button type="button" aria-label="Outil suivant" disabled={index===slides.length-1} onClick={()=>setSelected(slides[index+1].id)} className="min-h-11 min-w-11 rounded border border-white/30 disabled:opacity-30"><ChevronRight className="mx-auto" size={18}/></button></div></div>
-    <div role="group" aria-label="Navigation PULSE des outils" className="grid gap-1" style={{gridTemplateColumns:'repeat('+slides.length+',minmax(0,1fr))'}}>{slides.map((slide,i)=><button type="button" key={slide.id} aria-pressed={i===index} aria-label={slide.label} title={slide.label} onClick={()=>setSelected(slide.id)} className={'min-w-0 rounded border p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white '+(i===index?'border-white/70 bg-white/10':'border-transparent hover:bg-white/10')}><PulseWave bars={Array.from({length:7},(_,j)=>({h:i===index?20+(j%3)*12:8+(j%3)*8,color:colors[slide.id]||'#aaa'}))}/><span className="hidden break-words text-[10px] sm:block">{slide.label}</span><span className="text-xs sm:hidden">{String(i+1).padStart(2,'0')}</span></button>)}</div>
+    <div className="flex items-center justify-between"><span className="text-xs font-bold tracking-widest">PULSE</span><div className="flex gap-2"><button type="button" aria-label="Outil précédent" disabled={index===0} onClick={()=>select(slides[index-1].id)} className="min-h-11 min-w-11 rounded border border-white/30 disabled:opacity-30"><ChevronLeft className="mx-auto" size={18}/></button><button type="button" aria-label="Outil suivant" disabled={index===slides.length-1} onClick={()=>select(slides[index+1].id)} className="min-h-11 min-w-11 rounded border border-white/30 disabled:opacity-30"><ChevronRight className="mx-auto" size={18}/></button></div></div>
+    <div role="group" aria-label="Navigation PULSE des outils" className="grid gap-1" style={{gridTemplateColumns:'repeat('+slides.length+',minmax(0,1fr))'}}>{slides.map((slide,i)=><button type="button" key={slide.id} aria-pressed={i===index} aria-label={slide.label} title={slide.label} onClick={()=>select(slide.id)} className={'min-w-0 rounded border p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white '+(i===index?'border-white/70 bg-white/10':'border-transparent hover:bg-white/10')}><PulseWave bars={Array.from({length:7},(_,j)=>({h:i===index?20+(j%3)*12:8+(j%3)*8,color:colors[slide.id]||'#aaa'}))}/><span className="block break-words text-[11px] leading-tight sm:text-xs">{slide.label}</span></button>)}</div>
    </div>
   </div>
-  {owned&&tools.filter(t=>visited.includes(t.id)).map(t=><div key={t.id} hidden={current.id!==t.id}><EmbeddedWorkspaceTool title={t.label} path={workshopPath(t,space.id)} spaceId={space.id}/></div>)}
-  {current.id==='identity'&&owned&&<details className="p-5 sm:p-8" open={requestedField?true:undefined}><summary className="cursor-pointer text-sm font-semibold">Informations métier et réglages</summary><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
+  {owned&&tools.filter(t=>visited.includes(t.id)).map(t=><div key={t.id} hidden={current.id!==t.id}><div className="min-w-0 bg-white text-ink" data-workspace-native-tool={t.id}>{t.id==='time'?<PersonalAgenda/>:t.id==='booking'?<Booking/>:t.id==='shop'?<Shop/>:t.id==='journal'?<JournalStudio/>:t.id==='relations'?<Relations/>:t.id==='one'?<PlusStudio/>:t.id==='site'?<ProProvider><ProMiniSite/></ProProvider>:t.id==='wedding'?<StudioProvider><Dashboard/></StudioProvider>:null}</div></div>)}
+  {current.id==='identity'&&owned&&<details className="p-5 sm:p-8" open><summary className="cursor-pointer text-sm font-semibold">Informations métier et réglages</summary><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
  </section>
 }
