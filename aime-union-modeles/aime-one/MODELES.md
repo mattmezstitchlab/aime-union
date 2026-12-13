@@ -1,0 +1,14 @@
+# Modèles AIME ONE pour les vitrines
+
+Cette contribution est ciblée sur `mattmezstitchlab/aime-union`, base `7caccec7304b028cfe034e13227f837f39549b3f`. Elle utilise les éditeurs, les permissions et les tables du dépôt. Aucun partage d’identité, échange de jeton, secret ou second moteur de rendu. Aucune migration de données.
+
+- **Découverte** : ouvrir un univers, puis la section « Modèles de vitrine ». Le parcours Personnalisé propose la totalité des 20 modèles. L’aperçu se consulte sans compte. Le lien de création reprend le choix après la connexion.
+- **Mes espaces → Créer un espace** : choisir un univers et, facultativement, un modèle. Le serveur vérifie le couple univers / modèle avant insertion ; il n’accepte pas de contenu de modèle envoyé par le client. Une copie de blocs est créée comme brouillon de l’espace. Les espaces existants ne sont pas réécrits.
+- **Pro → Vitrine** : choisir un modèle, lire l’aperçu et appliquer à l’éditeur. Le remplacement des blocs ne vaut pas publication. On peut revenir aux blocs précédents avant enregistrement. Les coordonnées restent celles de l’espace, jamais celles d’un autre projet. Les espaces personnels restent internes.
+- **Studio mariage → Éditeur** : les six visuels de mariage peuvent être utilisés comme couvertures. Les données du couple, du programme et des invités ne sont pas remplacées.
+
+Le fichier `modeles.js` est une projection française du catalogue public de démonstration. Les 15 univers d’origine sont rapprochés des 12 identifiants natifs (`territoires` → `territoire`, `portfolio` → `portefeuille`, artisans et commerces → `professionnel`, hébergements → `tourisme`, formation → `professionnel`, `culture` et `association`). Les prestataires du mariage sont également disponibles en professionnel. `personnalise` accepte toutes les compositions. Un modèle de vitrine n’installe aucun instrument actif, cartographie, lecteur audio ou service de comptes. L’agenda du modèle est du contenu éditorial d’exemple, distinct de l’agenda privé.
+
+Les contenus de démonstration sont identifiés `AIME-Demo`, hors licence du code : exemples fictifs à personnaliser, sans cession de droits commerciaux. Les couvertures `cover-*` sont synthétiques, les photographies à identifiant numérique proviennent du catalogue de démonstration et d’Unsplash. Vérifier les droits et remplacer les visuels et textes avant tout usage réel. Aucun fichier du Studio privé AIME ONE ne fait partie de cette contribution.
+
+Vérification depuis la racine du dépôt : `npm ci`, `node scripts/test-modeles.mjs` puis `npm run build`. Les parcours authentifiés utilisent l’environnement Supabase habituel du dépôt ; les aperçus fonctionnent en mode autonome. Pour annuler la contribution, rétablir le commit précédent en conservant les images encore utilisées par des vitrines enregistrées.
