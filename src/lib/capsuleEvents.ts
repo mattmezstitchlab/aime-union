@@ -6,3 +6,5 @@ export const STACK_OPEN='union:stack-open';
 export const PULSE_OPEN='union:pulse-open';
 
 export const WORKSPACE_COMMAND='union:workspace-command';
+
+export const WORKSPACE_PANEL_STATE='union:workspace-panel-state';

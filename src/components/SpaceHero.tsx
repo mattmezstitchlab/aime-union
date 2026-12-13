@@ -9,7 +9,7 @@ import WorkspaceIdentity from './WorkspaceIdentity';
 import Memoria from './Memoria';
 import HumanIntentions from './HumanIntentions';
 import AccessPreferences,{useAccess} from './AccessPreferences';
-import {WORKSPACE_COMMAND,NORTH_OPEN} from '../lib/capsuleEvents';
+import {WORKSPACE_COMMAND,NORTH_OPEN,WORKSPACE_PANEL_STATE} from '../lib/capsuleEvents';
 import WorkspacePanel from './WorkspacePanel';
 import WorkspaceInfoForm from './WorkspaceInfoForm';
 import PersonalAgenda from '../pages/PersonalAgenda';
@@ -38,6 +38,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
  const [panel,setPanel]=useState<'ai'|'create'|'me'|null>(requestedField?'me':null);
+ useEffect(()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:panel}));return()=>window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))},[panel]);
  useEffect(()=>{const close=()=>setPanel(null);window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
  useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='ai'||cmd==='create'||cmd==='me'){setPanel(v=>v===cmd?null:cmd);return}setPanel(null);if(typeof cmd==='string'&&cmd.startsWith('tool:'))select(cmd.slice(5));};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
@@ -57,13 +58,14 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
-  {panel==='create'&&<WorkspacePanel title="+ · Créer" subtitle={space.title} onClose={()=>setPanel(null)}><div className="divide-y divide-line">{owned&&<button type="button" className="flex w-full items-center gap-3 py-3 text-left text-sm font-bold" onClick={()=>window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'edit'}))}><Plus size={16}/>Section de vitrine</button>}{tools.filter(t=>['time','booking','shop','journal','memoria'].includes(t.id)).map(t=><button type="button" key={t.id} className="flex w-full items-center gap-3 py-3 text-left text-sm font-bold" onClick={()=>{select(t.id);setPanel(null);requestAnimationFrame(()=>document.querySelector('[data-workspace-native-tool="'+t.id+'"]')?.scrollIntoView({block:'start'}))}}><Plus size={16}/>{{time:'Rendez-vous',booking:'Prestation',shop:'Ressource',journal:'Article',memoria:'Souvenir'}[t.id as 'time'|'booking'|'shop'|'journal'|'memoria']}<span className="ml-auto text-xs font-normal text-muted">Ouvrir l’outil</span></button>)}</div>{!owned&&<p className="text-sm text-muted">Création réservée au propriétaire de cet espace.</p>}</WorkspacePanel>}
-  {panel==='ai'&&<WorkspacePanel title="AI · Outils" subtitle={space.title} onClose={()=>setPanel(null)}><WorkspaceToolLibrary onOpen={()=>setPanel(null)}/></WorkspacePanel>}
-  {panel==='me'&&<WorkspacePanel title="ME · Informations" subtitle={space.title} onClose={()=>setPanel(null)}>
-    <AccessPreferences/>
-    <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
-    {owned&&<HumanIntentions key={space.id} space={space} refresh={refresh}/>}
-    {owned&&<WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/>}
+  {panel==='create'&&<WorkspacePanel title="Créer ou modifier" subtitle={space.title} onClose={()=>setPanel(null)}><div className="divide-y divide-line">{owned&&<button type="button" className="flex min-h-14 w-full items-center gap-3 py-3 text-left text-base font-semibold" onClick={()=>window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'edit'}))}><Plus size={16}/>Section de vitrine</button>}{tools.filter(t=>['time','booking','shop','journal','memoria'].includes(t.id)).map(t=><button type="button" key={t.id} className="flex w-full items-center gap-3 py-3 text-left text-sm font-bold" onClick={()=>{select(t.id);setPanel(null);requestAnimationFrame(()=>document.querySelector('[data-workspace-native-tool="'+t.id+'"]')?.scrollIntoView({block:'start'}))}}><Plus size={16}/>{{time:'Rendez-vous',booking:'Prestation',shop:'Ressource',journal:'Article',memoria:'Souvenir'}[t.id as 'time'|'booking'|'shop'|'journal'|'memoria']}<span className="ml-auto text-xs font-normal text-muted">Ouvrir l’outil</span></button>)}</div>{!owned&&<p className="text-sm text-muted">Création réservée au propriétaire de cet espace.</p>}</WorkspacePanel>}
+  {panel==='ai'&&<WorkspacePanel title="Mes outils" subtitle={space.title} onClose={()=>setPanel(null)}><WorkspaceToolLibrary onOpen={()=>setPanel(null)}/></WorkspacePanel>}
+  {panel==='me'&&<WorkspacePanel title="Moi et mon espace" subtitle={space.title} onClose={()=>setPanel(null)}>
+    <p className="mb-4 text-sm text-muted">Retrouvez vos informations personnelles et les réglages de cet espace.</p>
+    <details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">1. Mon identité</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
+    {owned&&<details open={requestedField?true:undefined} className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">2. Cet espace</summary><div className="mt-3"><WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/></div></details>}
+    {owned&&<details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">3. Mes intentions et échanges</summary><HumanIntentions key={space.id} space={space} refresh={refresh}/></details>}
+    <details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">4. Mon confort de lecture</summary><AccessPreferences/></details>
     {owned&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
   </WorkspacePanel>}
 
