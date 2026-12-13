@@ -53,7 +53,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.68),transparent_44%)]"/>
       <div className="gridlines gridlines-light"/>
     </div>
-    <div className="mx-auto w-full max-w-[1500px] px-5 pb-8 pt-16 sm:px-8 sm:pt-24 lg:pb-10">
+    <div className="mx-auto w-full max-w-[1500px] px-5 pb-8 pt-28 sm:px-8 sm:pt-32 lg:pb-10">
       <p className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/85">Écosystème connecté · 12 univers</p>
       <h1 className="max-w-[13ch] text-[clamp(2.8rem,8vw,7rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.055em]">Tout commence par un lien.</h1>
       <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-white/90">Une identité. Plusieurs espaces. Plusieurs activités. Chaque univers est indépendant, chaque partage est choisi — et votre compte unique vous suit partout.</p>

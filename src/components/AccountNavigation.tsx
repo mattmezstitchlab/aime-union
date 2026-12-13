@@ -24,7 +24,7 @@ function Capsule(){
  const profession=PROFESSIONS.find(p=>path==='/metiers/'+p.id);const universe=UNIVERSES.find(u=>path==='/univers/'+u.id||path==='/mariage'&&u.id==='mariage'||profession?.universe===u.id);
  const pageLinks=isHome?[['L’atelier','#atelier'],['Les univers','#univers'],['Les métiers','/metiers']]:isProduct?[['Outils','#outils'],['Modèle','#minisite'],['Atelier','#atelier'],['Journal','#journal'],['Méthode','#methode']]:[];
  const studioLinks=[['Tableau de bord','/studio'],['Éditeur du site','/studio/editeur'],['Invités & RSVP','/studio/invites'],['Plan de table','/studio/plan-de-table'],['Prestataires','/studio/prestataires'],['Programme','/studio/planning'],['Jour J','/studio/jour-j'],['Tâches','/studio/taches'],['Budget','/studio/budget'],['Idées','/studio/idees'],['Communication','/studio/communication'],['Messages','/studio/messages'],['Réglages','/studio/reglages']];
- const [tab,setTab]=useState<'universe'|'profession'|'instrument'|'context'>(isProduct||isPro||isStudio?'context':'universe');const [family,setFamily]=useState('');
+ const [tab,setTab]=useState<'universe'|'profession'|'instrument'|'context'>(isProduct||isPro||isStudio||isHome?'context':'universe');const [family,setFamily]=useState('');
  const [owned,setOwned]=useState<SearchSpace[]>([]),[privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
  let stored:string|null=null;try{stored=safeSpace(window.localStorage.getItem('union.active-space'))}catch{/* stockage indisponible */}
