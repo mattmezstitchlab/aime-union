@@ -1,5 +1,5 @@
 import {HttpError} from './_permissions.js';
-import {JOURNAL_KIND,nextJournal} from './_journal.js';
+import {JOURNAL_KIND,nextJournal,restoreJournal} from './_journal.js';
 import {generateJournal,journalAiAvailable} from './_journal-ai.js';
 export async function handleJournal({db,user,body,res}){
  if(body.action!=='journal-draft')return false;
@@ -18,10 +18,10 @@ export async function handleJournal({db,user,body,res}){
   if(result.error)throw result.error;if(!result.data?.length)throw new HttpError(409,'Brouillon modifié ou introuvable.');
   res.status(200).json({ok:true});return true;
  }
- if(body.operation!=='save'||!Number.isSafeInteger(body.expected_revision)||body.expected_revision<0)throw new HttpError(400,'Commande invalide.');
+ if(!['save','restore'].includes(body.operation)||!Number.isSafeInteger(body.expected_revision)||body.expected_revision<0||(body.operation==='restore'&&id===null))throw new HttpError(400,'Commande invalide.');
  let current=null;
  if(id!==null){const result=await scoped(db.from('publications').select('content')).maybeSingle();if(result.error)throw result.error;if(!result.data)throw new HttpError(404,'Brouillon introuvable.');current=result.data.content;}
- let content;try{content=nextJournal(current,body.article,body.expected_revision)}catch(e){throw new HttpError(e.conflict?409:400,e.message)}
+ let content;try{content=body.operation==='restore'?restoreJournal(current,body.restore_revision,body.expected_revision):nextJournal(current,body.article,body.expected_revision)}catch(e){throw new HttpError(e.conflict?409:400,e.message)}
  const payload={workspace_id:wid,project_id:null,kind:JOURNAL_KIND,title:content.article.title,summary:'',content,visibility:'private',published_at:null};
  const result=id===null?await db.from('publications').insert(payload).select('id,content').single():await scoped(db.from('publications').update(payload)).eq('content',JSON.stringify(current)).select('id,content').maybeSingle();
  if(result.error)throw result.error;if(!result.data)throw new HttpError(409,'Brouillon modifié. Rechargez-le.');
