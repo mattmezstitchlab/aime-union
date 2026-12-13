@@ -52,7 +52,7 @@ try{
  await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||u.origin===new URL(API_URL).origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  async function login(account, expectedPath='/espaces') {
-  await page.goto(origin+'/connexion',{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/connexion'+(expectedPath==='/espaces'?'':'?next='+encodeURIComponent(expectedPath)),{waitUntil:'domcontentloaded'});
   const submit=page.getByRole('button',{name:'Se connecter',exact:true});
   await submit.waitFor({state:'visible'});
   await page.getByLabel('Adresse e-mail',{exact:true}).fill(account.email);
