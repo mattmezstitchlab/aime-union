@@ -61,7 +61,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       <Link to={current.path} className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">Découvrir</Link>
       </div><div className="aime-grid-span-all mt-10 sm:mt-14">
         <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index%Math.max(1,count)+1)} / {format(count)}</p>
-        <div className="mt-3"><PulseScale bare minimal labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
+        <div className="mt-3"><PulseScale bare minimal precision={mode==='professions'} labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
       </div>
     </div>
   </section>;
