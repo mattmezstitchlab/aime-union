@@ -10,11 +10,12 @@ import {apiSend} from '../../lib/api';
 import PublishPilot from '../../components/PublishPilot';
 import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
 import {draftState} from '../../lib/editorState';
+import {WorkspaceDeviceCanvas} from '../../components/UniverseDevicePreview';
 import EditorWorkspace from '../../components/EditorWorkspace';
 import BlockStructure from '../../components/BlockStructure';
 import {initialWorkspaceBlocks} from '../../../api/_universes.js';
 
-export default function ProMiniSite() {
+export default function ProMiniSite({workspaceMode=false}:{workspaceMode?:boolean}) {
   const { data, saveProfile } = usePro();
   const { data: spacesData, activeSpace, setActiveSpace, savePublication, updateSpace, refresh } = useSpaces();
   const { toast } = useToast();
@@ -107,6 +108,13 @@ export default function ProMiniSite() {
       setBlocks(result.content.blocks);setSavedBlocks(JSON.stringify(result.content.blocks));setRevision(result.content.draft_history.revision);setHistory(result.content.draft_history.previous);setSelectedIndex(0);await refresh();toast('Version restaurée dans un nouveau brouillon.');
     }catch(e){toast(e instanceof Error?e.message:'Restauration impossible.','error');}finally{setSaving(false);}
   };
+  if(workspaceMode){
+    const canvas=activeSpace&&loadedSpace===activeSpace.id? <UniversalSite privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:selectedIndex,onSelect:setSelectedIndex}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks} identity={spacesData?.identity?{display_name:spacesData.identity.display_name,headline:spacesData.identity.headline??undefined,bio:spacesData.identity.bio??undefined,city:spacesData.identity.city??undefined}:null}/>:null;
+    return <section id="workspace-minisite" className="min-w-0 px-4 py-8 sm:px-8" aria-label="Vitrine éditable">
+      <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine&&!vitrine.legacy_seed})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Mini-site · brouillon privé"/>
+      {activeSpace&&loadedSpace===activeSpace.id&&<><WorkspaceDeviceCanvas desktop={canvas} mobile={canvas}/><div className="mt-6 grid gap-5 lg:grid-cols-2"><fieldset disabled={saving||!owned} className="min-w-0"><BlockStructure universe={activeSpace.universe} blocks={blocks} selected={selectedIndex} onSelect={setSelectedIndex} onChange={setBlocks}/></fieldset><fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex}/></fieldset></div>{owned&&<details className="mt-6 border border-line p-4"><summary className="cursor-pointer font-semibold">Publication et versions</summary><PublishPilot workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>{history.map(entry=><div key={entry.revision} className="mt-2 flex justify-between gap-2"><span>Version {entry.revision}</span><Button variant="outline" size="sm" disabled={saving||activeSpace.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</details>}</>}
+    </section>
+  }
   return (
     <div className="space-y-7">
       <div className="border-t border-line pt-6">
