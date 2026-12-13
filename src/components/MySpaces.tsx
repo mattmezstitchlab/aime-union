@@ -42,7 +42,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         profession: form.profession || null,
       });
       closeCreator();
-      setForm({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
+      setForm({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '', profession: '' });
       toast('Espace créé. Vous pouvez personnaliser votre vitrine privée.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Création impossible.', 'error');
