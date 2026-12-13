@@ -6,7 +6,8 @@ import {PROFESSIONS} from '../lib/professionRegistry';
 import {relevantWorkshopTools} from '../lib/workshopRegistry';
 import WorkspaceIdentity from './WorkspaceIdentity';
 import {WORKSPACE_COMMAND} from '../lib/capsuleEvents';
-import ProfessionDetails from './ProfessionDetails';
+import WorkspacePanel from './WorkspacePanel';
+import WorkspaceInfoForm from './WorkspaceInfoForm';
 import PersonalAgenda from '../pages/PersonalAgenda';
 import Booking from '../pages/Booking';
 import Shop from '../pages/Shop';
@@ -32,7 +33,8 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
  const [meOpen,setMeOpen]=useState(Boolean(requestedField));
- useEffect(()=>{const handle=(event:Event)=>{if((event as CustomEvent).detail==='me'){setMeOpen(true);requestAnimationFrame(()=>document.getElementById('workspace-me')?.scrollIntoView({block:'start'}));}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
+ const [meSpace,setMeSpace]=useState(space.id);
+ useEffect(()=>{const handle=(event:Event)=>{if((event as CustomEvent).detail==='me'){setMeOpen(v=>!v);}else setMeOpen(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
  const current=slides.find(s=>s.id===selected)||slides[0];
  const catalog=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
@@ -50,6 +52,12 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
-  {owned&&<details id="workspace-me" className="mx-auto max-w-[1500px] scroll-mt-24 p-5 sm:p-8" open={meOpen} onToggle={e=>setMeOpen(e.currentTarget.open)}><summary className="cursor-pointer text-sm font-semibold">ME · Mes informations</summary><div className="mt-4"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
+  {meOpen&&<WorkspacePanel title="ME · Mes espaces" subtitle="Mes informations et mes activités" onClose={()=>setMeOpen(false)}>
+    <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
+    <div role="group" aria-label="Espaces à modifier" className="mb-4 grid gap-2">{data.workspaces.map(s=><button type="button" key={s.id} aria-pressed={meSpace===s.id} onClick={()=>setMeSpace(s.id)} className={'rounded-md border p-3 text-left '+(meSpace===s.id?'border-ink bg-sand':'border-line')}><span className="block text-sm font-bold">{s.title}</span><span className="text-xs text-muted">{UNIVERSES.find(u=>u.id===s.universe)?.label||s.universe}</span></button>)}</div>
+    {data.workspaces.filter(s=>s.id===meSpace).map(s=><WorkspaceInfoForm key={s.id} space={s} requestedField={s.id===space.id?requestedField:undefined}/>)}
+    {owned&&meSpace===space.id&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
+  </WorkspacePanel>}
+
  </section>
 }
