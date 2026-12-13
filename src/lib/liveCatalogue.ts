@@ -4,6 +4,7 @@ export const LIVE_INSTRUMENTS=[
  {id:'team',name:'TEAM',title:'Personnes & missions',description:'Responsabilités et consignes privées liées à chaque moment.'},
  {id:'tracks',name:'TRACK',title:'Timeline multipiste',description:'Lire les mêmes moments par mission, personne ou espace.'},
  {id:'room',name:'ROOM',title:'Plan spatial',description:'Zones, tables, scènes, capacités et moments associés.'},
+ {id:'offline',name:'OFFLINE',title:'Pack Jour J',description:'Télécharger une copie autonome chiffrée, en lecture seule.'},
  {id:'access',name:'ACCESS',title:'Programme individuel',description:'Partager une sélection de moments via le pilote Relations activé.'}
 ] as const;
 export type LiveInstrument=typeof LIVE_INSTRUMENTS[number]['id'];
