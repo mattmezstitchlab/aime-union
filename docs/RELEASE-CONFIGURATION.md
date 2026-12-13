@@ -1,0 +1,2 @@
+# Configuration cible — 13 décembre 2026
+Owner confirmed existing Preview Supabase project as target production database. Populate only public URL and publishable key in top-level Wrangler vars. No new project, no data copy, no migration, no secret, no production branch switch. Preview Studio ONE URL remains preview-only. Current production main remains untouched. CI and hosted authorization tests must pass before promotion; public transaction and publication gates remain unchanged.

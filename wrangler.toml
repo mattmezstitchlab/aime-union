@@ -5,15 +5,15 @@ pages_build_output_dir = "dist"
 
 # Variables publiques (la clé « publishable » est conçue pour être exposée).
 # La clé service role doit être ajoutée comme secret :
-#   npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name union-atelier-mariage
+#   npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name aime-union
 [vars]
-# Les variables publiques sont définies par le projet Cloudflare (Settings →
-# Environment variables) ou par `wrangler pages secret put`. Aucune valeur
-# n’est stockée dans le dépôt.
-NEXT_PUBLIC_SUPABASE_URL = ""
-NEXT_PUBLIC_SUPABASE_ANON_KEY = ""
-VITE_SUPABASE_URL = ""
-VITE_SUPABASE_ANON_KEY = ""
+# Base existante retenue comme cible de production par le propriétaire.
+# Identifiants publics uniquement. Les secrets serveur ne sont jamais versionnés.
+# La promotion reste soumise à la recette hébergée et aux contrôles de publication.
+NEXT_PUBLIC_SUPABASE_URL = "https://chkpbwpxwtrorxkzijwi.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_dtCC0-R61UxtyakPJmgAxw_tkEUPUGC"
+VITE_SUPABASE_URL = "https://chkpbwpxwtrorxkzijwi.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_dtCC0-R61UxtyakPJmgAxw_tkEUPUGC"
 VITE_GOOGLE_CLIENT_ID = ""
 
 # Private pilot only. Public publishable key, never a service-role key.
