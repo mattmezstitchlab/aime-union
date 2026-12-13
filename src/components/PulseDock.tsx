@@ -7,6 +7,10 @@ import {dayPulse,pulseDraftStart} from '../lib/pulseTime';
 import {isAccountPath} from '../lib/navigation';
 import PulseAudio,{type AudioSource} from './PulseAudio';
 import {PulseWave} from './PulseScale';
+import WorkspacePanel from './WorkspacePanel';
+import WorkspaceToolLibrary from './WorkspaceToolLibrary';
+import WorkspaceIdentity from './WorkspaceIdentity';
+import AccessPreferences from './AccessPreferences';
 import PulseBudget from './PulseBudget';
 import PulseMessages from './PulseMessages';
 import {useAccess} from './AccessPreferences';
@@ -19,15 +23,16 @@ const clock=(iso:string|null)=>iso?new Date(iso).toLocaleTimeString('fr-FR',{hou
 export default function PulseDock(){
  const {user}=useAuth();const location=useLocation(),navigate=useNavigate();const {prefs}=useAccess();const {data,loading,error,refresh,activeSpace}=useSpaces();
  const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[minute,setMinute]=useState(540),[audio,setAudio]=useState<AudioSource|null>(null),[now,setNow]=useState(()=>new Date());
+ const [localPanel,setLocalPanel]=useState<'ai'|'me'|null>(null);
  const [workspacePanel,setWorkspacePanel]=useState<string|null>(null);
  useEffect(()=>{const sync=(e:Event)=>{const value=(e as CustomEvent<string|null>).detail;setWorkspacePanel(value);if(value)setOpen(false)};window.addEventListener(WORKSPACE_PANEL_STATE,sync);return()=>window.removeEventListener(WORKSPACE_PANEL_STATE,sync)},[]);
- function showPulse(next?:Mode){window.dispatchEvent(new Event(SOUTH_OPEN));window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close'}));if(next)setMode(next);setOpen(true)}
- function workspaceCommand(cmd:'ai'|'create'|'me'){setOpen(false);window.dispatchEvent(new Event(SOUTH_OPEN));if(location.pathname==='/espaces'&&activeSpace&&!loading&&!error){window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:cmd}));return}navigate(activeSpace?'/espaces?space='+activeSpace.id+'&panel='+cmd:'/espaces?creer=1')}
+ function showPulse(next?:Mode){setLocalPanel(null);window.dispatchEvent(new Event(SOUTH_OPEN));window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close'}));if(next)setMode(next);setOpen(true)}
+ function workspaceCommand(cmd:'ai'|'create'|'me'){setOpen(false);window.dispatchEvent(new Event(SOUTH_OPEN));if(!activeSpace&&!loading&&!error&&cmd!=='create'){setLocalPanel(localPanel===cmd?null:cmd);return}setLocalPanel(null);if(location.pathname==='/espaces'&&activeSpace&&!loading&&!error){window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:cmd}));return}navigate(activeSpace?'/espaces?space='+activeSpace.id+'&panel='+cmd:'/espaces?creer=1')}
  const audioRef=useRef<HTMLAudioElement>(null),trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return()=>window.clearInterval(timer)},[]);
- useEffect(()=>{const close=()=>setOpen(false);for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.addEventListener(e,close);return()=>{for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.removeEventListener(e,close)}},[]);
+ useEffect(()=>{const close=()=>{setOpen(false);setLocalPanel(null)};for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.addEventListener(e,close);return()=>{for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.removeEventListener(e,close)}},[]);
  useEffect(()=>{const launch=(e:Event)=>{const m=(e as CustomEvent).detail;if(m==='budget'||m==='messages'||m==='time'||m==='music'){showPulse(m)}};window.addEventListener(PULSE_OPEN,launch);return()=>window.removeEventListener(PULSE_OPEN,launch)},[]);
- useEffect(()=>{setOpen(false);if(!isAccountPath(location.pathname))audioRef.current?.pause()},[location.pathname,location.search]);
+ useEffect(()=>{setOpen(false);setLocalPanel(null);if(!isAccountPath(location.pathname))audioRef.current?.pause()},[location.pathname,location.search]);
  useEffect(()=>{if(!open)return;const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}};document.addEventListener('keydown',esc);return()=>document.removeEventListener('keydown',esc)},[open]);
  useEffect(()=>()=>{if(audio)URL.revokeObjectURL(audio.url)},[audio]);
  const start=new Date(date+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);const span=+end-+start;
@@ -44,7 +49,10 @@ export default function PulseDock(){
  function select(id:number){setSelected(id);if(prefs.haptic&&typeof navigator.vibrate==='function')navigator.vibrate(35)}
  function close(){setOpen(false);trigger.current?.focus()}
  if(!user||!isAccountPath(location.pathname)||window.self!==window.top)return null;
- return <div data-union-chrome data-aime-pulse className={'aime-pulse-dock '+(open?'expanded':'')}>
+ return <>
+ {localPanel==='ai'&&<WorkspacePanel title="Mes outils" subtitle="Mon compte" onClose={()=>setLocalPanel(null)}><WorkspaceToolLibrary onOpen={()=>setLocalPanel(null)}/></WorkspacePanel>}
+ {localPanel==='me'&&<WorkspacePanel title="Moi et mon espace" subtitle="Mon compte" onClose={()=>setLocalPanel(null)}>{data&&<WorkspaceIdentity identity={data.identity} refresh={refresh}/>}<AccessPreferences/></WorkspacePanel>}
+ <div data-union-chrome data-aime-pulse className={'aime-pulse-dock '+(open?'expanded':'')}>
  <section id="aime-pulse-panel" aria-label="PULSE" hidden={!open} className="aime-pulse-body">
  <header className="aime-pulse-header"><div><p className="aime-pulse-kicker">PULSE · {today&&mode==='time'?'Aujourd’hui':'Mon activité'}</p><h2><current.Icon size={24} aria-hidden="true"/>{current.label}</h2><p>{current.description}</p></div><button type="button" className="aime-pulse-icon" onClick={close} aria-label="Fermer PULSE"><X size={21}/></button></header>
  <button type="button" className="aime-pulse-link mb-3" onClick={()=>workspaceCommand('ai')}>← Tous les outils AI</button><div role="group" aria-label="Modes PULSE" className="aime-pulse-tabs">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={18}/><span>{label}</span></button>)}</div>
@@ -63,6 +71,6 @@ export default function PulseDock(){
  {open&&mode==='budget'&&<PulseBudget wedding={location.pathname==='/studio'||location.pathname.startsWith('/studio/')}/>}
  <PulseAudio source={audio} player={audioRef} visible={open&&mode==='music'} onChoose={file=>{audioRef.current?.pause();setAudio({url:URL.createObjectURL(file),name:file.name,file})}} onClear={()=>{audioRef.current?.pause();setAudio(null)}} onWave={()=>{}}/>
  </section>
- <div className="aime-pulse-controls union-minimal-controls"><div className="aime-union-commands" role="group" aria-label="Commandes de mon espace">{([{id:'ai',label:'AI',aria:'Bibliothèque des outils',Icon:LayoutGrid},{id:'create',label:'+',aria:'Créer ou modifier',Icon:Plus},{id:'me',label:'ME',aria:'Mes informations',Icon:UserRound}] as const).map(({id,label,aria,Icon})=><button key={id} type="button" aria-label={aria} ref={id==='ai'?trigger:undefined} aria-expanded={workspacePanel===id||(id==='ai'&&open)} aria-controls={id==='ai'&&open?'aime-pulse-panel':workspacePanel===id?'union-workspace-panel':undefined} onClick={()=>workspaceCommand(id)}>{id!=='create'&&<Icon size={18} aria-hidden="true"/>}<span>{label}</span></button>)}</div></div>
- </div>
+ <div className="aime-pulse-controls union-minimal-controls"><div className="aime-union-commands" role="group" aria-label="Commandes de mon espace">{([{id:'ai',label:'AI',aria:'Bibliothèque des outils',Icon:LayoutGrid},{id:'create',label:'+',aria:'Créer ou modifier',Icon:Plus},{id:'me',label:'ME',aria:'Mes informations',Icon:UserRound}] as const).map(({id,label,aria,Icon})=><button key={id} type="button" aria-label={aria} ref={id==='ai'?trigger:undefined} aria-expanded={workspacePanel===id||localPanel===id||(id==='ai'&&open)} aria-controls={id==='ai'&&open?'aime-pulse-panel':workspacePanel===id||localPanel===id?'union-workspace-panel':undefined} onClick={()=>workspaceCommand(id)}>{id!=='create'&&<Icon size={18} aria-hidden="true"/>}<span>{label}</span></button>)}</div></div>
+ </div></>
 }
