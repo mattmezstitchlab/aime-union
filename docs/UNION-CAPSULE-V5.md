@@ -1,0 +1,2 @@
+# Capsule V5
+Professional and wedding layouts delegate their actual navigation links and summary to the global capsule via a scoped React bridge. Content occupies the former sidebar width; editor-specific controls remain. No new private data requests for visitors. Existing copy/share eligibility rules remain. Browser and authenticated recipes must validate route parity, account switching and mobile menu before rollout.
