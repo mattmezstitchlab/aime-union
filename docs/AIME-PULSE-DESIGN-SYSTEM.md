@@ -1,0 +1,2 @@
+# PULSE design system V1
+Shared PulseWave renderer and PulseScale accessible native range control. Used by public hero, universe deck and private agenda dock. Ordinal catalog navigation and agenda density are distinct semantics; color is not the only signal. Existing direct selection, keyboard controls, list alternatives and underlying routes remain. Gradual migration, not blanket replacement of complex editors. Next adapters: budget categories, messages, project milestones and public site section navigation.

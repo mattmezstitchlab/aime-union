@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import {PulseScale} from './PulseScale';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
 
@@ -84,13 +85,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
           {mode==='professions'&&<label className="text-xs">Famille <select className="ml-1 min-h-11 max-w-[190px] rounded bg-white px-2 text-ink" value={family} onChange={e=>{setPlaying(false);setIndex(0);setFamily(e.target.value)}}><option value="">Tous les métiers</option>{[...new Set(PROFESSIONS.map(p=>p.family))].map(f=><option key={f}>{f}</option>)}</select></label>}
           <span className="ml-auto text-xs font-semibold tracking-widest">PULSE · SPACE</span>
         </div>
-        <div className="relative mt-3 rounded-2xl border border-white/35 bg-black/50 px-3 py-3 sm:px-5">
-          <svg aria-hidden="true" viewBox="0 0 480 48" preserveAspectRatio="none" className="h-12 w-full">
-          {slides.map((u,i)=>{const step=480/count,h=i===index?42:i%5===0?28:12;return <rect key={u.id} x={i*step+step*.25} y={(48-h)/2} width={Math.max(1,step*.5)} height={h} rx={Math.min(3,step*.25)} fill={i===index?'#fff':i<index?'#8fbbc9':'#b8b8b8'}/>})}
-          </svg>
-          <label className="sr-only" htmlFor="pulse-space-range">Choisir {mode==='universes'?'un univers':'un métier'}</label><input id="pulse-space-range" type="range" min={0} max={Math.max(0,count-1)} step={1} value={index} aria-valuetext={current.label+' — '+(index+1)+' sur '+count} onChange={e=>select(Number(e.target.value))} className="block h-11 w-full cursor-pointer accent-white"/>
-          <div className="flex justify-between text-[10px] tabular-nums text-white/90"><span>01</span><span>{format(index+1)} / {format(count)}</span><span>{format(count)}</span></div>
-        </div>
+        <div className="mt-3"><PulseScale labels={slides.map(u=>u.label)} index={index} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
         {mode==='universes'&&<div className="mt-2 grid grid-cols-6 gap-1 sm:grid-cols-12" role="group" aria-label="Choisir un univers">{universes.map((u,i)=><button type="button" key={u.id} onClick={()=>select(i)} aria-label={'Afficher '+u.label} aria-current={i===index?'true':undefined} className="min-h-11 text-xs focus-visible:outline focus-visible:outline-white">{format(i+1)}<span className="sr-only"> {u.label}</span></button>)}</div>}
         {mode==='professions'&&<label className="mt-2 block text-xs">Accès direct<select value={index} onChange={e=>select(Number(e.target.value))} className="ml-2 min-h-11 max-w-full rounded bg-white px-2 text-ink">{slides.map((u,i)=><option key={u.id} value={i}>{format(i+1)} · {u.label}</option>)}</select></label>}
       </div>
