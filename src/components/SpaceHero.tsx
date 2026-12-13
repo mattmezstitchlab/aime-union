@@ -6,7 +6,7 @@ import {PROFESSIONS} from '../lib/professionRegistry';
 import {workspaceTools} from '../lib/workshopRegistry';
 import WorkspaceToolLibrary from './WorkspaceToolLibrary';
 import WorkspaceIdentity from './WorkspaceIdentity';
-import {WORKSPACE_COMMAND} from '../lib/capsuleEvents';
+import {WORKSPACE_COMMAND,NORTH_OPEN} from '../lib/capsuleEvents';
 import WorkspacePanel from './WorkspacePanel';
 import WorkspaceInfoForm from './WorkspaceInfoForm';
 import PersonalAgenda from '../pages/PersonalAgenda';
@@ -36,6 +36,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  const [aiOpen,setAiOpen]=useState(false);
  const [meOpen,setMeOpen]=useState(Boolean(requestedField));
  const [meSpace,setMeSpace]=useState(space.id);
+ useEffect(()=>{const close=()=>{setAiOpen(false);setMeOpen(false)};window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
  useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='me'){setMeOpen(v=>!v);setAiOpen(false);}else if(cmd==='ai'){setAiOpen(v=>!v);setMeOpen(false);}else if(typeof cmd==='string'&&cmd.startsWith('tool:')){select(cmd.slice(5));setAiOpen(false);setMeOpen(false);}else{setMeOpen(false);setAiOpen(false);}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
  const current=slides.find(s=>s.id===selected)||slides[0];
@@ -54,10 +55,10 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
-  {aiOpen&&<WorkspacePanel title="AI · Bibliothèque" subtitle={space.title} onClose={()=>setAiOpen(false)}><WorkspaceToolLibrary onOpen={()=>setAiOpen(false)}/></WorkspacePanel>}
-  {meOpen&&<WorkspacePanel title="ME · Mes espaces" subtitle="Mes informations et mes activités" onClose={()=>setMeOpen(false)}>
+  {aiOpen&&<WorkspacePanel title="AI · Outils" subtitle={space.title} onClose={()=>setAiOpen(false)}><WorkspaceToolLibrary onOpen={()=>setAiOpen(false)}/></WorkspacePanel>}
+  {meOpen&&<WorkspacePanel title="ME · Informations" subtitle={space.title} onClose={()=>setMeOpen(false)}>
     <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
-    <div role="group" aria-label="Espaces à modifier" className="mb-4 grid gap-2">{data.workspaces.map(s=><button type="button" key={s.id} aria-pressed={meSpace===s.id} onClick={()=>setMeSpace(s.id)} className={'rounded-md border p-3 text-left '+(meSpace===s.id?'border-ink bg-sand':'border-line')}><span className="block text-sm font-bold">{s.title}</span><span className="text-xs text-muted">{UNIVERSES.find(u=>u.id===s.universe)?.label||s.universe}</span></button>)}</div>
+    <label className="mb-3 block text-xs font-semibold">Espace à modifier<select aria-label="Espace à modifier" value={meSpace} onChange={e=>setMeSpace(Number(e.target.value))} className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm">{data.workspaces.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
     {data.workspaces.filter(s=>s.id===meSpace).map(s=><WorkspaceInfoForm key={s.id} space={s} requestedField={s.id===space.id?requestedField:undefined}/>)}
     {owned&&meSpace===space.id&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
   </WorkspacePanel>}

@@ -89,7 +89,7 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
       const stored = Number(window.localStorage.getItem(STORAGE_KEY)) || null;
       const all = [...(payload.workspaces || []), ...(payload.joinedWorkspaces || [])];
       const next =
-        requested && (payload.workspaces||[]).some(space=>space.id===requested) ? requested : stored && all.some((space) => space.id === stored)
+        requested && all.some(space=>space.id===requested) ? requested : stored && all.some((space) => space.id === stored)
           ? stored
           : all.length
             ? all[0].id
