@@ -1,4 +1,4 @@
-import {portalAction,type PortalAction} from './portalActions';
+import {portalAction,type PortalAction} from './portalActions.ts';
 export const PORTAL_OPEN='aime:portal-open';
 export type PortalKind='agenda'|'offers'|'resources'|'field'|'spaces'|'site'|'relations'|'fusion';
 export type PortalRequest={kind:PortalKind;path:string;profession?:string;field?:string;space?:string;offer?:string;action?:PortalAction};
@@ -16,4 +16,4 @@ export function resolvePortal(path:string):PortalRequest|null{
  if(base==='/espaces')return make(context.field?'field':'spaces');
  return null;
 }
-export function openPortal(path:string){const request=resolvePortal(path);if(!request)return false;window.dispatchEvent(new CustomEvent(PORTAL_OPEN,{detail:request}));return true}
+export function openPortal(path:string){const request=resolvePortal(path);if(!request||window.self!==window.top)return false;window.dispatchEvent(new CustomEvent(PORTAL_OPEN,{detail:request}));return true}
