@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
+import LiveUniverseOverview from '../components/LiveUniverseOverview';
 import WorkshopOverview from '../components/WorkshopOverview';
 import JournalSection from '../components/JournalSection';
 import type {PROFESSIONS} from '../lib/professionRegistry';
@@ -165,6 +166,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
             >
               Voir le modèle
             </a>
+            <a href="#live" className="inline-flex min-h-12 items-center gap-2 border border-white/60 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">UNION LIVE <ArrowRight size={16}/></a>
           </motion.div>
 
           <div className="mt-14 grid grid-cols-2 border-t border-white/25 sm:grid-cols-4">
@@ -180,6 +182,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
         </div>
       </section>
 
+      <LiveUniverseOverview universe={profession&&universe.id==='mariage'?'professionnel':universe.id}/>
       <section id="outils" className="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">

@@ -4,6 +4,7 @@ import { useState,useEffect,useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
 import {linkedAgendaRequest} from '../lib/agendaCausal';
+import {liveInstrument} from '../lib/liveCatalogue';
 import LiveConductor from '../components/LiveConductor';
 import GridTime from '../components/GridTime';
 import {TimeRow} from '../components/TimeRow';
@@ -27,6 +28,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const { toast } = useToast();
   const [params] = useSearchParams();
   const requestedSpace = params.get('space');
+  const requestedUniverse=params.get('univers');
   const [filter, setFilter] = useState(workspaceMode&&activeSpace?String(activeSpace.id):requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
   const [view,setView] = useState(params.get('view') || 'agenda');
   const [month,setMonth] = useState(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);});
@@ -37,6 +39,8 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
   const owned = data?.workspaces || [];
+  const matching=owned.filter(s=>s.universe===requestedUniverse);
+  useEffect(()=>{if(!workspaceMode&&requestedUniverse&&!requestedSpace&&matching.length===1)setFilter(String(matching[0].id))},[workspaceMode,requestedUniverse,requestedSpace,matching.length,matching[0]?.id]);
   const target = owned.find(s=>String(s.id)===filter);
   const allowedViews = ['agenda','grid','live',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
   const mode = allowedViews.includes(view)?view:'agenda';
@@ -94,6 +98,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
       <Button disabled={busy || loading || !!error || !!data?.agendaError} icon={<Plus size={15}/>} onClick={openNew}>Nouveau rendez-vous</Button>
     </div>
     <p className="mb-5 text-sm text-muted">Les rendez-vous privés de votre compte. Affichage dans le fuseau de votre navigateur : {Intl.DateTimeFormat().resolvedOptions().timeZone}. Les missions de mariage conservent leur agenda existant.</p>
+    {requestedUniverse&&!workspaceMode&&<div className="mb-4 border border-line p-4"><p className="font-semibold">Atelier LIVE · {requestedUniverse}</p><p className="mt-1 text-sm text-muted">{matching.length?'Choisissez votre espace dans cet univers.':'Aucun espace de cet univers dans votre compte. Créez un espace ou choisissez une activité existante.'}</p>{!matching.length&&<Link className="mt-2 inline-block font-semibold underline" to={'/espaces?univers='+encodeURIComponent(requestedUniverse)+'&creer=1'}>Créer un espace</Link>}</div>}
     <Field label="Univers">
       <Select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="all">Tous mes univers</option><option value="personal">Personnel, sans espace</option>
@@ -120,7 +125,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
     {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        mode==='live' ? <LiveConductor spaceId={target?.id??null} rows={rows} initialDay={day} onEdit={row=>{if(!editable(row))return;setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''});requestAnimationFrame(()=>document.getElementById('union-agenda-draft')?.scrollIntoView({block:'start'}))}} canEdit={editable}/> : mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
+        mode==='live' ? <LiveConductor key={params.get('live')||'conductor'} initialDisplay={liveInstrument(params.get('live'))} spaceId={target?.id??null} rows={rows} initialDay={day} onEdit={row=>{if(!editable(row))return;setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''});requestAnimationFrame(()=>document.getElementById('union-agenda-draft')?.scrollIntoView({block:'start'}))}} canEdit={editable}/> : mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
           <div className="flex items-center justify-between gap-2 pb-4">
             <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
             <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>
