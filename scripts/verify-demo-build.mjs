@@ -5,7 +5,7 @@
  * 1. copie le dépôt dans un dossier temporaire (sans node_modules, sans .env) ;
  * 2. y installe les dépendances (npm ci) et compile (npm run build) ;
  * 3. vérifie que le bundle ne contient aucune URL Supabase ;
- * 4. vérifie que le bundle contient le mode démonstration.
+ * 4. vérifie que le bundle contient le accès public sans session.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const check = (label, ok, detail = '') => {
   console.log(`  ${ok ? '\u2713' : '\u2717'} ${label}${detail ? ` — ${detail}` : ''}`);
 };
 
-console.log('\n\u001b[1mDémonstration autonome — installation propre sans configuration\u001b[0m');
+console.log('\n\u001b[1mDémarrage sans configuration — installation propre sans configuration\u001b[0m');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'union-demo-'));
 const copy = (from, to) => {
@@ -33,7 +33,7 @@ const copy = (from, to) => {
 copy(root, work);
 fs.writeFileSync(
   path.join(work, '.env'),
-  '# aucune configuration : le mode démonstration doit démarrer seul\n',
+  '# aucune configuration : le accès public sans session doit démarrer seul\n',
 );
 
 // Environnement vierge : aucune variable Supabase ne doitfuiter depuis la
@@ -57,7 +57,7 @@ const bundle = assets
 
 check('Build sans configuration réussi', fs.existsSync(path.join(dist, 'index.html')));
 check('Aucune URL Supabase dans le bundle', !bundle.includes('supabase.co'));
-check('Mode démonstration présent dans le bundle', bundle.includes('mode démonstration') || bundle.includes('Supabase non configuré'));
+check('Aucun compte de démonstration dans le bundle', !bundle.includes('demo@example.com') && !bundle.includes('password123'));
 
 fs.rmSync(work, { recursive: true, force: true });
 

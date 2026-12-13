@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarDays, Plus } from 'lucide-react';
+import { CalendarDays, Plus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
 import { apiSend } from '../lib/api';
 import { Button, Card, Field, Select, Spinner, ErrorState } from '../components/ui';
@@ -8,19 +8,6 @@ import { Button, Card, Field, Select, Spinner, ErrorState } from '../components/
 const ONE = 'https://aime-one.omnibar.workers.dev';
 type Contract = { id: string; name: string; description: string; version: string; license: string; state: string; dependencies: unknown[]; bindings: unknown[] };
 type Catalog = { engine: string; instruments: Contract[] };
-// The optional preview origin is set by the deployment, never by visitor input.
-const trialOrigin = (() => {
-  try {
-    const url = new URL(import.meta.env.VITE_ONE_STUDIO_PREVIEW_URL || '');
-    if (url.protocol === 'https:' && url.hostname.endsWith('.omnibar.workers.dev') &&
-      !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash && !url.port &&
-      (url.hostname.startsWith('aime-one.') || url.hostname.split('.')[0].endsWith('-aime-one') || url.hostname.includes('.aime-one.'))) return url.origin;
-  } catch { /* use the public native demo */ }
-  return '';
-})();
-const demoUrl = (id: string) => trialOrigin
-  ? trialOrigin + '/?autonome=1&unionTrial=' + encodeURIComponent(id)
-  : ONE + '/?instrument=' + encodeURIComponent(id) + '&demo=1';
 function readProposal() {
   const match = window.location.hash.match(/^#proposition-one=([^&]+)$/);
   if (!match) return '';
@@ -92,7 +79,7 @@ export default function PlusStudio() {
   return <main className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
-      <a href={ONE} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm">Ouvrir ONE <ArrowUpRight size={14} /></a>
+      <span className="text-xs text-muted">Catalogue ONE</span>
     </div>
     <div className="my-12 flex items-center justify-center gap-6 text-center">
       <div><p className="text-6xl font-extrabold tracking-tighter">AI</p><p className="text-xs tracking-widest">ONE</p></div>
@@ -100,7 +87,7 @@ export default function PlusStudio() {
       <div><p className="text-6xl font-extrabold tracking-tighter">ME</p><p className="text-xs tracking-widest">UNION</p></div>
     </div>
     <h1 className="text-3xl font-extrabold uppercase tracking-tight">Studio +</h1>
-    <p className="mt-3 max-w-3xl text-sm text-muted">Choisissez un instrument, découvrez-le dans le véritable atelier ONE, puis retrouvez votre contexte UNION. Les essais utilisent des démonstrateurs indépendants ; vos données restent privées.</p>
+    <p className="mt-3 max-w-3xl text-sm text-muted">Choisissez une représentation disponible pour votre espace. Vos rendez-vous restent enregistrés dans UNION et ne sont pas transmis à ONE.</p>
     {spacesError && <div className="mt-4"><ErrorState message={spacesError} onRetry={refresh} /></div>}
     {proposal && <Card className="mt-6 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -118,12 +105,12 @@ export default function PlusStudio() {
         <h2 className="text-xl font-bold uppercase">01 · Instruments ONE</h2>
         {!catalog && !error ? <Spinner label="Lecture du catalogue public…" /> : error ? <ErrorState message={error} onRetry={() => setAttempt(x => x + 1)} /> :
           <div className="mt-5 space-y-3">
-            <p className="text-xs text-muted">Moteur {catalog?.engine} · Catalogue en lecture seule · Essai natif {trialOrigin ? 'Preview' : 'public'}</p>
+            <p className="text-xs text-muted">Moteur {catalog?.engine} · Catalogue en lecture seule</p>
             {catalog?.instruments.map(tool => <div key={tool.id} className="border border-line p-4">
               <p className="font-semibold">{tool.name} · {tool.version}</p>
               <p className="mt-2 text-sm text-muted">{tool.description}</p>
               <p className="mt-2 text-xs text-muted">Licence {tool.license} · État : {tool.state}</p>
-              {tool.state === 'available' && <a className="mt-3 inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-semibold uppercase text-white" href={demoUrl(tool.id)} target="_blank" rel="noopener noreferrer">Essayer dans ONE <ArrowUpRight size={14}/></a>}
+              {tool.state==='available'&&supported[tool.id]===tool.version&&<Button size="sm" variant="outline" className="mt-3" disabled={busy} onClick={()=>setProposal(tool.id+'@'+tool.version)}>Choisir cette représentation</Button>}
             </div>)}
             {!catalog?.instruments.length && <p className="text-sm">Aucun des trois instruments attendus dans le catalogue.</p>}
           </div>}

@@ -1,8 +1,5 @@
 import {useState} from 'react';
 import BookingIntake from '../components/BookingIntake';
-import CollectiveBookingDemo from '../components/CollectiveBookingDemo';
-import CommitmentRegister from '../components/CommitmentRegister';
-import {commitmentExamples} from '../lib/commitmentExamples';
 import {Link,useSearchParams} from 'react-router-dom';
 import {CalendarDays,Plus} from 'lucide-react';
 import {useSpaces} from '../contexts/SpacesContext';
@@ -19,7 +16,6 @@ const empty=():Draft=>({id:null,title:'',description:'',location:'',duration:'60
 const dateKey=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const priceLabel=(o:Offer)=>o.pricing==='free'?'Gratuit':o.pricing==='quote'?'Sur devis':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format((o.priceCents||0)/100);
 export default function Booking(){
- const [examples]=useState(()=>commitmentExamples());
  const {data,loading,error,activeSpace,refresh,setActiveSpace}=useSpaces();const [params,setParams]=useSearchParams();
  const [space,setSpace]=useState(params.get('space')||'');
  const [draft,setDraft]=useState<Draft|null>(null);
@@ -68,7 +64,6 @@ export default function Booking(){
  <p className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted">Seuls les événements datés de l’agenda personnel sont pris en compte, pas les missions mariage ni les calendriers externes. Une heure de fin manquante bloque par prudence les 24 heures qui suivent le début. Aucun tarif n’est facturé.</p>
  </section></div>}
  {target&&<BookingIntake key={target.id} workspace={target.id} slug={target.slug}/>}
- <CollectiveBookingDemo key={target?.id||'none'} ownedSpace={!!target} freeOffers={offers.filter(p=>p.offer.pricing==='free').length}/>
- <CommitmentRegister items={examples} mode="demo"/>
+ <Card className="mt-8 p-5"><h2 className="font-bold">Engagements collectifs</h2><p className="mt-2 text-sm text-muted">La réservation collective et le registre d’engagements ne sont pas encore ouverts. Vos prestations, demandes et créneaux privés restent disponibles.</p></Card>
  </main>;
 }

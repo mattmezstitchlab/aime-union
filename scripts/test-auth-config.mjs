@@ -12,3 +12,10 @@ const read=p=>readFileSync(p,'utf8');
 assert.doesNotMatch(read('src/pages/Login.tsx'),/Mode démonstration|useDemo|demo@example\.com|backend === false/);
 assert.match(read('src/main.tsx'),/await initializeSupabase\(\)/);
 console.log('PASS runtime public auth configuration and real login boundary');
+
+assert.doesNotMatch(read('src/pages/Booking.tsx'),/CollectiveBookingDemo|commitmentExamples|mode="demo"/);
+assert.doesNotMatch(read('src/pages/Relations.tsx'),/initial:SharedRelation|setRole\(|setItem\(/);
+assert.doesNotMatch(read('src/pages/PlusStudio.tsx'),/demoUrl|&demo=1/);
+assert.doesNotMatch(read('src/pages/PublicSite.tsx'),/DEMO_PUBLIC_BUNDLE|WeddingExampleInteractions/);
+assert.match(read('src/components/VitrineTemplate.tsx'),/Aucun nom, rendez-vous, prix ou client n’est prérempli/);
+console.log('PASS active user routes have no simulated projects or accounts');

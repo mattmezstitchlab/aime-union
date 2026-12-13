@@ -13,14 +13,14 @@ export const MODULES:Module[]=[
  {id:'shop',name:'SHOP',stage:'preview',dependencies:['auth'],proof:'application',summary:'Registre privé de ressources multi-usages.',gate:'Intégration stock et publication sécurisée.',route:'/shop'},
  {id:'stock',name:'STOCK',stage:'lab',dependencies:['trust'],proof:'sql',summary:'Capacité physique partagée, vente et location concurrentes.',gate:'Rattachement au catalogue réel et cycle de vie.'},
  {id:'pay',name:'PAY',stage:'lab',dependencies:['trust'],proof:'sql',summary:'Obligations, captures et remboursements synthétiques.',gate:'PSP, webhooks vérifiés, rapprochement et facturation.'},
- {id:'sync',name:'SYNC',stage:'demo',dependencies:['engine','auth'],proof:'auth',summary:'Client typé et engagements ; UI fictive.',gate:'Connecter les comptes et commandes réellement autorisés.',route:'/booking'},
+ {id:'sync',name:'SYNC',stage:'lab',dependencies:['engine','auth'],proof:'auth',summary:'Client typé et engagements validés en recette locale ; accès réel fermé.',gate:'Connecter les comptes et commandes réellement autorisés.',route:'/booking'},
  {id:'connect',name:'CONNECT',stage:'lab',dependencies:['engine','stock','pay'],proof:'sql',summary:'Confirmation et annulation multi-moteurs atomiques.',gate:'Frontière unique de commande, tests concurrents intégrés.'},
- {id:'relation',name:'RELATION',stage:'lab',dependencies:['trust','auth'],proof:'auth',summary:'Partage ciblé et consentement multi-comptes en recette locale ; interface démonstrative.',gate:'Transport hébergé et autorisations réelles.',route:'/relations'},
+ {id:'relation',name:'RELATION',stage:'lab',dependencies:['trust','auth'],proof:'auth',summary:'Partage ciblé et consentement multi-comptes en recette locale ; accès hébergé non ouvert.',gate:'Transport hébergé et autorisations réelles.',route:'/relations'},
  {id:'foundation',name:'FOUNDATION',stage:'lab',dependencies:['trust'],proof:'sql',summary:'Restauration native PostgreSQL et reproduction des politiques propriétaires.',gate:'Sauvegarde hébergée complète, Auth et Storage.'},
  {id:'publish',name:'PUBLISH',stage:'preview',dependencies:['causality','history','foundation'],proof:'application',summary:'Projection publique explicite par version, pilote fermé.',gate:'Recette réelle et activation ciblée.',route:'/pro/mini-site'},
  {id:'release',name:'RELEASE',stage:'planned',dependencies:['design','booking','history','shop','sync','connect','relation','publish'],proof:null,summary:'Mise en production progressive.',gate:'Toutes les portes hébergées et métier doivent être validées.'}
 ];
-export const STAGES:Record<Stage,string>={preview:'Code preview',lab:'Recette isolée',demo:'Démonstration',planned:'À construire'};
+export const STAGES:Record<Stage,string>={preview:'Code preview',lab:'Recette isolée',demo:'Non activé',planned:'À construire'};
 export function dependencyClosure(id:string,modules:readonly Module[]=MODULES):string[]{
  const byId=new Map(modules.map(m=>[m.id,m])),visited=new Set<string>(),active=new Set<string>();
  const visit=(key:string)=>{if(active.has(key))throw Error('Cycle de dépendances');if(visited.has(key))return;const m=byId.get(key);if(!m)throw Error('Dépendance inconnue');active.add(key);m.dependencies.forEach(visit);active.delete(key);visited.add(key);};
