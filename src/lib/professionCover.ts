@@ -28,6 +28,17 @@ const images:Record<string,string>={
   "seconde-vie": "/images/metiers/seconde-vie.webp",
   "traiteur": "/images/metiers/traiteur.webp",
   "transporteur": "/images/metiers/transporteur.webp",
-  "videaste": "/images/metiers/videaste.png"
+  "videaste": "/images/metiers/videaste.png",
+  "graphiste": "/images/metiers/graphiste.png",
+  "developpeur": "/images/metiers/developpeur.png",
+  "directeur-artistique": "/images/metiers/directeur-artistique.png",
+  "redacteur": "/images/metiers/redacteur.png",
+  "formateur": "/images/metiers/formateur.png",
+  "paysagiste": "/images/metiers/paysagiste.png",
+  "producteur": "/images/metiers/producteur.png",
+  "reparateur": "/images/metiers/reparateur.png",
+  "sante": "/images/metiers/sante.png",
+  "artisanat": "/images/metiers/artisanat.png",
+  "formation": "/images/metiers/formation.png"
 };
 export function professionCover(id:string|undefined,fallback?:string){return (id&&images[id])||fallback||'/images/universes/professionnel.jpg';}
