@@ -8,10 +8,6 @@ function cors(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
-function token() {
-  return Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
-}
-
 async function resolveWeddingId(db, query) {
   if (query && query.wedding && /^\d+$/.test(String(query.wedding))) return Number(query.wedding);
   const slug = query && query.wedding ? String(query.wedding) : null;
@@ -43,9 +39,10 @@ export default async function handler(req, res) {
         db.from('weddings').select('*').eq('id', weddingId).limit(1),
       ]);
 
+      if([members,missions,schedule,budget,documents,messages,wedding].some(x=>x.error))throw new HttpError(503,'Impossible de charger l’équipe.');
       return res.status(200).json({
         wedding: wedding.data && wedding.data[0],
-        members: members.data || [],
+        members: (members.data || []).map(({invite_token,...member})=>member),
         missions: missions.data || [],
         schedule: schedule.data || [],
         budget: budget.data || [],
@@ -63,106 +60,12 @@ export default async function handler(req, res) {
       if (!weddingId) throw new HttpError(400, 'Mariage manquant.');
       await requireOwner(db, weddingId, user.id);
 
-      if (action === 'invite-provider') {
-        const email = String(body.email || '').trim().toLowerCase();
-        const name = String(body.name || '').trim();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'Adresse e-mail invalide.');
-        if (!name) throw new HttpError(400, 'Indiquez le nom du professionnel.');
-        const category = String(body.category || 'autre');
-        if (!PROVIDER_CATEGORIES.some((c) => c.id === category)) throw new HttpError(400, 'Métier inconnu.');
-
-        const inviteToken = token();
-        const { data: member, error: memberError } = await db
-          .from('members')
-          .insert({
-            wedding_id: weddingId,
-            user_id: null,
-            email,
-            name,
-            company: String(body.company || '').trim() || null,
-            phone: String(body.phone || '').trim() || null,
-            role: 'provider',
-            provider_category: category,
-            status: 'invited',
-            invite_token: inviteToken,
-            permissions: { missions: true, schedule: true, documents: true, messages: true },
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .select()
-          .single();
-        if (memberError) throw memberError;
-
-        const mission = body.mission || {};
-        const { data: created, error: missionError } = await db
-          .from('provider_missions')
-          .insert({
-            wedding_id: weddingId,
-            member_id: member.id,
-            provider_user_id: null,
-            title: String(mission.title || `Prestation — ${name}`),
-            category,
-            description: String(mission.description || '').trim() || null,
-            status: 'invited',
-            schedule_item_id: mission.schedule_item_id ? Number(mission.schedule_item_id) : null,
-            location: String(mission.location || '').trim() || null,
-            starts_at: String(mission.starts_at || '').trim() || null,
-            ends_at: String(mission.ends_at || '').trim() || null,
-            fee: Number(mission.fee) || 0,
-            documents: [],
-            notes: null,
-            state: {},
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .select()
-          .single();
-        if (missionError) throw missionError;
-
-        return res.status(201).json({
-          member,
-          mission: created,
-          invite: {
-            token: inviteToken,
-            url: `/rejoindre?token=${inviteToken}`,
-            expires: null,
-          },
-        });
-      }
-
-      if (action === 'invite-spouse') {
-        const email = String(body.email || '').trim().toLowerCase();
-        const name = String(body.name || '').trim();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'Adresse e-mail invalide.');
-        const inviteToken = token();
-        const { data: member, error } = await db
-          .from('members')
-          .insert({
-            wedding_id: weddingId,
-            user_id: null,
-            email,
-            name: name || email.split('@')[0],
-            role: 'owner',
-            provider_category: null,
-            status: 'invited',
-            invite_token: inviteToken,
-            permissions: { manage: true },
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .select()
-          .single();
-        if (error) throw error;
-        return res.status(201).json({
-          member,
-          invite: { token: inviteToken, url: `/rejoindre?token=${inviteToken}`, expires: null },
-        });
-      }
+      if (['invite-provider','invite-spouse'].includes(action)) throw new HttpError(503,'Les invitations ne sont pas encore activées.');
 
       if (action === 'member') {
         const id = Number(body.id);
         const patch = body.patch || {};
-        const allowed = ['status', 'permissions', 'role', 'name', 'company', 'phone', 'provider_category'];
+        const allowed = ['name', 'company', 'phone', 'provider_category'];
         const clean = {};
         allowed.forEach((key) => {
           if (patch[key] !== undefined) clean[key] = patch[key];

@@ -105,11 +105,7 @@ export default function App() {
             <Route path="/apercu/:slug" element={<ProtectedRoute><SpacesProvider><PrivateWorkspacePreview /></SpacesProvider></ProtectedRoute>} />
             <Route
               path="/rejoindre"
-              element={
-                <ProProvider>
-                  <Join />
-                </ProProvider>
-              }
+              element={<Join />}
             />
             <Route path="/legal/:doc" element={<Legal />} />
             <Route path="/plus" element={<ProtectedRoute><SpacesProvider><PlusStudio /></SpacesProvider></ProtectedRoute>} />

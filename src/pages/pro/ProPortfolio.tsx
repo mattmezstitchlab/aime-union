@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CreatePrivateProfile from '../../components/CreatePrivateProfile';
 import { Plus, Trash2 } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
 import { Button, Card, Field, Input, Textarea, useToast } from '../../components/ui';
@@ -11,11 +12,7 @@ export default function ProPortfolio() {
   const [busy, setBusy] = useState(false);
 
   if (!data?.profile) {
-    return (
-      <Card className="px-6 py-14 text-center text-[0.88rem] text-muted">
-        Aucun profil professionnel : acceptez une invitation pour le créer.
-      </Card>
-    );
+    return <CreatePrivateProfile/>;
   }
 
   const save = async () => {
@@ -125,7 +122,7 @@ export default function ProPortfolio() {
         </Button>
 
         <div className="mt-6 border-t border-line pt-5">
-          <Field label="Bio (page publique)">
+          <Field label="Bio (profil privé)">
             <Textarea
               value={data.profile.bio || ''}
               onChange={(e) => saveProfile({ bio: e.target.value })}

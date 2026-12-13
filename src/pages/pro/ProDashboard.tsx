@@ -112,7 +112,7 @@ export default function ProDashboard() {
         </h2>
         {data.weddings.length === 0 ? (
           <p className="text-[0.88rem] text-muted">
-            Aucun mariage pour le moment. Les invitations des mariés arrivent dans « Demandes ».
+            Aucun mariage associé à ce compte. Les invitations ne sont pas encore activées.
           </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

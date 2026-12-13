@@ -94,6 +94,17 @@ try{
  assert.doesNotMatch(await page.locator('body').innerText(),/Camille & Étienne|Domaine de la Verrerie|Prestation sur mesure|Simuler la demande/);
  assert.equal((await fetch(origin+'/api/universe?workspace='+encodeURIComponent(result.data.slug))).status,404);
  console.log('PASS real browser workspace creation: correct owner, no auto-seeded publications, blank private preview, public access denied');
+ await page.goto(origin+'/pro/portfolio');
+ await page.getByRole('heading',{name:'Créer mon profil professionnel'}).waitFor();
+ const profileName='Activité privée '+randomUUID().slice(0,8);
+ await page.getByLabel('Nom de l’activité',{exact:true}).fill(profileName);
+ await page.getByRole('button',{name:'Créer mon profil',exact:true}).click();
+ await page.getByRole('heading',{name:'Mes prestations & références'}).waitFor();
+ const profiles=await admin.from('providers').select('id,user_id,published,services,portfolio,slug').eq('business_name',profileName);
+ assert.equal(profiles.error,null);assert.equal(profiles.data.length,1);assert.equal(profiles.data[0].user_id,original.data.owner_user_id);assert.equal(profiles.data[0].published,false);assert.deepEqual(profiles.data[0].services,[]);assert.deepEqual(profiles.data[0].portfolio,[]);
+ assert.equal((await fetch(origin+'/api/provider?slug='+profiles.data[0].slug)).status,404);
+ await page.goto(origin+'/rejoindre?token=legacy');await page.getByRole('heading',{name:'Invitations indisponibles'}).waitFor();
+ console.log('PASS actual private professional profile creation without invitation; legacy invitation UI closed');
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium sign-in, session reload, global sign-out, account switch, private search and workspace isolation');
  await context.close();

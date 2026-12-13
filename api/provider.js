@@ -1,5 +1,5 @@
 import { HttpError, requireUser } from './_permissions.js';
-import { getPublicSupabase } from './_supabase.js';
+import {createHash} from 'node:crypto';
 import { PROVIDER_CATEGORIES, MISSION_STATUSES } from './_categories.js';
 
 function cors(res) {
@@ -25,28 +25,18 @@ export default async function handler(req, res) {
     const body = req.body || {};
 
     /* --------------------- lecture publique d’un profil ---------------------- */
-    if (req.method === 'GET' && req.query && req.query.slug) {
-      const publicDb = await getPublicSupabase();
-      const { data: rows } = await publicDb
-        .from('providers')
-        .select('business_name, category, city, bio, services, portfolio, website, slug, published')
-        .eq('slug', String(req.query.slug))
-        .eq('published', true)
-        .limit(1);
-      const profile = rows && rows[0];
-      if (!profile) throw new HttpError(404, 'Ce profil n’existe pas ou n’est pas publié.');
-      return res.status(200).json(profile);
-    }
+    if (req.method === 'GET' && req.query && req.query.slug) throw new HttpError(404,'Profil public indisponible.');
 
     const { user, db } = await requireUser(req);
 
     /* ------------------------------- lecture -------------------------------- */
     if (req.method === 'GET') {
-      const { data: profileRows } = await db
+      const { data: profileRows,error:profileError } = await db
         .from('providers')
         .select('*')
         .eq('user_id', user.id)
         .limit(1);
+      if(profileError)throw new HttpError(503,'Impossible de charger le profil.');
       const profile = profileRows && profileRows[0] ? profileRows[0] : null;
 
       const { data: memberships } = await db
@@ -75,13 +65,8 @@ export default async function handler(req, res) {
           ),
       );
 
-      // Invitations reçues (statut invité, non encore rattachées).
-      const { data: requests } = await db
-        .from('members')
-        .select('id, wedding_id, name, email, company, provider_category, role, status, invite_token, created_at')
-        .eq('email', (user.email || '').toLowerCase())
-        .eq('status', 'invited')
-        .is('user_id', null);
+      // Legacy invitation tokens are not returned; the invitation workflow is closed.
+      const requests=[];
 
       const { data: documents } = weddingIds.length
         ? await db.from('documents').select('*').in('wedding_id', weddingIds)
@@ -119,84 +104,22 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const action = String(body.action || '');
 
-      if (action === 'accept-invite') {
-        const inviteToken = String(body.token || '').trim();
-        if (!inviteToken) throw new HttpError(400, 'Jeton d’invitation manquant.');
-        const { data: rows } = await db
-          .from('members')
-          .select('*')
-          .eq('invite_token', inviteToken)
-          .eq('status', 'invited')
-          .limit(1);
-        const member = rows && rows[0];
-        if (!member) throw new HttpError(403, 'Cette invitation n’est plus valide.');
+      if (['accept-invite','decline-invite'].includes(action)) throw new HttpError(503,'Les invitations ne sont pas encore activées.');
 
-        // Invitation personnelle : seule l’adresse du compte connecté peut
-        // l’accepter. Sans cela, un jeton deviné suffirait à entrer dans
-        // l’espace d’un autre couple.
-        const accountEmail = (user.email || '').toLowerCase();
-        if (member.email && accountEmail && member.email !== accountEmail) {
-          throw new HttpError(403, 'Cette invitation n’est pas adressée à votre compte.');
-        }
-
-        const { data: updated, error } = await db
-          .from('members')
-          .update({ user_id: user.id, status: 'active', updated_at: new Date().toISOString() })
-          .eq('id', member.id)
-          .select();
-        if (error) throw error;
-
-        // Les missions invitées sont rattachées au compte.
-        await db
-          .from('provider_missions')
-          .update({ provider_user_id: user.id, status: 'discussing', updated_at: new Date().toISOString() })
-          .eq('member_id', member.id)
-          .eq('status', 'invited');
-
-        // Profil professionnel : créé à la demande s'il n'existe pas.
-        const { data: profileRows } = await db.from('providers').select('*').eq('user_id', user.id).limit(1);
-        if (!profileRows || !profileRows[0]) {
-          const businessName = member.company || member.name || (user.email || '').split('@')[0];
-          await db.from('providers').insert({
-            user_id: user.id,
-            slug: `${slugify(businessName)}-${Math.random().toString(36).slice(2, 6)}`,
-            business_name: businessName,
-            category: member.provider_category || 'autre',
-            email: member.email || user.email,
-            phone: member.phone || null,
-            city: null,
-            bio: '',
-            services: [],
-            portfolio: [],
-            website: null,
-            published: false,
-            created_at: new Date().toISOString(),
-          });
-        }
-
-        const { data: wedding } = await db
-          .from('weddings')
-          .select('id, slug, title, wedding_date, venue, city')
-          .eq('id', member.wedding_id)
-          .limit(1);
-
-        return res.status(200).json({
-          member: updated && updated[0],
-          wedding: wedding && wedding[0],
-        });
-      }
-
-      if (action === 'decline-invite') {
-        const inviteToken = String(body.token || '').trim();
-        const { data, error } = await db
-          .from('members')
-          .update({ status: 'revoked', updated_at: new Date().toISOString() })
-          .eq('invite_token', inviteToken)
-          .eq('status', 'invited')
-          .select();
-        if (error) throw error;
-        if (!data || !data.length) throw new HttpError(404, 'Invitation introuvable.');
-        return res.status(200).json({ ok: true });
+      if(action==='create-profile'){
+        const name=typeof body.business_name==='string'?body.business_name.trim():'';
+        if(!name||name.length>160)throw new HttpError(400,'Nom de l’activité requis (160 caractères maximum).');
+        const category=String(body.category||'autre');
+        if(!PROVIDER_CATEGORIES.some(c=>c.id===category))throw new HttpError(400,'Catégorie inconnue.');
+        const existing=await db.from('providers').select('id').eq('user_id',user.id).limit(1);
+        if(existing.error)throw new HttpError(503,'Profil indisponible.');
+        if(existing.data?.length)throw new HttpError(409,'Un profil existe déjà. Rechargez votre atelier.');
+        // Deterministic unique slug makes concurrent creation through this endpoint conflict.
+        const slug='profil-'+createHash('sha256').update(user.id).digest('hex').slice(0,32);
+        const result=await db.from('providers').insert({user_id:user.id,slug,business_name:name,category,email:user.email||null,phone:null,city:null,bio:'',services:[],portfolio:[],website:null,published:false}).select().single();
+        if(result.error?.code==='23505')throw new HttpError(409,'Un profil existe déjà. Rechargez votre atelier.');
+        if(result.error||!result.data)throw new HttpError(503,'Création du profil impossible.');
+        return res.status(201).json(result.data);
       }
 
       if (action === 'mission') {
@@ -251,6 +174,7 @@ export default async function handler(req, res) {
         allowed.forEach((key) => {
           if (patch[key] !== undefined) clean[key] = patch[key];
         });
+        if(clean.published===true)throw new HttpError(409,'Publication publique non activée.');
         const { data: rows } = await db.from('providers').select('*').eq('user_id', user.id).limit(1);
         if (!rows || !rows[0]) throw new HttpError(404, 'Profil professionnel introuvable.');
         const { data, error } = await db
@@ -273,6 +197,7 @@ export default async function handler(req, res) {
       allowed.forEach((key) => {
         if (patch[key] !== undefined) clean[key] = patch[key];
       });
+      if(clean.published===true)throw new HttpError(409,'Publication publique non activée.');
       const { data: rows } = await db.from('providers').select('*').eq('user_id', user.id).limit(1);
       if (!rows || !rows[0]) throw new HttpError(404, 'Profil professionnel introuvable.');
       const { data, error } = await db
