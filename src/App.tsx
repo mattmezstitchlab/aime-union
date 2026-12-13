@@ -6,6 +6,8 @@ import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
 import { ToastProvider } from './components/ui';
 import ProtectedRoute from './components/ProtectedRoute';
+import PulseDock from './components/PulseDock';
+import {AccessProvider} from './components/AccessPreferences';
 import StackPanel from './components/StackPanel';
 import FocusMode from './components/FocusMode';
 import SouthCapsule from './components/SouthCapsule';
@@ -77,10 +79,12 @@ export default function App() {
       <BrowserRouter>
         <AccountBoundary>
           <ToastProvider>
+          <AccessProvider>
           <AccountNavigation />
           <SouthCapsule />
           <FocusMode />
           <StackPanel />
+          <PulseDock />
           <Routes>
             <Route
               path="/"
@@ -180,6 +184,7 @@ export default function App() {
               <Route path="reglages" element={<ProSettings />} />
             </Route>
           </Routes>
+          </AccessProvider>
           </ToastProvider>
         </AccountBoundary>
       </BrowserRouter>
