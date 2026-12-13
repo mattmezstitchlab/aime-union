@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {nextIntake,intakeDeadlines,intakeRecords,validateIntake} from '../api/_intake.js';import {handleIntake} from '../api/_intake-handler.js';
+const raw={title:'Cocktail de mariage',need:'Échange à prévoir',status:'qualified',nextAction:'Préparer le devis',due:'2027-06-01'};
+let content=nextIntake(null,raw,0);const row={id:1,workspace_id:2,kind:'project-intake',visibility:'private',content};
+assert.equal(intakeDeadlines([row],[2])[0].nextAction,'Préparer le devis');assert.equal(intakeDeadlines([row],[3]).length,0);assert.equal(intakeDeadlines([row],[2],'personal').length,0);
+content=nextIntake(content,{...raw,due:'2027-06-02'},1);assert.equal(intakeDeadlines([{...row,content}],[2])[0].due,'2027-06-02');assert.throws(()=>nextIntake(content,raw,1));assert.throws(()=>validateIntake({...raw,due:'2027-02-30'}));assert.throws(()=>validateIntake({...raw,status:'closed'}));assert.equal(intakeDeadlines([{...row,content:nextIntake(content,{...raw,status:'closed',due:'',nextAction:''},2)}],[2]).length,0);assert.equal(intakeRecords([{...row,visibility:'public'}],[2]).length,0);
+const res={setHeader(){},status(s){this.code=s;return this},json(p){this.payload=p;return this}};
+const user={id:'owner'},body={action:'project-intake',operation:'save',workspace_id:2,expected_revision:0,intake:raw};
+let writes=0;const db={from(table){if(table==='workspaces')return {select(){return this},eq(){return this},async limit(){return {data:[],error:null}}};writes++;throw Error('Unexpected write')}};
+await assert.rejects(handleIntake({db,user,body,res}),e=>e.status===404);assert.equal(writes,0);await assert.rejects(handleIntake({db,user:{...user,is_anonymous:true},body,res}),e=>e.status===403);
+const ownedDb={from(table){if(table==='workspaces')return {select(){return this},eq(){return this},async limit(){return {data:[{id:2}],error:null}}};return {insert(p){assert.equal(p.visibility,'private');assert.equal(p.kind,'project-intake');assert.equal(p.project_id,null);this.payload=p;return this},select(){return this},async single(){return {data:{id:1,content:this.payload.content},error:null}}}}};
+await handleIntake({db:ownedDb,user,body,res});assert.equal(res.code,201);assert.equal(res.payload.content.revision,1);console.log('PASS private intake, version conflicts, deadline projection and owner boundary');

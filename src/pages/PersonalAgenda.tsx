@@ -4,6 +4,7 @@ import { CalendarDays, Plus } from 'lucide-react';
 import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
+import {intakeDeadlines} from '../../api/_intake.js';
 import { apiSend } from '../lib/api';
 import { Button, Card, Field, Input, Select, Spinner, ErrorState, useToast } from '../components/ui';
 
@@ -36,6 +37,7 @@ export default function PersonalAgenda() {
   const pad = (month.getDay()+6)%7;
   const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
+  const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter);
   const editable = (row: PersonalAgendaEntry) => row.source === 'manual' && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
   const openNew = () => {
     setIssue('');
@@ -101,6 +103,7 @@ export default function PersonalAgenda() {
       </div>
       <div className="mt-4 flex gap-2"><Button loading={busy} onClick={save}>Enregistrer</Button><Button disabled={busy} variant="outline" onClick={()=>{setDraft(null);setIssue('')}}>Annuler</Button></div>
     </Card>}
+    {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
         mode==='calendar' ? <Card className="p-4">

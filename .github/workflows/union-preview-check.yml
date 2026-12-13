@@ -52,3 +52,4 @@ jobs:
       - run: node scripts/test-editorial.mjs
       - run: node scripts/test-journal-visual.mjs && node --check api/_journal-handler.js
       - run: node scripts/test-journal-history.mjs
+      - run: node scripts/test-intake.mjs && node --check api/_intake-handler.js

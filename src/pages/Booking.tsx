@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import BookingIntake from '../components/BookingIntake';
 import CollectiveBookingDemo from '../components/CollectiveBookingDemo';
 import CommitmentRegister from '../components/CommitmentRegister';
 import {commitmentExamples} from '../lib/commitmentExamples';
@@ -66,6 +67,7 @@ export default function Booking(){
  </>}
  <p className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted">Seuls les événements datés de l’agenda personnel sont pris en compte, pas les missions mariage ni les calendriers externes. Une heure de fin manquante bloque par prudence les 24 heures qui suivent le début. Aucun tarif n’est facturé.</p>
  </section></div>}
+ {target&&<BookingIntake key={target.id} workspace={target.id}/>}
  <CollectiveBookingDemo key={target?.id||'none'} ownedSpace={!!target} freeOffers={offers.filter(p=>p.offer.pricing==='free').length}/>
  <CommitmentRegister items={examples} mode="demo"/>
  </main>;
