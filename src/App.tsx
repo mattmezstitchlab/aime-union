@@ -75,18 +75,19 @@ function AccountBoundary({children}:{children:ReactNode}){
 }
 
 export default function App() {
+  const embedded=window.self!==window.top&&new URLSearchParams(window.location.search).get('embed')==='workspace';
   return (
     <AuthProvider>
       <BrowserRouter>
         <AccountBoundary>
           <ToastProvider>
           <AccessProvider>
-          <AccountNavigation />
+          {!embedded&&<><AccountNavigation />
           <SouthCapsule />
           <FocusMode />
           <StackPanel />
           <PulseDock />
-          <GridGuides />
+          <GridGuides /></>}
           <Routes>
             <Route
               path="/"
