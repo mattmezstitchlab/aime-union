@@ -1,0 +1,2 @@
+# NORTH PORTAL V3
+Reuses existing QuickOffer and QuickResource and extracts QuickAgenda from SOUTH to share the same private create form. Context-filtered owned workspaces; personal appointment creation allowed only in unscoped agenda. No public reservation, payments or stock allocation. Prevent quick switch, outside close and Escape during these saves; full route navigation and unsaved draft switching are not guarded. Existing editing flows remain. V2 validation passed; V3 checks pending.
