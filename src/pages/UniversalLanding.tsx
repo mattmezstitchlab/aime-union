@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
 import UniverseHeroCarousel from '../components/UniverseHeroCarousel';
+import UniverseDevicePreview from '../components/UniverseDevicePreview';
 import { useSpaces } from '../contexts/SpacesContext';
 import { useAuth } from '../contexts/AuthContext';
-import { UNIVERSES, universeLandingPath } from '../lib/universes';
+import { UNIVERSES, universeLandingPath, universeExamplePath } from '../lib/universes';
 import MySpaces from '../components/MySpaces';
 
 const ORDER = [
@@ -69,6 +70,23 @@ export default function UniversalLanding() {
       </header>
 
       <UniverseHeroCarousel universes={ordered} />
+
+      <section id="minisite" aria-labelledby="landing-minisite-heading" className="scroll-mt-6 bg-white px-5 py-14 sm:px-8 sm:py-20">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="index-tag mb-3">[MINI-SITE] · APERÇU INTERACTIF</p>
+              <h2 id="landing-minisite-heading" className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
+                Un même site.<br />Deux formats.
+              </h2>
+            </div>
+            <Link to={universeExamplePath('mariage')} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+              Explorer le mini-site de démonstration <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          <UniverseDevicePreview examplePath={universeExamplePath('mariage')} title="Camille & Étienne" />
+        </div>
+      </section>
 
       <section id="univers" tabIndex={-1} className="scroll-mt-6 border-t border-line px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1500px]">
