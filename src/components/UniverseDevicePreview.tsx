@@ -86,9 +86,9 @@ export default function UniverseDevicePreview({examplePath,title}:{examplePath:s
 }
 
 /** Same visual device shells as the public model; native private editor content. */
-export function WorkspaceDeviceCanvas({desktop,mobile}:{desktop:ReactNode;mobile:ReactNode}){
+export function WorkspaceDeviceCanvas({desktop,mobile,actions}:{desktop:ReactNode;mobile:ReactNode;actions?:ReactNode}){
  return <div className="union-device-showcase"><div className="union-device-stage">
  <figure className="union-device-desktop"><figcaption className="union-device-label"><Monitor size={15}/> Ordinateur · édition</figcaption><div className="union-monitor"><div className="union-monitor-camera"/><div className="union-monitor-screen"><div className="max-h-[650px] overflow-auto bg-white text-black">{desktop}</div></div><div className="union-monitor-chin"><span/></div></div><div className="union-monitor-neck"/><div className="union-monitor-foot"/></figure>
  <figure className="union-device-mobile"><figcaption className="union-device-label"><Smartphone size={15}/> Mobile · édition</figcaption><div className="union-phone"><div className="union-phone-camera"/><div className="max-h-[650px] overflow-auto bg-white text-black">{mobile}</div></div></figure>
- </div><p className="mt-4 text-center text-xs text-muted">Sélectionnez une section sur l’un des écrans. Les deux utilisent le même brouillon.</p></div>
+ </div>{actions}<p className="mt-4 text-center text-sm text-muted">Les deux écrans utilisent le même brouillon.</p></div>
 }

@@ -54,7 +54,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div>
+    <div className="union-spaces-page">
       {(!activeSpace&&!loading&&!loadError)&&<div className="mx-auto max-w-[1500px] px-5 pt-24 pb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">Mes espaces</h1>
         <Button size="sm" onClick={()=>setOpen(true)} icon={<Plus size={14}/>}>Créer un espace</Button>

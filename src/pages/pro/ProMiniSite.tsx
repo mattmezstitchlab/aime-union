@@ -9,7 +9,7 @@ import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui
 import {apiSend} from '../../lib/api';
 import PublishPilot from '../../components/PublishPilot';
 import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
-import {WORKSPACE_COMMAND} from '../../lib/capsuleEvents';
+import {WORKSPACE_COMMAND,NORTH_OPEN,WORKSPACE_PANEL_STATE} from '../../lib/capsuleEvents';
 import {draftState} from '../../lib/editorState';
 import {WorkspaceDeviceCanvas} from '../../components/UniverseDevicePreview';
 import EditorWorkspace from '../../components/EditorWorkspace';
@@ -27,7 +27,9 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
   const [previewSpaceId, setPreviewSpaceId] = useState<number | null>(null);
   const [visualEdit, setVisualEdit] = useState(false);
   const [heroEdit,setHeroEdit]=useState(false);
-  useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(v=>!v);}else if(['me','ai','create'].includes((event as CustomEvent).detail))setHeroEdit(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
+  useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(true);}else if(['me','ai','create'].includes((event as CustomEvent).detail))setHeroEdit(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
+  useEffect(()=>{if(!workspaceMode)return;const close=()=>setHeroEdit(false);window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[workspaceMode]);
+  useEffect(()=>{if(!workspaceMode||!heroEdit)return;window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:'create'}));return()=>window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))},[workspaceMode,heroEdit]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const [savedBlocks, setSavedBlocks] = useState('');
   const [revision,setRevision]=useState(0);
@@ -113,11 +115,11 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
     }catch(e){toast(e instanceof Error?e.message:'Restauration impossible.','error');}finally{setSaving(false);}
   };
   if(workspaceMode){
-    const canvas=activeSpace&&loadedSpace===activeSpace.id? <UniversalSite privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:selectedIndex,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true);window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close-me'}));}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks} identity={spacesData?.identity?{display_name:spacesData.identity.display_name,headline:spacesData.identity.headline??undefined,bio:spacesData.identity.bio??undefined,city:spacesData.identity.city??undefined}:null}/>:null;
+    const canvas=activeSpace&&loadedSpace===activeSpace.id? <UniversalSite privateMedia causalContext={causalContext} editing={owned&&!saving?{placement:'below',selected:heroEdit?selectedIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true);window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close-me'}));}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks} identity={spacesData?.identity?{display_name:spacesData.identity.display_name,headline:spacesData.identity.headline??undefined,bio:spacesData.identity.bio??undefined,city:spacesData.identity.city??undefined}:null}/>:null;
     const heroIndex=blocks.findIndex(b=>b.type==='hero');
     return <section data-workspace-dirty={dirty?"true":"false"} className="min-w-0" aria-label="Vitrine éditable">
-      {activeSpace&&loadedSpace===activeSpace.id&&heroIndex>=0&&<div className="relative" data-workspace-live-hero>
-        <UniversalSite heroOnly fullHero privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:heroEdit?heroIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true);window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close-me'}));}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks}/>
+      {activeSpace&&loadedSpace===activeSpace.id&&heroIndex>=0&&<div className="relative union-workspace-live-hero" data-workspace-live-hero>
+        <UniversalSite heroOnly fullHero privateMedia causalContext={causalContext} editing={owned&&!saving?{placement:'below',selected:heroEdit?selectedIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true);window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close-me'}));}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks}/>
       </div>}
       {heroNavigation}
       {heroEdit&&owned&&activeSpace&&loadedSpace===activeSpace.id&&<WorkspacePanel title="+ · Vitrine" subtitle={activeSpace.title} onClose={()=>setHeroEdit(false)} footer={<Button className="w-full" loading={saving} onClick={saveVitrine}>Enregistrer</Button>}>
@@ -126,11 +128,11 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
       <fieldset disabled={saving} className="min-w-0"><SpaceEditor propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex}/></fieldset>
       {selectedIndex===heroIndex&&heroIndex>=0&&<div className="mt-3"><Button size="sm" variant="outline" disabled={saving} onClick={()=>{if(!window.confirm("Lier le titre, le sous-titre et les informations du profil à votre identité ? Les valeurs personnalisées restent dans le brouillon mais les références LIVE deviennent prioritaires."))return;setBlocks(prev=>prev.map((block,i)=>i===heroIndex?{...block,profile:{name:"",...block.profile},bindings:{...block.bindings,title:{version:1,mode:"live",source:"workspace.title"},subtitle:{version:1,mode:"live",source:"identity.headline"},name:{version:1,mode:"live",source:"identity.display_name"},role:{version:1,mode:"live",source:"identity.headline"},location:{version:1,mode:"live",source:"identity.city"},description:{version:1,mode:"live",source:"identity.bio"}}}:block))}}>Lier à ME</Button></div>}
       </WorkspacePanel>}
-      {workspaceTools}
       <section id="workspace-minisite" className="mx-auto max-w-[1500px] min-w-0 px-5 py-6 sm:px-8" aria-label="Ordinateur et mobile">
       <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine&&!vitrine.legacy_seed})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Mini-site · brouillon privé"/>
-      {activeSpace&&loadedSpace===activeSpace.id&&<><WorkspaceDeviceCanvas desktop={canvas} mobile={canvas}/>{owned&&<details className="mt-6 border border-line p-4"><summary className="cursor-pointer font-semibold">Publication et versions</summary><PublishPilot workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>{history.map(entry=><div key={entry.revision} className="mt-2 flex justify-between gap-2"><span>Version {entry.revision}</span><Button variant="outline" size="sm" disabled={saving||activeSpace.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</details>}</>}
+      {activeSpace&&loadedSpace===activeSpace.id&&<><WorkspaceDeviceCanvas desktop={canvas} mobile={canvas} actions={owned?<div className="union-section-controls" aria-label="Sections de la vitrine"><div><p className="text-sm font-bold">Modifier une section</p><p className="text-sm text-muted">Chaque commande ouvre le contenu correspondant.</p></div><div className="union-section-grid">{blocks.map((block,i)=><button type="button" key={i} disabled={saving} className="union-section-action" onClick={()=>{setSelectedIndex(i);setHeroEdit(true);window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close-me'}))}}><Pencil size={20}/><span>{block.title||block.type}</span></button>)}</div></div>:undefined}/>{owned&&<details className="mt-6 border border-line p-4"><summary className="cursor-pointer font-semibold">Publication et versions</summary><PublishPilot workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>{history.map(entry=><div key={entry.revision} className="mt-2 flex justify-between gap-2"><span>Version {entry.revision}</span><Button variant="outline" size="sm" disabled={saving||activeSpace.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</details>}</>}
       </section>
+      {workspaceTools}
     </section>
   }
   return (

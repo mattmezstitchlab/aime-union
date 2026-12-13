@@ -45,3 +45,16 @@ h1,h2,h3,h4,p,dd{overflow-wrap:break-word}
 @media(max-width:359px){.union-north-nav>a:first-of-type{font-size:11px;padding-inline:0}.union-north-nav [aria-label="Échelle PULSE"] button{padding-inline:4px;font-size:10px}.union-north-nav>button{padding-inline:4px}.union-north-nav>button[aria-label="Mes espaces"]{font-size:12px}.union-minimal-controls .aime-union-commands{gap:4px}.union-minimal-controls .aime-union-commands button{min-width:56px;padding-inline:8px}}
 @media(max-height:500px) and (orientation:landscape){:root{--union-north-height:68px;--union-south-height:68px}.union-north-shell{padding-block-start:calc(4px + var(--union-safe-top));padding-block-end:4px}.union-workspace-panel,.aime-pulse-body{max-height:max(72px,var(--union-available-height))!important}.union-workspace-panel>header{padding:8px 12px}.union-workspace-panel>header h2{font-size:18px;line-height:1.2}}
 @media print{html{scroll-padding:0}.union-north-shell,.union-workspace-panel,.aime-pulse-dock,.union-stack-panel{display:none!important}}
+
+/* Private workspace: immersive header under NORTH, contextual editing outside the artwork. */
+.union-spaces-page:has(> [data-space-hero] [data-workspace-live-hero]){margin-top:calc(-1 * (var(--union-north-height) + var(--union-safe-top)))}
+.union-immersive-hero{min-height:100vh;min-height:100dvh}
+.union-immersive-copy{padding-top:calc(var(--union-north-height) + var(--union-safe-top) + 32px);padding-bottom:clamp(64px,9vh,112px)}
+.union-immersive-copy h1{font-size:clamp(2.5rem,7vw,7rem);overflow-wrap:anywhere;line-height:.92}
+.union-section-bar,.union-section-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#fff;color:#111;border-bottom:1px solid #ddd}
+.union-section-bar{flex-wrap:wrap}.union-section-name{flex:1;min-width:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.union-section-action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 18px;border:1px solid #333;border-radius:12px;background:#151515;color:#fff;font-size:16px;font-weight:650;text-align:left;overflow-wrap:anywhere}
+.union-section-action>svg{flex:none}.union-section-action:hover{background:#333}.union-section-action[aria-pressed=true]{background:#fff;color:#111}.union-section-action:disabled{opacity:.55}
+.union-section-controls{margin-top:20px;align-items:stretch;flex-direction:column;border:1px solid #ddd;border-radius:16px}.union-section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}.union-section-grid button{justify-content:flex-start;min-width:0}.union-inline-tool{min-height:132px}
+.union-minimal-controls .aime-union-commands button{min-height:56px;min-width:92px;font-size:17px}.union-minimal-controls .aime-union-commands button:nth-child(2){min-width:56px;width:56px;font-size:30px}
+@media(max-width:639px){.union-minimal-controls .aime-union-commands button{min-width:68px;font-size:16px;padding-inline:12px}.union-minimal-controls .aime-union-commands button:nth-child(2){min-width:56px;padding:0}.union-section-bar{padding:12px}.union-section-action{font-size:15px}.union-section-name{flex-basis:100%}.union-section-bar .union-section-action{width:100%}}

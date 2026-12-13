@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Pencil } from 'lucide-react';
 import {type ReactNode} from 'react';
 import SitePulseNavigation from './SitePulseNavigation';
 import PrivateMediaImage from './PrivateMediaImage';
@@ -17,7 +17,7 @@ interface Props {
   fullHero?: boolean;
   privateMedia?: boolean;
   causalContext?: CausalContext;
-  editing?: { selected: number | null; onSelect: (index: number) => void };
+  editing?: { placement?: 'below'; selected: number | null; onSelect: (index: number) => void };
   title: string;
   subtitle?: string;
   identity?: { display_name?: string; headline?: string; bio?: string; city?: string } | null;
@@ -115,12 +115,12 @@ export default function UniversalSite({
         switch (block.type) {
           case 'hero':
             return (
-              <section key={index} className={fullHero?"relative flex min-h-[92vh] items-end overflow-hidden bg-night":"relative flex min-h-[62vh] items-end overflow-hidden bg-night"}>
+              <section key={index} className={fullHero?"union-immersive-hero relative flex min-h-[92vh] items-end overflow-hidden bg-night":"relative flex min-h-[62vh] items-end overflow-hidden bg-night"}>
                 {block.image && <Image src={block.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
                 {fullHero?<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]"/>:editorial&&<div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"/>}
                 <div className="gridlines gridlines-light" />
                 <div className="grain" />
-                <div className={fullHero?"relative mx-auto w-full max-w-[1500px] px-5 pb-10 pt-40 text-white sm:px-8":"relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8"}>
+                <div className={fullHero?"union-immersive-copy relative mx-auto w-full max-w-[1500px] px-5 pb-10 pt-40 text-white sm:px-8":"relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8"}>
                   {block.eyebrow && (
                     <p className="mb-5 text-[0.66rem] font-semibold uppercase tracking-[0.28em] text-white/80">
                       {block.eyebrow}
@@ -336,6 +336,7 @@ export default function UniversalSite({
         };
         if (editorial&&!editing) return <div key={index} id={block.type==='contact'?undefined:'section-'+block.type+(blocks.findIndex(b=>b.type===block.type)===index?'':'-'+index)} className="scroll-mt-6"><div id={pulseIds[index]} className="scroll-mt-24"/>{renderBlock()}</div>;
         if (!editing) return <div key={index} id={pulseIds[index]} className="scroll-mt-24">{renderBlock()}</div>;
+        if(editing.placement==='below')return <div key={index} className="union-editable-section"><div inert>{renderBlock()}</div><div className="union-section-bar"><span className="union-section-name">{block.title||block.type}</span><button type="button" className="union-section-action" aria-label={`Modifier la section ${index+1} : ${block.title||block.type}`} aria-pressed={editing.selected===index} onClick={()=>editing.onSelect(index)}><Pencil size={20}/> Modifier</button></div></div>;
         return (
           <div key={index} className={`relative ${fullHero?"":"border-2"} ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
             <div className="relative">
