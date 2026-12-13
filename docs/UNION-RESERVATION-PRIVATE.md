@@ -1,0 +1,2 @@
+# Private reservation candidate
+Atomic database guard serializes admissions per owner and checks existing personal agenda across spaces. Only private owner appointments, no client confirmation or payment. SQL candidate is not a production migration. API remains closed by default. UI activation, cancellation lifecycle, concurrent independent-session tests and hosted policy review remain required. Do not deploy or grant public access before validation.

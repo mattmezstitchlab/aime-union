@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && query.workspace) return await publicPilot(req,res);
 
     const { user, db } = await requireUser(req);
-    if(req.method==='POST' && await handleBooking({db,user,body,res}))return;
+    if(req.method==='POST' && await handleBooking({req,db,user,body,res}))return;
     if(req.method==='POST' && await handleShop({db,user,body,res}))return;
     if(req.method==='POST' && await handleJournal({db,user,body,res}))return;
     if(req.method==='POST' && await handleIntake({db,user,body,res}))return;

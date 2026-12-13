@@ -1,7 +1,7 @@
 import {HttpError} from './_permissions.js';
 import {BOOKING_KIND,validateOffer,possibleSlots,timeWindow} from './_booking.js';
 function checked(fn){try{return fn()}catch(e){throw new HttpError(400,e.message)}}
-export async function handleBooking({db,user,body,res}){
+export async function handleBooking({req,db,user,body,res}){
  const action=body.action;
  if(!['booking-offer','booking-slots','booking-plan'].includes(action))return false;
  res.setHeader('Cache-Control','private, no-store');
@@ -20,7 +20,7 @@ export async function handleBooking({db,user,body,res}){
   if(!data?.length)throw new HttpError(404,'Prestation privée introuvable.');
   return data[0];
  };
- if(action==='booking-plan')throw new HttpError(503,'Admission atomique en validation. Aucun rendez-vous créé.');
+ if(action==='booking-plan'&&(req?.runtimeEnv?.UNION_BOOKING_PRIVATE_ENABLED??process.env.UNION_BOOKING_PRIVATE_ENABLED)!=='true')throw new HttpError(503,'Admission atomique non activée. Aucun rendez-vous créé.');
  if(action==='booking-offer'){
   if(body.operation==='delete'){
    if(body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
@@ -50,5 +50,10 @@ export async function handleBooking({db,user,body,res}){
  if(!Array.isArray(entries)||entries.length>=500)throw new HttpError(409,'Agenda trop volumineux pour ce pilote. Aucun créneau proposé.');
  const slots=checked(()=>possibleSlots(entries,startIso,endIso,offer.duration,now));
  if(action==='booking-slots'){res.status(200).json({slots});return true;}
- return false;
+ const start=slots.find(s=>s.start===body.start&&s.end===body.end);
+ if(!start)throw new HttpError(409,'Ce créneau n’est plus disponible. Recalculez.');
+ const result=await db.rpc('union_plan_private',{p_workspace:workspaceId,p_offer:id,p_start:start.start,p_end:start.end});
+ if(result.error){if(result.error.code==='23P01')throw new HttpError(409,'Ce créneau est déjà occupé.');throw new HttpError(503,'Admission indisponible. Aucun succès confirmé.');}
+ if(!Number.isSafeInteger(result.data))throw new HttpError(503,'Réponse de réservation invalide.');
+ res.status(201).json({id:result.data});return true;
 }
