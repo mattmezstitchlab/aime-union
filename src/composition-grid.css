@@ -11,3 +11,6 @@
 .aime-grid-guides{position:fixed;inset-block:0;left:50%;transform:translateX(-50%);width:var(--aime-frame-width);pointer-events:none;z-index:42;border-right:1px solid #7295b56b;background-image:repeating-linear-gradient(to right,#7295b56b 0 1px,transparent 1px var(--aime-guide-step))}
 .aime-grid-guides.with-baseline{background-image:repeating-linear-gradient(to right,#7295b56b 0 1px,transparent 1px var(--aime-guide-step)),repeating-linear-gradient(to bottom,#7295b526 0 1px,transparent 1px var(--aime-unit))}
 @media print{.aime-grid-guides{display:none!important}}
+
+/* ATLAS — identical hierarchy for instrument, universe and profession titles. */
+.aime-atlas-title{font-family:inherit;font-size:1.25rem;line-height:1.4;font-weight:700;letter-spacing:inherit;overflow-wrap:anywhere;}

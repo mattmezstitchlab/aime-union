@@ -1,0 +1,2 @@
+# ATLAS / PULSE visual refinement
+ATLAS instrument, selected universe, cover titles and profession links share the same 20px/700 typography. Profession links lose decorative boxes but retain keyboard focus outlines and 44px minimum height. Shared PulseScale loses its decorative wrapper border/background across all uses; native range, keyboard focus and accessible labels remain. Instrument showcase removes repeated scale counters. No route or data change. Browser validation pending.
