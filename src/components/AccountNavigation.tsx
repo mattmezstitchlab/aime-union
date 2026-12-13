@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
-import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,ShoppingBag,Activity,X,Search,House,Briefcase} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,ShoppingBag,Activity,X,Search,House,Briefcase,LogOut} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {apiGet} from '../lib/api';
 import {UNIVERSES} from '../lib/universes';
@@ -14,6 +14,8 @@ const catalog=catalogSearch(UNIVERSES,PROFESSIONS);
 const groups=[{id:'instrument',label:'Instruments'},{id:'space',label:'Mes espaces'},{id:'universe',label:'Univers'},{id:'profession',label:'Métiers'}] as const;
 function Capsule(){
  const location=useLocation(),navigate=useNavigate();
+ const {signOut}=useAuth();const [signingOut,setSigningOut]=useState(false),[signOutError,setSignOutError]=useState('');
+ async function leave(){if(signingOut)return;setSigningOut(true);setSignOutError('');try{await signOut();navigate('/connexion',{replace:true})}catch{setSignOutError('Déconnexion impossible. Réessayez.');setSigningOut(false)}}
  const [open,setOpen]=useState(false),[search,setSearch]=useState('');
  const [owned,setOwned]=useState<SearchSpace[]>([]),[privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
@@ -59,6 +61,7 @@ function Capsule(){
     <p className="mt-4 index-tag">Navigation</p><div className="mt-2 grid gap-1 sm:grid-cols-2">{links.map(l=><Link key={l.path} to={contextualRoute(l.path,space)} aria-current={location.pathname===l.path?'page':undefined} onClick={()=>setOpen(false)} className={'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-sand '+(location.pathname===l.path?'bg-sand':'')}><l.icon size={18}/>{l.label}<ArrowUpRight size={13} className="ml-auto"/></Link>)}</div>
    </>}
    <Link to="/plus" onClick={()=>setOpen(false)} className="mt-3 block rounded-xl border border-line px-3 py-3 text-sm font-semibold sm:hidden">Studio ONE</Link>
+   <div className="mt-4 border-t border-line pt-3"><button type="button" disabled={signingOut} onClick={()=>void leave()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold hover:bg-sand"><LogOut size={18}/>{signingOut?'Déconnexion…':'Se déconnecter'}</button>{signOutError&&<p role="alert" className="px-3 text-xs text-muted">{signOutError}</p>}</div>
   </div>}
  </div>
 }

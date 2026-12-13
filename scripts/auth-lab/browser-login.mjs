@@ -1,0 +1,81 @@
+// Disposable Chromium + real local Supabase + actual Cloudflare Pages adapter.
+// No hosted credentials, no authentication mocks or session injection.
+import assert from 'node:assert/strict';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,join,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createClient} from '@supabase/supabase-js';
+const {API_URL,ANON_KEY,SERVICE_ROLE_KEY,UNION_DB_CONTAINER,UNION_BROWSER_TOOLS}=process.env;
+if(!API_URL||!ANON_KEY||!SERVICE_ROLE_KEY||!UNION_BROWSER_TOOLS||!['127.0.0.1','localhost'].includes(new URL(API_URL).hostname)||UNION_DB_CONTAINER!=='supabase_db_union-auth-local')throw Error('Local-only guard');
+Object.assign(process.env,{NEXT_PUBLIC_SUPABASE_URL:API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:SERVICE_ROLE_KEY});
+const {onRequest}=await import('../../functions/api/[route].js');
+const {chromium}=await import(pathToFileURL(join(UNION_BROWSER_TOOLS,'node_modules/playwright/index.mjs')).href);
+const admin=createClient(API_URL,SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+async function account(label){
+ const email=randomUUID()+'@example.com',password=randomBytes(24).toString('hex');
+ const a=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:'Browser '+label}});
+ if(a.error)throw Error('Local account creation failed: '+a.error.message);
+ const title='Browser private space '+label+' '+randomUUID().slice(0,8);
+ const w=await admin.from('workspaces').insert({owner_user_id:a.data.user.id,slug:'browser-'+randomUUID(),title,universe:'professionnel',status:'active',branding:{accent:'#112233'},published:false}).select('id').single();
+ if(w.error)throw Error('Local fixture creation failed: '+w.error.message);
+ return {email,password,title,id:w.data.id};
+}
+const a=await account('A'),b=await account('B');
+const dist=resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
+const env={NEXT_PUBLIC_SUPABASE_URL:API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:ANON_KEY,UNION_PUBLIC_SITE_PILOT_ENABLED:'false',UNION_PUBLIC_WEDDING_ENABLED:'false'};
+const server=createServer(async(req,res)=>{
+ try{
+  const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname.startsWith('/api/')){
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);
+   const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})});
+   const response=await onRequest({request,env,params:{},waitUntil(){}});
+   res.writeHead(response.status,Object.fromEntries(response.headers.entries()));res.end(Buffer.from(await response.arrayBuffer()));return;
+  }
+  let file=resolve(dist,'.'+decodeURIComponent(url.pathname));
+  if(file!==dist&&!file.startsWith(dist+sep)){res.writeHead(404);res.end();return}
+  try{if(!(await stat(file)).isFile())file=join(dist,'index.html')}catch{if(extname(file)){res.writeHead(404);res.end();return}file=join(dist,'index.html')}
+  res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(await readFile(file));
+ }catch{res.writeHead(500,{'Content-Type':'application/json'});res.end('{"error":"Local adapter failure"}')}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+ const config=await fetch(origin+'/api/universe?action=auth-config');assert.equal(config.status,200);assert.deepEqual(await config.json(),{url:new URL(API_URL).origin,key:ANON_KEY});assert.equal(config.headers.get('cache-control'),'no-store');
+ const noAuth=await fetch(origin+'/api/universe');assert.equal(noAuth.status,401);
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+ await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||u.origin===new URL(API_URL).origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ async function login(account){
+  await page.goto(origin+'/connexion',{waitUntil:'domcontentloaded'});
+  const submit=page.getByRole('button',{name:'Se connecter',exact:true});
+  await submit.waitFor({state:'visible'});
+  await page.getByLabel('Adresse e-mail',{exact:true}).fill(account.email);
+  await page.getByPlaceholder('••••••••').fill(account.password);
+  await page.waitForFunction(()=>[...document.querySelectorAll('button[type="submit"]')].some(b=>!b.disabled));
+  assert.equal(await page.getByText('Mode démonstration',{exact:true}).count(),0);
+  await submit.click();await page.waitForURL(origin+'/espaces');
+  await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
+ }
+ await login(a);
+ assert.equal(await page.getByText(b.title,{exact:true}).count(),0);
+ await page.reload();await page.getByText(a.title,{exact:true}).first().waitFor({state:'visible'});
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
+ await login(b);
+ assert.equal(await page.getByText(a.title,{exact:true}).count(),0);
+ await page.getByRole('button',{name:'Rechercher dans UNION',exact:true}).click();
+ const search=page.getByRole('textbox',{name:'Rechercher dans UNION',exact:true});await search.fill(a.title);await page.getByText('Aucun résultat.',{exact:false}).waitFor({state:'visible'});
+ await search.fill(b.title);await page.getByRole('link',{name:new RegExp(b.title)}).waitFor({state:'visible'});
+ await page.keyboard.press('Escape');
+ await page.goto(origin+'/espaces?space='+a.id);await page.getByText('Cet espace n’est pas disponible dans votre compte.',{exact:true}).waitFor({state:'visible'});
+ assert.equal(await page.getByText(a.title,{exact:true}).count(),0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS real Chromium sign-in, session reload, global sign-out, account switch, private search and workspace isolation');
+ await context.close();
+}finally{await browser?.close();await new Promise(r=>server.close(r))}

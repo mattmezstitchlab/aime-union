@@ -7,6 +7,12 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'src/contexts/AuthContext.tsx'
+      - 'src/pages/Login.tsx'
+      - 'src/lib/supabase.ts'
+      - 'src/main.tsx'
+      - 'src/components/AccountNavigation.tsx'
+      - 'api/_auth-config.js'
+      - 'functions/api/**'
       - 'src/lib/api.ts'
       - 'src/App.tsx'
       - 'api/_publish-pilot*.js'
@@ -26,8 +32,8 @@ permissions:
   contents: read
 jobs:
   auth-lab:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +41,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Build without hosted variables and install isolated browser tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/union-empty-env"
+          UNION_ENV_DIR="$RUNNER_TEMP/union-empty-env" npm run build
+          npm install --prefix "$RUNNER_TEMP/union-browser-tools" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$RUNNER_TEMP/union-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
       - uses: supabase/setup-cli@v1
         with:
           version: 2.81.3
@@ -71,6 +83,7 @@ jobs:
           # Apply hosted policy metadata, preserving actual Supabase auth.jwt().
           tail -n +6 scripts/audit-db/hosted-owner-parity.sql | docker exec -i "$UNION_DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres
           node scripts/auth-lab/publish-e2e.mjs
+          UNION_BROWSER_TOOLS="$RUNNER_TEMP/union-browser-tools" node scripts/auth-lab/browser-login.mjs
       - name: Stop disposable environment
         if: always()
         run: supabase stop --no-backup
