@@ -1,8 +1,9 @@
 import {PROFESSIONS} from '../lib/professionRegistry';
 import SpaceHero from './SpaceHero';
+import {PulseWave} from './PulseScale';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
 import { UNIVERSES } from '../lib/universes';
 import { Button, Card, Field, Input, Modal, Select, useToast } from '../components/ui';
@@ -30,6 +31,13 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
 
   const spaces = [...(data?.workspaces || []), ...(data?.joinedWorkspaces || [])];
 
+  const activeIndex=Math.max(0,spaces.findIndex(s=>s.id===activeSpace?.id));
+  function chooseSpace(index:number){
+    const space=spaces[index];if(!space||space.id===activeSpace?.id)return;
+    if(document.querySelector('[data-workspace-dirty="true"]')&&!window.confirm('Changer d’espace sans enregistrer le brouillon de vitrine ?'))return;
+    setActiveSpace(space.id);
+    const next=new URLSearchParams();next.set('space',String(space.id));setParams(next,{replace:true});
+  }
   const create = async () => {
     if (!form.title.trim()) {
       setError('Donnez un nom à votre espace.');
@@ -65,9 +73,10 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       {!loading&&requestedSpace&&!data?.workspaces.some(s=>String(s.id)===requestedSpace)&&<p role="status" className="mb-4 text-sm text-muted">Cet espace n’est pas disponible dans votre compte.</p>}
 
       {!loading&&data&&requestedField&&!matchingSpace&&<div className="mb-4 border border-line p-4"><p className="text-sm">Créez un espace {requestedProfession?.label} pour renseigner « {requestedField} ».</p><Button size="sm" onClick={()=>{setForm(v=>({...v,universe:requestedUniverse||'professionnel',profession:requestedProfession?.id||''}));setOpen(true)}}>Créer mon espace métier</Button></div>}
-      <div className="flex flex-wrap gap-2 pb-5" role="group" aria-label="Choisir un espace">
-        {spaces.map(space=><button key={space.id} type="button" aria-pressed={space.id===activeSpace?.id} onClick={()=>{setActiveSpace(space.id);const next=new URLSearchParams(params);next.delete('field');next.delete('profession');next.set('space',String(space.id));setParams(next,{replace:true});}} className={'min-h-11 rounded-md border px-4 py-2 text-left text-sm font-semibold '+(space.id===activeSpace?.id?'border-ink bg-ink text-white':'border-line hover:bg-sand')}>{space.title}<span className="ml-2 text-xs font-normal opacity-75">{UNIVERSES.find(u=>u.id===space.universe)?.label||space.universe}</span></button>)}
-      </div>
+      {spaces.length>1&&<section aria-label="PULSE · Mes espaces" className="mb-5 rounded-xl bg-ink px-4 py-3 text-white">
+       <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold tracking-widest">PULSE · ESPACES</p><div className="flex items-center gap-2"><button type="button" aria-label="Espace précédent" disabled={activeIndex===0} onClick={()=>chooseSpace(activeIndex-1)} className="min-h-11 min-w-11 disabled:opacity-30"><ChevronLeft className="mx-auto" size={18}/></button><span className="text-xs tabular-nums">{activeIndex+1} / {spaces.length}</span><button type="button" aria-label="Espace suivant" disabled={activeIndex===spaces.length-1} onClick={()=>chooseSpace(activeIndex+1)} className="min-h-11 min-w-11 disabled:opacity-30"><ChevronRight className="mx-auto" size={18}/></button></div></div>
+       <div role="group" aria-label="Choisir un espace" className="flex gap-2 overflow-x-auto">{spaces.map((space,i)=><button type="button" key={space.id} aria-pressed={i===activeIndex} onClick={()=>chooseSpace(i)} className={'min-w-[112px] flex-1 rounded border p-2 text-left '+(i===activeIndex?'border-white/70 bg-white/10':'border-transparent hover:bg-white/10')}><PulseWave bars={Array.from({length:9},(_,j)=>({h:i===activeIndex?20+j%3*12:8+j%3*8,color:['#a5b4fc','#93c5fd','#f9a8d4','#86efac','#fbbf24','#d8b4fe'][i%6]}))}/><span className="block break-words text-xs font-bold">{space.title}</span><span className="block text-xs text-white/70">{UNIVERSES.find(u=>u.id===space.universe)?.label||space.universe}</span></button>)}</div>
+      </section>}
       {!loading&&!loadError&&activeSpace&&data&&<SpaceHero key={activeSpace.id} space={activeSpace} data={data} owned={data.workspaces.some(s=>s.id===activeSpace.id)} refresh={refresh} requestedField={matchingSpace?.id===activeSpace.id?requestedField:undefined}/>}
       {!loading&&!loadError&&data&&!spaces.length&&<Card className="p-8 text-center text-sm text-muted">Créez votre premier espace pour accéder à son atelier.</Card>}
 
