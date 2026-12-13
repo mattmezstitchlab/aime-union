@@ -14,6 +14,7 @@ export type {UniversalBlock} from '../lib/blockTypes';
 interface Props {
   afterContent?: ReactNode;
   heroOnly?: boolean;
+  fullHero?: boolean;
   privateMedia?: boolean;
   causalContext?: CausalContext;
   editing?: { selected: number | null; onSelect: (index: number) => void };
@@ -66,6 +67,7 @@ export default function UniversalSite({
   causalContext,
   afterContent,
   heroOnly=false,
+  fullHero=false,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
@@ -113,18 +115,18 @@ export default function UniversalSite({
         switch (block.type) {
           case 'hero':
             return (
-              <section key={index} className="relative flex min-h-[62vh] items-end overflow-hidden bg-night">
+              <section key={index} className={fullHero?"relative flex min-h-[92vh] items-end overflow-hidden bg-night":"relative flex min-h-[62vh] items-end overflow-hidden bg-night"}>
                 {block.image && <Image src={block.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-                {editorial && <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"/>}
+                {fullHero?<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]"/>:editorial&&<div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"/>}
                 <div className="gridlines gridlines-light" />
                 <div className="grain" />
-                <div className="relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8">
+                <div className={fullHero?"relative mx-auto w-full max-w-[1500px] px-5 pb-10 pt-40 text-white sm:px-8":"relative mx-auto w-full max-w-[1500px] px-5 pb-12 pt-32 text-white sm:px-8"}>
                   {block.eyebrow && (
                     <p className="mb-5 text-[0.66rem] font-semibold uppercase tracking-[0.28em] text-white/80">
                       {block.eyebrow}
                     </p>
                   )}
-                  <h1 className="max-w-[16ch] text-[2.6rem] font-extrabold uppercase leading-[0.88] tracking-[-0.05em] sm:text-[5rem]">
+                  <h1 className={fullHero?"max-w-[13ch] text-[3.2rem] font-extrabold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7rem]":"max-w-[16ch] text-[2.6rem] font-extrabold uppercase leading-[0.88] tracking-[-0.05em] sm:text-[5rem]"}>
                     {block.title}
                   </h1>
                   {block.subtitle && (
@@ -335,14 +337,14 @@ export default function UniversalSite({
         if (editorial&&!editing) return <div key={index} id={block.type==='contact'?undefined:'section-'+block.type+(blocks.findIndex(b=>b.type===block.type)===index?'':'-'+index)} className="scroll-mt-6"><div id={pulseIds[index]} className="scroll-mt-24"/>{renderBlock()}</div>;
         if (!editing) return <div key={index} id={pulseIds[index]} className="scroll-mt-24">{renderBlock()}</div>;
         return (
-          <div key={index} className={`relative border-2 ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
+          <div key={index} className={`relative ${fullHero?"":"border-2"} ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
             <div className="relative">
               <div inert>{renderBlock()}</div>
               <button type="button" aria-label={`Modifier la section ${index + 1} : ${block.title || block.type}`}
                 aria-pressed={editing.selected === index}
                 onClick={() => editing.onSelect(index)}
                 className="absolute inset-0 z-[5] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
-                <span className="absolute right-2 top-2 border border-blue-600 bg-white px-2 py-1 text-xs font-semibold text-blue-700">
+                <span className={fullHero?"absolute right-5 top-24 rounded-full bg-white px-4 py-3 text-sm font-bold text-ink shadow-sm":"absolute right-2 top-2 border border-blue-600 bg-white px-2 py-1 text-xs font-semibold text-blue-700"}>
                   {editing.selected === index ? 'Sélectionné' : 'Modifier'}
                 </span>
               </button>

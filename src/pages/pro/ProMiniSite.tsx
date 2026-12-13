@@ -15,7 +15,7 @@ import EditorWorkspace from '../../components/EditorWorkspace';
 import BlockStructure from '../../components/BlockStructure';
 import {initialWorkspaceBlocks} from '../../../api/_universes.js';
 
-export default function ProMiniSite({workspaceMode=false,workspaceTools}:{workspaceMode?:boolean;workspaceTools?:ReactNode}) {
+export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavigation}:{workspaceMode?:boolean;workspaceTools?:ReactNode;heroNavigation?:ReactNode}) {
   const { data, saveProfile } = usePro();
   const { data: spacesData, activeSpace, setActiveSpace, savePublication, updateSpace, refresh } = useSpaces();
   const { toast } = useToast();
@@ -114,11 +114,12 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools}:{worksp
     const heroIndex=blocks.findIndex(b=>b.type==='hero');
     return <section data-workspace-dirty={dirty?"true":"false"} className="min-w-0" aria-label="Vitrine éditable">
       {activeSpace&&loadedSpace===activeSpace.id&&heroIndex>=0&&<div className="relative" data-workspace-live-hero>
-        <UniversalSite heroOnly privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:heroEdit?heroIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true)}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks}/>
+        <UniversalSite heroOnly fullHero privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:heroEdit?heroIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true)}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks}/>
       </div>}
+      {heroNavigation}
       {heroEdit&&owned&&heroIndex>=0&&<section className="border-b border-line p-4 sm:p-6" aria-label="Modifier le HERO"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-bold">Modifier la couverture</h2><Button size="sm" variant="outline" onClick={()=>setHeroEdit(false)}>Fermer</Button></div><fieldset disabled={saving}><SpaceEditor propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={heroIndex} onSelectIndex={setSelectedIndex}/></fieldset><Button className="mt-3" size="sm" loading={saving} onClick={saveVitrine}>Enregistrer le brouillon</Button></section>}
       {workspaceTools}
-      <section id="workspace-minisite" className="min-w-0 px-4 py-6 sm:px-6" aria-label="Ordinateur et mobile">
+      <section id="workspace-minisite" className="mx-auto max-w-[1500px] min-w-0 px-5 py-6 sm:px-8" aria-label="Ordinateur et mobile">
       <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine&&!vitrine.legacy_seed})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Mini-site · brouillon privé"/>
       {activeSpace&&loadedSpace===activeSpace.id&&<><WorkspaceDeviceCanvas desktop={canvas} mobile={canvas}/><div className="mt-6 grid gap-5 lg:grid-cols-2"><fieldset disabled={saving||!owned} className="min-w-0"><BlockStructure universe={activeSpace.universe} blocks={blocks} selected={selectedIndex} onSelect={setSelectedIndex} onChange={setBlocks}/></fieldset><fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex}/></fieldset></div>{owned&&<details className="mt-6 border border-line p-4"><summary className="cursor-pointer font-semibold">Publication et versions</summary><PublishPilot workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>{history.map(entry=><div key={entry.revision} className="mt-2 flex justify-between gap-2"><span>Version {entry.revision}</span><Button variant="outline" size="sm" disabled={saving||activeSpace.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</details>}</>}
       </section>

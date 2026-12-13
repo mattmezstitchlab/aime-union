@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState,type ReactNode} from 'react';
 import {X} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
@@ -20,7 +20,7 @@ import {Button,useToast} from './ui';
 import './workspace-tools.css';
 
 const colors:Record<string,string>={identity:'#a5b4fc',site:'#d8b4fe',time:'#93c5fd',booking:'#86efac',shop:'#6ee7b7',journal:'#c4b5fd',wedding:'#f9a8d4',relations:'#fda4af',one:'#67e8f9'};
-export default function SpaceHero({space,owned,refresh,requestedField}:{space:Space;data:SpacesPayload;owned:boolean;refresh:()=>Promise<void>;requestedField?:string}){
+export default function SpaceHero({space,owned,refresh,requestedField,heroNavigation}:{space:Space;data:SpacesPayload;heroNavigation?:ReactNode;owned:boolean;refresh:()=>Promise<void>;requestedField?:string}){
  const universe=UNIVERSES.find(u=>u.id===space.universe);
  const profession=PROFESSIONS.find(p=>p.id===(space.branding?.profession as {id?:string}|undefined)?.id);
  const tools=owned?relevantWorkshopTools(space.universe,profession).filter(t=>t.id!=='spaces'):[];
@@ -41,11 +41,11 @@ export default function SpaceHero({space,owned,refresh,requestedField}:{space:Sp
  const order=['site','time','booking','shop','relations','journal','wedding','one'];
  const orderedTools=[...tools].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
  const toolbox=<>
-  {owned&&<section aria-label="La boîte à outils" className="border-b border-line px-4 py-4 sm:px-6"><h2 className="text-2xl font-extrabold uppercase tracking-tight">La boîte à outils.</h2><div className="mt-3 grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">{orderedTools.map(t=><button type="button" key={t.id} aria-pressed={current.id===t.id} onClick={()=>select(current.id===t.id?'identity':t.id)} className={"min-w-0 rounded-md border p-3 text-left hover:bg-sand focus-visible:outline focus-visible:outline-2 "+(current.id===t.id?"border-ink bg-sand":"border-line")}><span className="block h-1 w-8" style={{background:colors[t.id]}}/><span className="mt-2 block text-sm font-bold">{t.label}</span><span className="mt-1 block text-xs text-muted">{t.description}</span></button>)}</div></section>}
+  {owned&&<section aria-label="La boîte à outils" className="mx-auto max-w-[1500px] border-b border-line px-5 py-5 sm:px-8"><h2 className="text-2xl font-extrabold uppercase tracking-tight">La boîte à outils.</h2><div className="mt-3 grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">{orderedTools.map(t=><button type="button" key={t.id} aria-pressed={current.id===t.id} onClick={()=>select(current.id===t.id?'identity':t.id)} className={"min-w-0 rounded-md border p-3 text-left hover:bg-sand focus-visible:outline focus-visible:outline-2 "+(current.id===t.id?"border-ink bg-sand":"border-line")}><span className="block h-1 w-8" style={{background:colors[t.id]}}/><span className="mt-2 block text-sm font-bold">{t.label}</span><span className="mt-1 block text-xs text-muted">{t.description}</span></button>)}</div></section>}
   {owned&&tools.filter(t=>t.id!=='site'&&visited.includes(t.id)).map(t=><div key={t.id} hidden={current.id!==t.id}><section className="workspace-instrument m-3 min-w-0 rounded-lg border border-line bg-white sm:m-5" aria-label={t.label}><header className="flex items-center justify-between gap-2 border-b border-line bg-sand px-4 py-3"><div className="flex min-w-0 items-center gap-2"><span className="h-3 w-3 shrink-0 rounded-full" style={{background:colors[t.id]}}/><h3 className="truncate text-base font-bold">{t.label}</h3></div><button type="button" aria-label="Fermer l’outil" onClick={()=>select("identity")} className="grid h-10 w-10 shrink-0 place-items-center rounded hover:bg-white"><X size={18}/></button></header><div className="workspace-instrument-body min-w-0 bg-white text-ink" data-workspace-native-tool={t.id}>{t.id==='time'?<PersonalAgenda workspaceMode/>:t.id==='booking'?<Booking workspaceMode/>:t.id==='shop'?<Shop workspaceMode/>:t.id==='journal'?<JournalStudio workspaceMode/>:t.id==='relations'?<Relations workspaceMode/>:t.id==='one'?<PlusStudio workspaceMode/>:t.id==='wedding'?<StudioProvider><Dashboard/></StudioProvider>:null}</div></section></div>)}
  </>;
- return <section aria-label="Atelier de l’espace" data-space-hero className="overflow-hidden rounded-xl border border-line bg-white">
-  {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p></div>}
+ return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
+  {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
   {owned&&<details className="p-5 sm:p-8" open><summary className="cursor-pointer text-sm font-semibold">Informations métier et réglages</summary><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
  </section>
 }
