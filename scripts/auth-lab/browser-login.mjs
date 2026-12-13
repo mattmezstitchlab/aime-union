@@ -76,6 +76,24 @@ try{
  await page.keyboard.press('Escape');
  await page.goto(origin+'/espaces?space='+a.id);await page.getByText('Cet espace n’est pas disponible dans votre compte.',{exact:true}).waitFor({state:'visible'});
  assert.equal(await page.getByText(a.title,{exact:true}).count(),0);
+ // Create a genuinely empty workspace through the actual authenticated UI.
+ await page.goto(origin+'/espaces');
+ await page.getByText(b.title,{exact:true}).first().waitFor({state:'visible'});
+ const newTitle='Atelier vierge '+randomUUID().slice(0,8);
+ await page.getByRole('button',{name:'Créer un espace',exact:true}).click();
+ await page.getByLabel('Nom de l’espace',{exact:true}).fill(newTitle);
+ await page.getByRole('button',{name:'Créer l’espace',exact:true}).click();
+ await page.getByText(newTitle,{exact:true}).first().waitFor({state:'visible'});
+ const result=await admin.from('workspaces').select('id,slug,owner_user_id,published').eq('title',newTitle).single();
+ assert.equal(result.error,null);assert.equal(result.data.published,false);
+ const original=await admin.from('workspaces').select('owner_user_id').eq('id',b.id).single();
+ assert.equal(original.error,null);assert.equal(result.data.owner_user_id,original.data.owner_user_id);
+ const publications=await admin.from('publications').select('id,content,visibility').eq('workspace_id',result.data.id);
+ assert.equal(publications.error,null);assert.deepEqual(publications.data,[]);
+ await page.goto(origin+'/apercu/'+result.data.slug);await page.getByText('Aperçu privé · Modèle vierge non enregistré · '+newTitle,{exact:true}).waitFor();
+ assert.doesNotMatch(await page.locator('body').innerText(),/Camille & Étienne|Domaine de la Verrerie|Prestation sur mesure|Simuler la demande/);
+ assert.equal((await fetch(origin+'/api/universe?workspace='+encodeURIComponent(result.data.slug))).status,404);
+ console.log('PASS real browser workspace creation: correct owner, no auto-seeded publications, blank private preview, public access denied');
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium sign-in, session reload, global sign-out, account switch, private search and workspace isolation');
  await context.close();

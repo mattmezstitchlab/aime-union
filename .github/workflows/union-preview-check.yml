@@ -66,3 +66,4 @@ jobs:
 
       - run: node --experimental-strip-types scripts/test-wedding-communication.mjs
       - run: node scripts/test-real-workspaces.mjs
+      - run: node scripts/test-active-reality.mjs

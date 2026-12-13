@@ -4,6 +4,8 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
+import {UNIVERSES} from '../api/_universes.js';
+import {PROFESSIONS} from '../src/lib/professionRegistry.ts';
 const toolDir=process.env.UNION_BROWSER_TOOLS;
 if(!toolDir)throw Error('Isolated Playwright directory required');
 const {chromium}=await import(pathToFileURL(join(toolDir,'node_modules/playwright/index.mjs')).href);
@@ -34,6 +36,19 @@ try{
   });
   await check(width+'px universe and wedding templates',async()=>{await visit('/univers/artiste/exemple');await overflow();await visit('/univers/mariage/exemple');await overflow();await page.screenshot({path:'quality-browser/mariage-'+width+'.png'})});
   await check(width+'px protected routes redirect',async()=>{for(const path of ['/espaces','/booking','/relations','/journal-studio','/design-system']){await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.waitForURL(origin+'/connexion');assert.equal(errors.length,0,errors.join('; '));await page.getByRole('button',{name:'Se connecter',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Se connecter',exact:true}).isEnabled(),false);assert.equal(await page.getByText('Mode démonstration',{exact:true}).count(),0);}await overflow()});
+  if(width===1440){
+   const forbidden=/Mode démonstration|Pré-remplir le compte démo|Simuler la demande|Essayer dans ONE|Exemple fictif|Camille & Étienne|Domaine de la Verrerie/;
+   async function verifyPublic(path,workshop){await visit(path);assert.doesNotMatch(await page.locator('body').innerText(),forbidden,path);assert.equal(await page.locator(workshop?'#atelier':'main').count()>0,true,path);await overflow()}
+   for(const u of UNIVERSES){
+    await check('univers '+u.id+' — landing + modèle vierge',async()=>{await verifyPublic(u.id==='mariage'?'/mariage':'/univers/'+u.id,true);await verifyPublic('/univers/'+u.id+'/exemple',false)});
+   }
+   for(const p of PROFESSIONS){
+    await check('métier '+p.id+' — landing + modèle vierge',async()=>{await verifyPublic('/metiers/'+p.id,true);await verifyPublic('/metiers/'+p.id+'/exemple',false)});
+   }
+   await check('Ancienne URL mariage redirigée vers le modèle vierge',async()=>{await visit('/site/demonstration');assert.equal(new URL(page.url()).pathname,'/univers/mariage/exemple');assert.doesNotMatch(await page.locator('body').innerText(),forbidden)});
+   const protectedPaths=['/espaces','/plus','/agenda-personnel','/relations','/booking','/shop','/design-system','/control','/journal-studio','/apercu/inconnu','/studio',...['editeur','invites','plan-de-table','planning','taches','budget','idees','communication','messages','prestataires','jour-j','reglages'].map(p=>'/studio/'+p),'/pro',...['agenda','mariages','demandes','missions','jour-j','documents','budget','messages','portfolio','espaces','mini-site','reglages'].map(p=>'/pro/'+p)];
+   for(const path of protectedPaths)await check('Protection '+path,async()=>{errors.length=0;await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.waitForURL(origin+'/connexion');await page.getByRole('button',{name:'Se connecter',exact:true}).waitFor();assert.doesNotMatch(await page.locator('body').innerText(),forbidden,path);assert.deepEqual(errors,[])});
+  }
   await context.close();
  }
 }finally{await browser?.close();server.kill();await mkdir('quality-browser',{recursive:true});await (await import('node:fs/promises')).writeFile('quality-browser/results.json',JSON.stringify(results,null,2))}
