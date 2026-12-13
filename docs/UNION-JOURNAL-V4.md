@@ -1,0 +1,2 @@
+# Journal V4 — visual direction and capability gating
+Keyword-based selection of bundled catalogue photographs, manual allowlisted override, style selector and subject-specific image prompt. Existing images are explicitly illustrative; no generated images or remote fetch. Private draft persistence includes visual settings. Owner-scoped capability endpoint exposes only boolean flags; AI button closed until configured. No live AI generation, published article or hosted database changes. Existing article examples not altered. Browser verification outstanding.

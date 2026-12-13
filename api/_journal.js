@@ -1,3 +1,4 @@
+import {visualSettings} from './_journal-visual.js';
 import {editorialSettings} from './_editorial.js';
 export const JOURNAL_KIND='journal-draft';
 const text=(v,max,required=false)=>{if(typeof v!=='string'||v.trim().length>max||(required&&!v.trim()))throw Error('Champ éditorial invalide.');return v.trim()};
@@ -6,7 +7,7 @@ export function validateJournal(raw){
  const context=text(raw.context,100,true);
  if(!/^(univers|metiers):[a-z0-9-]+$/.test(context))throw Error('Contexte invalide.');
  if(!['pratique','editorial','professionnel'].includes(raw.tone))throw Error('Ton invalide.');
- return {context,title:text(raw.title,160,true),notes:text(raw.notes??'',3000),tone:raw.tone,...editorialSettings(raw),body:text(raw.body,24000,true)};
+ return {context,title:text(raw.title,160,true),notes:text(raw.notes??'',3000),tone:raw.tone,...editorialSettings(raw),...visualSettings(raw),body:text(raw.body,24000,true)};
 }
 export function nextJournal(current,raw,expected){
  const previous=current?.revision??0;

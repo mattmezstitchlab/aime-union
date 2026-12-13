@@ -2,10 +2,13 @@ import {editorialInstructions,editorialQuality,LENGTHS} from './_editorial.js';
 import {HttpError} from './_permissions.js';
 import {rateLimit} from './_supabase.js';
 import {validateJournal} from './_journal.js';
+export function journalAiAvailable(user,env=process.env){
+ const allow=(env.UNION_JOURNAL_AI_USERS||'').split(',').map(s=>s.trim()).filter(Boolean);
+ return !!(user?.id&&user.is_anonymous!==true&&env.UNION_JOURNAL_AI_ENABLED==='true'&&env.OPENAI_API_KEY&&env.UNION_JOURNAL_AI_MODEL&&allow.includes(user.id));
+}
 export async function generateJournal({user,raw,env=process.env,fetcher=fetch,limiter=rateLimit}){
  // Closed by default; dedicated allowlist and explicit consent. Instance limits are not global quotas.
- const allow=(env.UNION_JOURNAL_AI_USERS||'').split(',').map(s=>s.trim()).filter(Boolean);
- if(env.UNION_JOURNAL_AI_ENABLED!=='true'||!env.OPENAI_API_KEY||!env.UNION_JOURNAL_AI_MODEL||!allow.includes(user.id))throw new HttpError(503,'Génération IA non activée pour ce compte.');
+ if(!journalAiAvailable(user,env))throw new HttpError(503,'Génération IA non activée pour ce compte.');
  if(raw.consent!==true)throw new HttpError(400,'Autorisation d’envoi du sujet requise.');
  let a;try{a=validateJournal({...raw,body:'Brouillon à générer'});}catch(e){throw new HttpError(400,e.message)}
  if(!limiter('journal-ai:'+user.id,3,60000).allowed)throw new HttpError(429,'Limite de génération atteinte.');
