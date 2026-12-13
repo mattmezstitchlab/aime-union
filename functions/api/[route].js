@@ -83,7 +83,6 @@ export async function onRequest(context) {
         query: Object.fromEntries(url.searchParams.entries()),
         headers: Object.fromEntries(request.headers.entries()),
         body,
-        runtimeEnv: context.env,
       },
       response,
     );

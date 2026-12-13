@@ -1,7 +1,11 @@
-import assert from 'node:assert/strict';import {nextJournal,derivatives} from '../api/_journal.js';import {generateJournal} from '../api/_journal-ai.js';
+import assert from 'node:assert/strict';import {nextJournal,derivatives} from '../api/_journal.js';import {handleJournal} from '../api/_journal-handler.js';
 const raw={context:'metiers:musicien',title:'Musique live',notes:'Sujet',tone:'pratique',body:'Un article.\n\nDeuxième paragraphe.'};
 const a=nextJournal(null,raw,0);assert.equal(a.revision,1);assert.equal(nextJournal(a,raw,1).revision,2);assert.throws(()=>nextJournal(a,raw,0));assert.throws(()=>nextJournal(null,{...raw,context:'bad'},0));assert.ok(derivatives(raw).instagram.includes('Musique live'));assert.ok(derivatives({...raw,body:'x'.repeat(1000)}).seoDescription.length<=155);
-let calls=0;const user={id:'owner'},env={UNION_JOURNAL_AI_ENABLED:'true',OPENAI_API_KEY:'synthetic',UNION_JOURNAL_AI_MODEL:'test-model',UNION_JOURNAL_AI_USERS:'owner'};
-const fetcher=async(url,opts)=>{calls++;assert.equal(url,'https://api.openai.com/v1/responses');assert.equal(JSON.parse(opts.body).store,false);return {ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:Array.from({length:12},(_,i)=>'Section '+i+' : La musique live accompagne des moments différents de la réception, en accord avec les attentes exprimées par le couple et avec les autres intervenants.').join('\n\n')}]}]})}};
-const args={user,raw:{...raw,consent:true},env,fetcher,limiter:()=>({allowed:true})};
-await assert.rejects(generateJournal({...args,env:{}}),e=>e.status===503);await assert.rejects(generateJournal({...args,raw}),e=>e.status===400);await assert.rejects(generateJournal({...args,user:{id:'other'}}),e=>e.status===503);assert.equal(calls,0);assert.ok((await generateJournal(args)).body.includes('Section 11'));assert.equal(calls,1);console.log('PASS draft revisions, live excerpts, AI gating and mock response');
+
+// Old clients cannot trigger paid generation, even with synthetic credentials supplied.
+const chain={select(){return this},eq(){return this},async limit(){return {data:[{id:1}],error:null}}};
+const db={from(){return chain}},user={id:'owner'},res={setHeader(){},status(){return this},json(p){this.payload=p;return this}};
+await assert.rejects(handleJournal({db,user,res,body:{action:'journal-draft',operation:'generate',workspace_id:1,article:raw},env:{UNION_JOURNAL_AI_ENABLED:'true',OPENAI_API_KEY:'synthetic',UNION_JOURNAL_AI_USERS:'owner'}}),e=>e.status===410);
+await handleJournal({db,user,res,body:{action:'journal-draft',operation:'capabilities',workspace_id:1}});
+assert.deepEqual(res.payload,{ai:false,status:'removed',imageGeneration:false,publish:false});
+console.log('PASS drafts, synchronized excerpts and paid generation removed');
