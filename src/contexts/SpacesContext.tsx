@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {DATA_CHANGED} from '../lib/capsuleEvents';
 import { apiGet, apiSend } from '../lib/api';
 import {useAuth} from './AuthContext';
 
@@ -106,6 +107,8 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(()=>{const changed=()=>{void refresh()};window.addEventListener(DATA_CHANGED,changed);return()=>window.removeEventListener(DATA_CHANGED,changed)},[refresh]);
 
   const setActiveSpace = useCallback((id: number) => {
     setActiveId(id);

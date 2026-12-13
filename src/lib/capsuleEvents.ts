@@ -1,0 +1,3 @@
+export const SOUTH_OPEN='union:south-open';
+export const NORTH_OPEN='union:north-open';
+export const DATA_CHANGED='union:data-changed';

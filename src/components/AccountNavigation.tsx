@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,Shoppi
 import {useAuth} from '../contexts/AuthContext';
 import {apiGet} from '../lib/api';
 import {relevantWorkshopTools,workshopPath} from '../lib/workshopRegistry';
+import {SOUTH_OPEN,NORTH_OPEN} from '../lib/capsuleEvents';
 import CapsuleAgenda from './CapsuleAgenda';
 import {CAPSULE_CONTEXT_EVENT,type CapsuleSummary} from '../lib/capsuleContext';
 import type {SpacesPayload} from '../contexts/SpacesContext';
@@ -21,6 +22,8 @@ function Capsule(){
  const {user,signOut}=useAuth();const [signingOut,setSigningOut]=useState(false),[signOutError,setSignOutError]=useState('');
  async function leave(){if(signingOut)return;setSigningOut(true);setSignOutError('');try{await signOut();navigate('/connexion',{replace:true})}catch{setSignOutError('Déconnexion impossible. Réessayez.');setSigningOut(false)}}
  const [open,setOpen]=useState(false),[search,setSearch]=useState('');
+ useEffect(()=>{const closeSouth=()=>{setOpen(false);setSearch('')};window.addEventListener(SOUTH_OPEN,closeSouth);return()=>window.removeEventListener(SOUTH_OPEN,closeSouth)},[]);
+ useEffect(()=>{if(open)window.dispatchEvent(new Event(NORTH_OPEN))},[open]);
  const [snapshot,setSnapshot]=useState<SpacesPayload|null>(null);
  const [liveContext,setLiveContext]=useState<CapsuleSummary|null>(null);
  useEffect(()=>{const receive=(e:Event)=>setLiveContext((e as CustomEvent<CapsuleSummary|null>).detail);window.addEventListener(CAPSULE_CONTEXT_EVENT,receive);return()=>window.removeEventListener(CAPSULE_CONTEXT_EVENT,receive)},[]);
