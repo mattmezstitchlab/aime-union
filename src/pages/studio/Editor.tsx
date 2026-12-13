@@ -7,7 +7,6 @@ import {
   ImagePlus,
   Monitor,
   Palette,
-  Save,
   Smartphone,
   Trash2,
   Type,
@@ -19,6 +18,8 @@ import { BODY_FONTS, DISPLAY_FONTS, THEMES, getTheme } from '../../lib/themes';
 import SiteRenderer from '../../components/SiteRenderer';
 import ContentEditor from '../../components/ContentEditor';
 import { Badge, Button, Input, Select, useToast } from '../../components/ui';
+import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
+import {draftState} from '../../lib/editorState';
 
 type Tab = 'contenu' | 'theme' | 'medias';
 
@@ -30,6 +31,7 @@ export default function Editor() {
   const [tab, setTab] = useState<Tab>('contenu');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [saving, setSaving] = useState(false);
+  const [themeSaving,setThemeSaving]=useState(false);
   const [uploading, setUploading] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -61,6 +63,8 @@ export default function Editor() {
     return () => observer.disconnect();
   }, [device, draft, bundle]);
 
+  const sectionDirty=!!bundle&&draft.some(section=>JSON.stringify(bundle.sections.find(o=>o.id===section.id))!==JSON.stringify(section));
+  useDraftGuard(sectionDirty);
   if (!bundle || !wedding) return null;
 
   const updateSelected = (patch: Partial<Section>) => {
@@ -80,7 +84,7 @@ export default function Editor() {
   };
 
   const save = async () => {
-    if (!bundle) return;
+    if (!bundle||saving||themeSaving||uploading) return;
     const dirty = draft.filter((section) => {
       const original = bundle.sections.find((o) => o.id === section.id);
       return original ? JSON.stringify(original) !== JSON.stringify(section) : true;
@@ -114,6 +118,8 @@ export default function Editor() {
   };
 
   const saveTheme = async (patch: Partial<typeof wedding>) => {
+    if(sectionDirty||saving||themeSaving){toast('Enregistrez d’abord les modifications des sections.','info');return;}
+    setThemeSaving(true);
     try {
       await apiSend('/api/studio', 'PUT', {
         resource: 'wedding',
@@ -125,7 +131,7 @@ export default function Editor() {
       toast('Thème mis à jour.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Mise à jour impossible.', 'error');
-    }
+    } finally {setThemeSaving(false);}
   };
 
   const uploadTo = async (file: File | undefined, apply: (url: string) => void) => {
@@ -147,6 +153,8 @@ export default function Editor() {
 
   return (
     <div className="space-y-5">
+      <EditorToolbar title="Mini-site mariage" state={draftState({busy:saving||themeSaving,dirty:sectionDirty,saved:true})} onSave={save} canSave={sectionDirty&&!uploading&&!themeSaving} description="Sections : sauvegarde volontaire. Thème : enregistrement direct."/>
+      {sectionDirty&&<p role="status" className="text-xs text-muted">Enregistrez les sections avant de modifier le thème ou la couverture.</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {(['contenu', 'theme', 'medias'] as Tab[]).map((item) => (
@@ -183,13 +191,11 @@ export default function Editor() {
               <Smartphone size={15} />
             </button>
           </div>
-          <Button onClick={save} loading={saving} icon={<Save size={15} />}>
-            Enregistrer
-          </Button>
+
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[260px_minmax(0,1fr)_360px]">
+      <fieldset disabled={saving||themeSaving||uploading} className="min-w-0 grid gap-5 xl:grid-cols-[260px_minmax(0,1fr)_360px]">
         {/* Liste des sections */}
         <aside className="order-2 xl:order-1">
           <div className="rounded-none border border-line bg-white">
@@ -316,6 +322,7 @@ export default function Editor() {
                     {THEMES.map((theme) => (
                       <button
                         key={theme.id}
+                        disabled={sectionDirty}
                         onClick={() => saveTheme({ theme: theme.id })}
                         className={`overflow-hidden rounded-none border text-left transition-all ${
                           wedding.theme === theme.id ? 'border-clay ring-1 ring-clay' : 'border-line hover:border-clay/60'
@@ -339,11 +346,13 @@ export default function Editor() {
                     <div className="flex items-center gap-3">
                       <input
                         type="color"
+                        disabled={sectionDirty}
                         value={wedding.accent || getTheme(wedding.theme).accent}
                         onChange={(e) => saveTheme({ accent: e.target.value })}
                         className="h-10 w-14 cursor-pointer rounded-none border border-line bg-white p-1"
                       />
                       <Input
+                        disabled={sectionDirty}
                         value={wedding.accent || ''}
                         onChange={(e) => saveTheme({ accent: e.target.value })}
                         className="font-mono text-xs"
@@ -356,7 +365,8 @@ export default function Editor() {
                       Police des titres
                     </span>
                     <Select
-                      value={wedding.display_font || getTheme(wedding.theme).display}
+                      disabled={sectionDirty}
+                        value={wedding.display_font || getTheme(wedding.theme).display}
                       onChange={(e) => saveTheme({ display_font: e.target.value })}
                     >
                       {DISPLAY_FONTS.map((font) => (
@@ -372,7 +382,8 @@ export default function Editor() {
                       Police du texte
                     </span>
                     <Select
-                      value={wedding.body_font || getTheme(wedding.theme).body}
+                      disabled={sectionDirty}
+                        value={wedding.body_font || getTheme(wedding.theme).body}
                       onChange={(e) => saveTheme({ body_font: e.target.value })}
                     >
                       {BODY_FONTS.map((font) => (
@@ -407,11 +418,13 @@ export default function Editor() {
                         type="file"
                         accept="image/*"
                         className="hidden"
+                        disabled={sectionDirty}
                         onChange={(e) => uploadTo(e.target.files?.[0], (url) => saveTheme({ hero_image: url }))}
                       />
                     </label>
                     <Input
-                      value={wedding.hero_image || ''}
+                      disabled={sectionDirty}
+                        value={wedding.hero_image || ''}
                       onChange={(e) => saveTheme({ hero_image: e.target.value })}
                       placeholder="/images/hero.jpg"
                       className="flex-1"
@@ -488,7 +501,7 @@ export default function Editor() {
             </p>
           </div>
         </aside>
-      </div>
+      </fieldset>
     </div>
   );
 }
