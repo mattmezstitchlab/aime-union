@@ -1,0 +1,2 @@
+# PORTAL EDIT V1
+Fix stale portal state on menu close (public browser recipe previously failed reopening menu). Existing agenda update endpoint reused by QuickAgenda. Edit buttons only for private manual/intake-manual non-project entries in owned spaces or personal calendar. Linked intake space immutable. No deletion introduced. Shared client eligibility predicate; server authorization unchanged. V3 build passed, V2 local Auth passed; latest tests pending.

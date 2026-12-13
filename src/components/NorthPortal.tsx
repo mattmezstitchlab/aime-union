@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
-import type {SpacesPayload} from '../contexts/SpacesContext';
+import type {SpacesPayload,PersonalAgendaEntry} from '../contexts/SpacesContext';
 import type {PortalRequest} from '../lib/toolPortal';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import ProfessionDetails from './ProfessionDetails';
@@ -9,9 +9,9 @@ import QuickOffer from './QuickOffer';
 import QuickResource from './QuickResource';
 import CapsuleAgenda from './CapsuleAgenda';
 export default function NorthPortal({request,snapshot,state,authenticated,refresh,close,onBusy}:{request:PortalRequest;snapshot:SpacesPayload|null;state:string;authenticated:boolean;refresh:()=>Promise<void>;close:()=>void;onBusy:(v:boolean)=>void}){
- const [chosen,setChosen]=useState(request.space||''),[creating,setCreating]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [chosen,setChosen]=useState(request.space||''),[creating,setCreating]=useState(false),[editing,setEditing]=useState<PersonalAgendaEntry|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const busyChange=(v:boolean)=>{setBusy(v);onBusy(v)};
- const saved=()=>{setCreating(false);setNotice('Enregistré dans votre espace privé.');void refresh().catch(()=>setNotice('Enregistrement effectué. Actualisation indisponible.'))};
+ const saved=()=>{setCreating(false);setEditing(null);setNotice('Enregistré dans votre espace privé.');void refresh().catch(()=>setNotice('Enregistrement effectué. Actualisation indisponible.'))};
  const profession=PROFESSIONS.find(p=>p.id===request.profession);
  const validField=profession?.fields.find(k=>k===request.field);
  const owned=snapshot?.workspaces||[];
@@ -19,7 +19,7 @@ export default function NorthPortal({request,snapshot,state,authenticated,refres
  const selected=matching.find(s=>String(s.id)===chosen)||(matching.length===1?matching[0]:undefined);
  if(!authenticated)return <section className="mt-4"><p className="text-sm">Connectez-vous pour utiliser cet outil avec vos données personnelles.</p><Link className="mt-3 inline-block rounded-full bg-ink px-4 py-3 text-sm text-white" to={'/connexion?next='+encodeURIComponent(request.path)}>Connexion</Link></section>;
  if(state!=='ready'||!snapshot)return <p role="status" className="mt-4 text-sm">{state==='error'?'Données indisponibles.':'Chargement…'}</p>;
- if(request.kind==='agenda')return <><CapsuleAgenda authenticated state={state} snapshot={request.space||request.profession?{...snapshot,agenda:snapshot.agenda?.filter(a=>matching.some(s=>s.id===a.workspace_id))}:snapshot} onClose={close}/><button type="button" disabled={busy||!!snapshot.agendaError||!Array.isArray(snapshot.agenda)||((!!request.space||!!request.profession)&&!matching.length)} className="mt-3 min-h-11 rounded-full bg-ink px-4 text-sm text-white disabled:opacity-40" onClick={()=>{setCreating(v=>!v);setNotice('')}}>{creating?'Annuler':'Nouveau rendez-vous'}</button>{creating&&<QuickAgenda spaces={matching} active={selected} personal={!request.space&&!request.profession} onBusy={busyChange} onSaved={saved}/>}{notice&&<p role="status" className="mt-2 text-sm">{notice}</p>}</>;
+ if(request.kind==='agenda')return <><CapsuleAgenda authenticated state={state} snapshot={request.space||request.profession?{...snapshot,agenda:snapshot.agenda?.filter(a=>matching.some(s=>s.id===a.workspace_id))}:snapshot} onClose={close} busy={busy} onEdit={row=>{setEditing(row);setCreating(true);setNotice('')}}/><button type="button" disabled={busy||!!snapshot.agendaError||!Array.isArray(snapshot.agenda)||((!!request.space||!!request.profession)&&!matching.length)} className="mt-3 min-h-11 rounded-full bg-ink px-4 text-sm text-white disabled:opacity-40" onClick={()=>{setEditing(null);setCreating(v=>!v);setNotice('')}}>{creating?'Annuler':'Nouveau rendez-vous'}</button>{creating&&<QuickAgenda key={editing?.id||'new'} entry={editing||undefined} spaces={matching} active={selected} personal={!request.space&&!request.profession} onBusy={busyChange} onSaved={saved}/>}{notice&&<p role="status" className="mt-2 text-sm">{notice}</p>}</>;
  if(request.kind==='relations')return <section className="mt-4 space-y-3"><h3 className="text-lg font-bold">Relations</h3><p className="text-sm">Vue globale de votre compte.</p><div className="grid grid-cols-2 gap-2">{[[snapshot.relations.length,'Relations'],[snapshot.pendingRelations.length,'Demandes en attente']].map(([n,label])=><div key={label} className="bg-sand p-3"><p className="text-xl font-bold">{n}</p><p className="text-xs">{label}</p></div>)}</div><Link to="/relations" className="text-sm underline">Gérer mes relations</Link></section>;
  if(request.kind==='site')return <section className="mt-4 space-y-3"><h3 className="text-lg font-bold">Mes vitrines</h3>{matching.map(s=><div key={s.id} className="border-b border-line py-3"><p className="font-bold">{s.title}</p><p className="text-xs text-muted">{snapshot.publications.some(p=>p.workspace_id===s.id&&p.kind==='site')?'Vitrine enregistrée':'Aucun contenu de vitrine enregistré'}</p><div className="mt-2 flex gap-3"><Link to={'/apercu/'+encodeURIComponent(s.slug)} className="text-xs underline">Aperçu privé</Link><Link to={'/pro/mini-site?space='+s.id} className="text-xs underline">Éditer</Link></div></div>)}{!matching.length&&<p>Aucun espace correspondant.</p>}<Link to="/espaces" className="text-sm underline">Gérer mes espaces</Link></section>;
  const pubs=(snapshot.publications||[]).filter(p=>matching.some(s=>s.id===p.workspace_id)&&(!chosen||String(p.workspace_id)===chosen)&&p.visibility==='private'&&p.kind===(request.kind==='offers'?'booking-offer':'shop-resource'));

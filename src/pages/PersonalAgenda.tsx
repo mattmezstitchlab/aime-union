@@ -1,3 +1,4 @@
+import {canEditAgenda} from '../lib/agendaEdit';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function PersonalAgenda() {
   const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter) as IntakeRecord[];
   const requests=intakeRecords(data?.publications||[],owned.map(s=>s.id)) as IntakeRecord[];
   const linkedRequest=(row:PersonalAgendaEntry)=>linkedAgendaRequest(row,requests);
-  const editable = (row: PersonalAgendaEntry) => ['manual','intake-manual'].includes(row.source) && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
+  const editable = (row: PersonalAgendaEntry) => canEditAgenda(row,owned);
   const openNew = () => {
     setIssue('');
     setDraft({id:null,title:'',workspace:filter === 'personal' ? '' : filter !== 'all' ? filter : owned.some(x => x.id === activeSpace?.id) ? String(activeSpace?.id) : '',start:'',end:'',location:''});

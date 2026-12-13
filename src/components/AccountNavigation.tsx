@@ -43,11 +43,11 @@ function Capsule(){
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
  let stored:string|null=null;try{stored=safeSpace(window.localStorage.getItem('union.active-space'))}catch{/* stockage indisponible */}
  const space=safeSpace(new URLSearchParams(location.search).get('space'))||stored;
- function close(){if(busyRef.current)return;setOpen(false);setSearch('');toggle.current?.focus()}
+ function close(){if(busyRef.current)return;setOpen(false);setPortal(null);setSearch('');(portalOrigin.current?.isConnected?portalOrigin.current:toggle.current)?.focus({preventScroll:true});portalOrigin.current=null}
  useEffect(()=>{
   if(!open)return;
-  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!busyRef.current){setOpen(false);setSearch('');toggle.current?.focus()}};
-  const outside=(event:PointerEvent)=>{if(!busyRef.current&&root.current&&!root.current.contains(event.target as Node)){setOpen(false);setSearch('')}};
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!busyRef.current){close()}};
+  const outside=(event:PointerEvent)=>{if(!busyRef.current&&root.current&&!root.current.contains(event.target as Node)){setOpen(false);setPortal(null);setSearch('')}};
   document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
   return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside)};
  },[open]);
@@ -62,7 +62,7 @@ function Capsule(){
  const localContext=(isStudio||isPro)?liveContext:null;
  const contextTitle=localContext?.title||profession?.label||universe?.label||(isStudio?'Mariage':active?.title||'Mon atelier');
  const contextLinks=localContext?localContext.links.map(e=>[e.label,e.to]):isStudio?studioLinks:isPro?(activeConfig?.workshop||[]).filter(e=>!['/pro/mariages','/pro/demandes','/pro/jour-j'].includes(e.route)||active?.universe==='mariage').map(e=>[e.label,e.route]):pageLinks;
- useEffect(()=>{setOpen(false);setSearch('');setTab(isHome||isProduct||isStudio||isPro?'context':'universe')},[location.pathname]);
+ useEffect(()=>{setOpen(false);setPortal(null);setSearch('');setTab(isHome||isProduct||isStudio||isPro?'context':'universe')},[location.pathname]);
  const searching=!!search.trim();
  const items=[...(user?instruments:[]),...ownedSpaceSearch(owned,UNIVERSES),...catalog];
  const results=groups.map(g=>({...g,items:searching?rankSearch(items.filter(i=>i.group===g.id),search,6):[]}));
@@ -75,7 +75,7 @@ function Capsule(){
    <button type="button" aria-label="Revenir à la page précédente" onClick={()=>backTarget(window.history.state?.idx)==='history'?navigate(-1):navigate(user?'/espaces':'/')} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><ArrowLeft size={19}/></button>
    <Link to="/" className={(isHome?"shrink-0 text-[.8rem] sm:text-[1.05rem] ":"min-w-0 flex-1 lg:flex-none text-[1.05rem] ")+"truncate px-1 font-extrabold tracking-tight sm:px-2"}>AIME®</Link>
    {isHome?<div className="flex min-w-0 flex-1 justify-center"><div role="group" aria-label="Échelle PULSE" className="flex min-w-0 items-center rounded-full p-0.5">{([["universes","Univers"],["professions","Métiers"]] as const).map(([m,label])=><button type="button" key={m} aria-pressed={heroMode===m} onClick={()=>setHeroMode(m)} className={"min-h-11 rounded-full px-2 text-[11px] font-bold sm:px-4 sm:text-sm "+(heroMode===m?"bg-white text-ink":"text-white hover:bg-white/10")}>{label}</button>)}</div></div>:<div className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">{pageLinks.map(([label,to])=>to.startsWith("#")?<a key={to} href={to} className="whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold hover:bg-white/10">{label}</a>:<Link key={to} to={to} className="whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold hover:bg-white/10">{label}</Link>)}{(isPro||isStudio)&&<button type="button" onClick={()=>{setTab("context");setOpen(true)}} className="truncate rounded-full px-3 py-2 text-sm font-bold hover:bg-white/10">{contextTitle} ▾</button>}{!pageLinks.length&&!isPro&&!isStudio&&<><Link to="/univers" className="px-3 text-xs">Univers</Link><Link to="/metiers" className="px-3 text-xs">Métiers</Link></>}</div>}
-   {user&&<button type="button" aria-label="Ouvrir mon agenda rapide" aria-expanded={open&&tab==="agenda"} onClick={()=>{setSearch("");setTab("agenda");setOpen(!(open&&tab==="agenda"))}} className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10"><CalendarDays size={18}/></button>}
+   {user&&<button type="button" aria-label="Ouvrir mon agenda rapide" aria-expanded={open&&tab==="agenda"} onClick={()=>{setSearch("");setPortal(null);setTab("agenda");setOpen(!(open&&tab==="agenda"))}} className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10"><CalendarDays size={18}/></button>}
    <button type="button" aria-label="Rechercher dans UNION" aria-expanded={open} aria-controls="union-capsule-menu" onClick={()=>{setOpen(true);requestAnimationFrame(()=>field.current?.focus())}} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10"><Search size={18}/></button>
    <Link to={user?"/espaces":"/connexion?next=%2Fespaces"} className="hidden h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black sm:flex">{user?"Mes espaces":"Connexion"} <ArrowUpRight size={15}/></Link>
    <button ref={toggle} type="button" aria-label={open?"Fermer":"Menu"} aria-expanded={open} aria-controls="union-capsule-menu" onClick={()=>{if(open)close();else{setOpen(true);requestAnimationFrame(()=>field.current?.focus())}}} className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 px-3 text-sm font-semibold hover:bg-white/10 sm:px-4">{open?<X size={18}/>:<Menu size={18}/>}<span className={isHome?"hidden sm:inline":""}>{open?'Fermer':'Menu'}</span></button>
