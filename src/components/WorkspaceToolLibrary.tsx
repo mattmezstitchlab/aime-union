@@ -1,11 +1,11 @@
 import {useState} from 'react';
-import {Search,Plus,ArrowRight,LayoutGrid,CalendarDays,ShoppingBag,Users,BookOpen,Globe,Heart,Layers} from 'lucide-react';
+import {Search,Plus,ArrowRight,LayoutGrid,CalendarDays,ShoppingBag,Users,BookOpen,Globe,Heart,Layers,Music2,MessageCircle,Wallet} from 'lucide-react';
 import {useAccess} from './AccessPreferences';
 import {useSpaces} from '../contexts/SpacesContext';
 import {UNIVERSES,ENGINE_INSTRUMENTS} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import {WORKSHOP_TOOLS,relevantWorkshopTools,workspaceTools} from '../lib/workshopRegistry';
-import {WORKSPACE_COMMAND} from '../lib/capsuleEvents';
+import {WORKSPACE_COMMAND,PULSE_OPEN} from '../lib/capsuleEvents';
 import {Button,Select} from './ui';
 import {normalizeSearch as normalize} from '../lib/searchRegistry';
 export default function WorkspaceToolLibrary({onOpen}:{onOpen:()=>void}){
@@ -31,7 +31,9 @@ export default function WorkspaceToolLibrary({onOpen}:{onOpen:()=>void}){
  }
  function open(id:string){window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'tool:'+id}));onOpen()}
  return <div className="space-y-4">
- <p className="text-sm text-muted">Ouvrez un outil de cet espace ou ajoutez-en un selon vos besoins.</p>
+ <p className="text-sm text-muted">Retrouvez vos instruments quotidiens et les outils de cet espace.</p>
+ <section aria-label="Activité quotidienne"><h3 className="mb-3 text-base font-semibold">Mon activité</h3><div className="union-mega-grid">{([{id:'time',label:'Temps',description:'Agenda, occupation et rendez-vous.',Icon:CalendarDays},{id:'music',label:'Musique',description:'Lecteur et forme d’onde audio.',Icon:Music2},{id:'messages',label:'Messages',description:'Échanges de vos équipes mariage.',Icon:MessageCircle},{id:'budget',label:'Budget',description:'Dépenses et honoraires renseignés.',Icon:Wallet}] as const).map(({id,label,description,Icon})=><button type="button" key={id} className="union-mega-tile" onClick={()=>{onOpen();window.dispatchEvent(new CustomEvent(PULSE_OPEN,{detail:id}))}}><span className="union-mega-icon"><Icon size={22}/></span><span className="union-mega-copy"><strong>{label}</strong><span>{description}</span></span></button>)}</div></section>
+ <h3 className="text-base font-semibold">Outils de cet espace</h3>
  {!space&&<p className="text-xs text-muted">Créez un espace pour activer des instruments.</p>}
  <label className="flex items-center gap-2 rounded-md border border-line p-3"><Search size={16}/><input aria-label="Rechercher un outil" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Agenda, souvenirs, budget…" className="min-w-0 flex-1 bg-transparent text-base outline-none"/></label>
  <details className="text-sm"><summary className="min-h-11 cursor-pointer py-2 font-semibold">Filtres · Univers et métiers</summary><div className="mt-2 grid gap-2"><Select aria-label="Univers" value={universe} onChange={e=>{setUniverse(e.target.value);setProfession('')}}><option value="">Tous les univers</option>{UNIVERSES.map(u=><option key={u.id} value={u.id}>{u.label}</option>)}</Select><Select aria-label="Métier" value={profession} onChange={e=>setProfession(e.target.value)}><option value="">Tous les métiers</option>{PROFESSIONS.filter(p=>!universe||p.universe===universe).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</Select></div></details>

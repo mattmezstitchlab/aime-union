@@ -60,3 +60,11 @@ html.aime-access-contrast :is(button,a,input,select,textarea,summary):focus-visi
 @media(max-width:850px){.aime-pulse-dock-modes{display:none}.aime-pulse-collapse{display:none}.aime-pulse-trigger>svg:not(:first-child){width:56px}}
 @media(max-width:450px){.aime-pulse-trigger{gap:4px;padding:0 4px}.aime-pulse-trigger>svg:not(:first-child),.aime-pulse-dock-label{display:none}.aime-union-commands{padding-left:4px;gap:1px}.aime-union-commands button{min-width:44px;padding:4px 7px;flex-direction:column;gap:2px;font-size:11px}.aime-pulse-controls{gap:3px;padding:5px}}
 @media print{.aime-pulse-dock{display:none}}
+
+/* AI + ME is the only persistent bottom navigation. */
+.union-minimal-controls{padding:5px 7px;gap:0;background:#0d0d0d}
+.union-minimal-controls .aime-union-commands{border:0;padding:0;gap:8px}
+.union-minimal-controls .aime-union-commands button{min-width:76px;min-height:48px;flex-direction:row;font-size:15px;gap:8px;padding:0 16px}
+.union-minimal-controls .aime-union-commands button:nth-child(2){min-width:48px;width:48px;padding:0;font-size:28px;font-weight:400;background:#fff;color:#111}
+.union-minimal-controls .aime-union-commands button:nth-child(2)[aria-expanded=true]{background:#e8dfff}
+@media(max-width:450px){.union-minimal-controls .aime-union-commands button{min-width:64px;padding:0 12px}.union-minimal-controls .aime-union-commands button:nth-child(2){min-width:48px;padding:0}}

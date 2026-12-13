@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
-import {Activity,CalendarDays,Music2,MessageCircle,Wallet,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,X,RefreshCw,LayoutGrid,Plus,UserRound} from 'lucide-react';
+import {CalendarDays,Music2,MessageCircle,Wallet,ChevronLeft,ChevronRight,X,RefreshCw,LayoutGrid,Plus,UserRound} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useSpaces} from '../contexts/SpacesContext';
 import {dayPulse,pulseDraftStart} from '../lib/pulseTime';
@@ -18,7 +18,7 @@ const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),
 const clock=(iso:string|null)=>iso?new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Fin non renseignée';
 export default function PulseDock(){
  const {user}=useAuth();const location=useLocation(),navigate=useNavigate();const {prefs}=useAccess();const {data,loading,error,refresh,activeSpace}=useSpaces();
- const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[minute,setMinute]=useState(540),[audio,setAudio]=useState<AudioSource|null>(null),[audioPeaks,setAudioPeaks]=useState<number[]>([]),[now,setNow]=useState(()=>new Date());
+ const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[minute,setMinute]=useState(540),[audio,setAudio]=useState<AudioSource|null>(null),[now,setNow]=useState(()=>new Date());
  const [workspacePanel,setWorkspacePanel]=useState<string|null>(null);
  useEffect(()=>{const sync=(e:Event)=>{const value=(e as CustomEvent<string|null>).detail;setWorkspacePanel(value);if(value)setOpen(false)};window.addEventListener(WORKSPACE_PANEL_STATE,sync);return()=>window.removeEventListener(WORKSPACE_PANEL_STATE,sync)},[]);
  function showPulse(next?:Mode){window.dispatchEvent(new Event(SOUTH_OPEN));window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close'}));if(next)setMode(next);setOpen(true)}
@@ -36,7 +36,7 @@ export default function PulseDock(){
  const pulse=dayPulse(date,rows);
  const bars=pulse.bars.map(b=>({h:b.count?Math.min(48,12+b.count*12):b.unknown?12:2,color:b.unknown?'#a56b20':b.count?'#8056d6':'#b7b7c1'}));
  const draftStart=pulseDraftStart(date,minute);const picked=draftStart?Date.parse(draftStart):NaN;const selectedBar=pulse.bars.find(b=>picked>=b.start&&picked<b.end);
- const dockBars=mode==='music'&&audioPeaks.length?audioPeaks.map(v=>({h:Math.max(2,v*48),color:'#b69aff'})):mode==='time'&&available?bars.map(b=>({...b,color:b.color==='#a56b20'?'#e7b46b':b.h>2?'#b69aff':'#777786'})):[];
+ 
  const detail=rows.find(r=>r.id===selected),current=modes.find(m=>m.id===mode)!;
  const today=date===dateKey(now),position=today?Math.max(0,Math.min(100,(+now-+start)/span*100)):null;
  function changeDate(value:string){if(value){try{dayPulse(value,[]);setDate(value);setSelected(null)}catch{}}}
@@ -47,7 +47,7 @@ export default function PulseDock(){
  return <div data-union-chrome data-aime-pulse className={'aime-pulse-dock '+(open?'expanded':'')}>
  <section id="aime-pulse-panel" aria-label="PULSE" hidden={!open} className="aime-pulse-body">
  <header className="aime-pulse-header"><div><p className="aime-pulse-kicker">PULSE · {today&&mode==='time'?'Aujourd’hui':'Mon activité'}</p><h2><current.Icon size={24} aria-hidden="true"/>{current.label}</h2><p>{current.description}</p></div><button type="button" className="aime-pulse-icon" onClick={close} aria-label="Fermer PULSE"><X size={21}/></button></header>
- <div role="group" aria-label="Modes PULSE" className="aime-pulse-tabs">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={18}/><span>{label}</span></button>)}</div>
+ <button type="button" className="aime-pulse-link mb-3" onClick={()=>workspaceCommand('ai')}>← Tous les outils AI</button><div role="group" aria-label="Modes PULSE" className="aime-pulse-tabs">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={18}/><span>{label}</span></button>)}</div>
  {mode==='time'&&<div className="space-y-4">
  <div className="aime-pulse-date"><button type="button" className="aime-pulse-icon" aria-label="Jour précédent" onClick={()=>step(-1)}><ChevronLeft size={20}/></button><input aria-label="Date de la journée" type="date" value={date} onChange={e=>changeDate(e.target.value)}/><button type="button" className="aime-pulse-icon" aria-label="Jour suivant" onClick={()=>step(1)}><ChevronRight size={20}/></button></div>
  <div className="flex items-center justify-between gap-2"><button type="button" className="aime-pulse-link" onClick={()=>changeDate(dateKey(new Date()))}>Aujourd’hui</button><button type="button" className="aime-pulse-link" onClick={()=>void refresh()}><RefreshCw size={15}/>Actualiser</button></div>
@@ -61,8 +61,8 @@ export default function PulseDock(){
  </div>}
  {open&&mode==='messages'&&<PulseMessages pauseMusic={()=>audioRef.current?.pause()}/>}
  {open&&mode==='budget'&&<PulseBudget wedding={location.pathname==='/studio'||location.pathname.startsWith('/studio/')}/>}
- <PulseAudio source={audio} player={audioRef} visible={open&&mode==='music'} onChoose={file=>{audioRef.current?.pause();setAudio({url:URL.createObjectURL(file),name:file.name,file})}} onClear={()=>{audioRef.current?.pause();setAudio(null)}} onWave={setAudioPeaks}/>
+ <PulseAudio source={audio} player={audioRef} visible={open&&mode==='music'} onChoose={file=>{audioRef.current?.pause();setAudio({url:URL.createObjectURL(file),name:file.name,file})}} onClear={()=>{audioRef.current?.pause();setAudio(null)}} onWave={()=>{}}/>
  </section>
- <div className="aime-pulse-controls"><button ref={trigger} type="button" aria-expanded={open} aria-controls="aime-pulse-panel" onClick={()=>open?setOpen(false):showPulse()} className="aime-pulse-trigger"><Activity size={21} aria-hidden="true"/><strong>PULSE</strong>{dockBars.length>0&&!prefs.text?<PulseWave bars={dockBars}/>:<span className="aime-pulse-dock-label">{current.label}</span>}</button><div className="aime-pulse-dock-modes" role="group" aria-label="Accès rapides PULSE">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} aria-label={'PULSE '+label} onClick={()=>showPulse(id)}><Icon size={19}/><span>{label}</span></button>)}</div><button type="button" className="aime-pulse-collapse" aria-label={open?'Replier PULSE':'Déplier PULSE'} aria-expanded={open} onClick={()=>open?setOpen(false):showPulse()}>{open?<ChevronDown size={20}/>:<ChevronUp size={20}/>}</button><div className="aime-union-commands" role="group" aria-label="Commandes de mon espace">{([{id:'ai',label:'Outils',aria:'Bibliothèque des outils',Icon:LayoutGrid},{id:'create',label:'Créer',aria:'Créer ou modifier',Icon:Plus},{id:'me',label:'Moi',aria:'Mes informations',Icon:UserRound}] as const).map(({id,label,aria,Icon})=><button key={id} type="button" aria-label={aria} aria-expanded={workspacePanel===id} aria-controls={workspacePanel===id?'union-workspace-panel':undefined} onClick={()=>workspaceCommand(id)}><Icon size={20}/><span>{label}</span></button>)}</div></div>
+ <div className="aime-pulse-controls union-minimal-controls"><div className="aime-union-commands" role="group" aria-label="Commandes de mon espace">{([{id:'ai',label:'AI',aria:'Bibliothèque des outils',Icon:LayoutGrid},{id:'create',label:'+',aria:'Créer ou modifier',Icon:Plus},{id:'me',label:'ME',aria:'Mes informations',Icon:UserRound}] as const).map(({id,label,aria,Icon})=><button key={id} type="button" aria-label={aria} ref={id==='ai'?trigger:undefined} aria-expanded={workspacePanel===id||(id==='ai'&&open)} aria-controls={id==='ai'&&open?'aime-pulse-panel':workspacePanel===id?'union-workspace-panel':undefined} onClick={()=>workspaceCommand(id)}>{id!=='create'&&<Icon size={18} aria-hidden="true"/>}<span>{label}</span></button>)}</div></div>
  </div>
 }
