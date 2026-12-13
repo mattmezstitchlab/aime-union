@@ -82,3 +82,5 @@ jobs:
       - run: node --experimental-strip-types scripts/test-tool-portal.mjs
 
       - run: node --experimental-strip-types scripts/test-agenda-edit.mjs
+
+      - run: node --experimental-strip-types scripts/test-portal-memory.mjs

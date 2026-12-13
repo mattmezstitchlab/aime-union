@@ -5,6 +5,7 @@ import {useAuth} from '../contexts/AuthContext';
 import {apiGet} from '../lib/api';
 import {relevantWorkshopTools,workshopPath} from '../lib/workshopRegistry';
 import {SOUTH_OPEN,NORTH_OPEN} from '../lib/capsuleEvents';
+import {rememberPortal} from '../lib/portalMemory';
 import NorthPortal from './NorthPortal';
 import ToolPortalLink from './ToolPortalLink';
 import {PORTAL_OPEN,openPortal,resolvePortal,type PortalRequest} from '../lib/toolPortal';
@@ -26,9 +27,9 @@ function Capsule(){
  const {user,signOut}=useAuth();const [signingOut,setSigningOut]=useState(false),[signOutError,setSignOutError]=useState('');
  async function leave(){if(signingOut)return;setSigningOut(true);setSignOutError('');try{await signOut();navigate('/connexion',{replace:true})}catch{setSignOutError('Déconnexion impossible. Réessayez.');setSigningOut(false)}}
  const [open,setOpen]=useState(false),[search,setSearch]=useState('');
- const [portal,setPortal]=useState<PortalRequest|null>(null),[portalBusy,setPortalBusy]=useState(false);const busyRef=useRef(false);const changeBusy=(v:boolean)=>{busyRef.current=v;setPortalBusy(v)};
+ const [portal,setPortal]=useState<PortalRequest|null>(null),[remembered,setRemembered]=useState<PortalRequest[]>([]),[portalBusy,setPortalBusy]=useState(false);const busyRef=useRef(false);const changeBusy=(v:boolean)=>{busyRef.current=v;setPortalBusy(v)};
  const portalOrigin=useRef<HTMLElement|null>(null);
- useEffect(()=>{const handle=(e:Event)=>{if(busyRef.current)return;portalOrigin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setPortal((e as CustomEvent<PortalRequest>).detail);setSearch('');setOpen(true)};window.addEventListener(PORTAL_OPEN,handle);return()=>window.removeEventListener(PORTAL_OPEN,handle)},[]);
+ useEffect(()=>{const handle=(e:Event)=>{if(busyRef.current)return;portalOrigin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;const request=(e as CustomEvent<PortalRequest>).detail;setRemembered(old=>rememberPortal(old,request));setPortal(request);setSearch('');setOpen(true)};window.addEventListener(PORTAL_OPEN,handle);return()=>window.removeEventListener(PORTAL_OPEN,handle)},[]);
  useEffect(()=>{const closeSouth=()=>{if(busyRef.current)return;setOpen(false);setPortal(null);setSearch('')};window.addEventListener(SOUTH_OPEN,closeSouth);return()=>window.removeEventListener(SOUTH_OPEN,closeSouth)},[]);
  useEffect(()=>{if(open)window.dispatchEvent(new Event(NORTH_OPEN))},[open]);
  const [snapshot,setSnapshot]=useState<SpacesPayload|null>(null);
@@ -53,7 +54,7 @@ function Capsule(){
  },[open]);
  useEffect(()=>{
   if(!open||!user)return;
-  let live=true;setOwned([]);setSnapshot(null);setPrivateState('loading');
+  let live=true;setPrivateState('loading');
   apiGet<SpacesPayload>('/api/universe').then(r=>{if(live){setSnapshot(r);setOwned(Array.isArray(r.workspaces)?r.workspaces:[]);setPrivateState('ready')}}).catch(()=>{if(live)setPrivateState('error')});
   return()=>{live=false};
  },[open,user?.id,location.pathname,location.search]);
@@ -62,13 +63,13 @@ function Capsule(){
  const localContext=(isStudio||isPro)?liveContext:null;
  const contextTitle=localContext?.title||profession?.label||universe?.label||(isStudio?'Mariage':active?.title||'Mon atelier');
  const contextLinks=localContext?localContext.links.map(e=>[e.label,e.to]):isStudio?studioLinks:isPro?(activeConfig?.workshop||[]).filter(e=>!['/pro/mariages','/pro/demandes','/pro/jour-j'].includes(e.route)||active?.universe==='mariage').map(e=>[e.label,e.route]):pageLinks;
- useEffect(()=>{setOpen(false);setPortal(null);setSearch('');setTab(isHome||isProduct||isStudio||isPro?'context':'universe')},[location.pathname]);
+ useEffect(()=>{setOpen(false);setPortal(null);setRemembered([]);setSearch('');setTab(isHome||isProduct||isStudio||isPro?'context':'universe')},[location.pathname]);
  const searching=!!search.trim();
  const items=[...(user?instruments:[]),...ownedSpaceSearch(owned,UNIVERSES),...catalog];
  const results=groups.map(g=>({...g,items:searching?rankSearch(items.filter(i=>i.group===g.id),search,6):[]}));
  const count=results.reduce((n,g)=>n+g.items.length,0);
  const route=(item:SearchItem)=>contextualRoute(item.path,space);
- function choose(item:SearchItem){setOpen(false);setSearch('');navigate(route(item))}
+ function choose(item:SearchItem){if(openPortal(route(item)))return;setOpen(false);setPortal(null);setSearch('');navigate(route(item))}
 
  return <div ref={root} className="relative mx-auto w-full max-w-[1040px]">
   <nav aria-label="Navigation UNION" className="flex h-[56px] items-center gap-1 sm:gap-2 union-capsule rounded-[var(--union-radius-capsule)] bg-[var(--union-capsule-bg)] p-1.5 text-white shadow-sm ring-1 ring-black/10">
@@ -80,10 +81,10 @@ function Capsule(){
    <Link to={user?"/espaces":"/connexion?next=%2Fespaces"} className="hidden h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black sm:flex">{user?"Mes espaces":"Connexion"} <ArrowUpRight size={15}/></Link>
    <button ref={toggle} type="button" aria-label={open?"Fermer":"Menu"} aria-expanded={open} aria-controls="union-capsule-menu" onClick={()=>{if(open)close();else{setOpen(true);requestAnimationFrame(()=>field.current?.focus())}}} className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 px-3 text-sm font-semibold hover:bg-white/10 sm:px-4">{open?<X size={18}/>:<Menu size={18}/>}<span className={isHome?"hidden sm:inline":""}>{open?'Fermer':'Menu'}</span></button>
   </nav>
-  {open&&<div id="union-capsule-menu" className="absolute inset-x-0 top-[64px] max-h-[calc(100dvh-92px)] overflow-y-auto rounded-3xl border border-line bg-white p-4 text-ink shadow-xl sm:p-6">
+  <div hidden={!open} id={open?"union-capsule-menu":undefined} className="absolute inset-x-0 top-[64px] max-h-[calc(100dvh-92px)] overflow-y-auto rounded-3xl border border-line bg-white p-4 text-ink shadow-xl sm:p-6">
    <label className="flex items-center gap-3 border-b border-line pb-3"><Search size={18}/><input ref={field} value={search} disabled={portalBusy} onChange={e=>{setPortal(null);setSearch(e.target.value)}} placeholder="Un métier, un outil, un espace…" aria-label="Rechercher dans UNION" onKeyDown={e=>{if(e.key==='Enter'&&searching){const first=results.flatMap(g=>g.items)[0];if(first){e.preventDefault();choose(first)}}}} className="min-w-0 flex-1 bg-transparent py-2 text-sm focus-visible:outline focus-visible:outline-2"/></label>
-   {portal&&<div className="mt-4 border-b border-line pb-4" aria-label="Instrument rapide"><div className="mb-3 flex flex-wrap gap-1">{[['Agenda','/agenda-personnel'],['Booking','/booking'],['Ressources','/shop'],['Espaces','/espaces'],['Vitrine','/pro/mini-site'],['Relations','/relations']].map(([label,path])=><button key={path} type="button" disabled={portalBusy} aria-pressed={portal.kind===resolvePortal(path)?.kind} onClick={()=>openPortal(path+(portal.space?'?space='+encodeURIComponent(portal.space):''))} className={'min-h-11 rounded-full border border-line px-3 text-xs font-bold '+(portal.kind===resolvePortal(path)?.kind?'bg-ink text-white':'')}>{label}</button>)}</div><div className="flex items-center justify-between gap-2"><button type="button" className="min-h-11 text-sm font-bold" disabled={portalBusy} onClick={()=>{setPortal(null);setTab('instrument')}}>← Tous les outils</button><button type="button" className="min-h-11 px-3" disabled={portalBusy} onClick={close}>Fermer</button></div><NorthPortal key={portal.path} request={portal} snapshot={snapshot} state={privateState} authenticated={!!user} refresh={async()=>{const fresh=await apiGet<SpacesPayload>('/api/universe');setSnapshot(fresh);setOwned(fresh.workspaces);window.dispatchEvent(new Event('union:data-changed'))}} close={close} onBusy={changeBusy}/></div>}{!portal&&!searching&&<div className="mt-4 grid grid-cols-4 sm:grid-cols-5 gap-1 rounded-xl bg-sand p-1">{([{id:"context",label:"Cette page"},{id:"universe",label:"Univers"},{id:"profession",label:"Métiers"},{id:"instrument",label:"Atelier"},{id:"agenda",label:"Agenda"}] as const).map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>setTab(t.id)} className={"rounded-lg px-2 py-3 text-xs font-bold "+(tab===t.id?"bg-ink text-white":"hover:bg-white")}>{t.label}</button>)}</div>}
-   {portal?null:searching?<div aria-label="Résultats de recherche">
+   {portal&&<div className="mt-4 border-b border-line pb-4" aria-label="Instrument rapide"><div className="mb-3 flex flex-wrap gap-1">{[['Agenda','/agenda-personnel'],['Booking','/booking'],['Ressources','/shop'],['Espaces','/espaces'],['Vitrine','/pro/mini-site'],['Relations','/relations']].map(([label,path])=><button key={path} type="button" disabled={portalBusy} aria-pressed={portal.kind===resolvePortal(path)?.kind} onClick={()=>{const params=new URLSearchParams();if(portal.space)params.set('space',portal.space);if(portal.profession)params.set('profession',portal.profession);openPortal(path+(params.size?'?'+params.toString():''))}} className={'min-h-11 rounded-full border border-line px-3 text-xs font-bold '+(portal.kind===resolvePortal(path)?.kind?'bg-ink text-white':'')}>{label}</button>)}</div><div className="flex items-center justify-between gap-2"><button type="button" className="min-h-11 text-sm font-bold" disabled={portalBusy} onClick={()=>{setPortal(null);setTab('instrument')}}>← Tous les outils</button><button type="button" className="min-h-11 px-3" disabled={portalBusy} onClick={close}>Fermer</button></div></div>}{!portal&&!searching&&<div className="mt-4 grid grid-cols-4 sm:grid-cols-5 gap-1 rounded-xl bg-sand p-1">{([{id:"context",label:"Cette page"},{id:"universe",label:"Univers"},{id:"profession",label:"Métiers"},{id:"instrument",label:"Atelier"},{id:"agenda",label:"Agenda"}] as const).map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>setTab(t.id)} className={"rounded-lg px-2 py-3 text-xs font-bold "+(tab===t.id?"bg-ink text-white":"hover:bg-white")}>{t.label}</button>)}</div>}
+   {remembered.length>0&&<div hidden={!portal} className="mb-3"><div className="flex flex-wrap gap-1">{remembered.map(p=><button type="button" key={p.path} disabled={portalBusy} aria-pressed={portal?.path===p.path} onClick={()=>openPortal(p.path)} className="min-h-11 rounded border border-line px-2 text-xs">{p.field||({agenda:'Agenda',offers:'Booking',resources:'Ressources',spaces:'Espaces',site:'Vitrine',relations:'Relations',field:'Métier'})[p.kind]}{p.space?' · '+p.space:''}</button>)}<button type="button" disabled={portalBusy} className="min-h-11 px-2 text-xs underline" onClick={()=>{if(window.confirm('Fermer les instruments et abandonner leurs saisies non enregistrées ?')){setRemembered([]);setPortal(null)}}}>Effacer les saisies temporaires</button></div></div>}{remembered.map(p=><div key={p.path} hidden={!open||portal?.path!==p.path}><NorthPortal request={p} snapshot={snapshot} state={snapshot&&privateState==='loading'?'ready':privateState} authenticated={!!user} refresh={async()=>{const fresh=await apiGet<SpacesPayload>('/api/universe');setSnapshot(fresh);setOwned(fresh.workspaces);window.dispatchEvent(new Event('union:data-changed'))}} close={close} onBusy={changeBusy}/></div>)}{portal?null:searching?<div aria-label="Résultats de recherche">
     <p role="status" aria-live="polite" className="mt-4 text-xs text-muted">{count} résultat(s) affiché(s){privateState==='loading'?' · Recherche des espaces…':privateState==='error'?' · Espaces personnels indisponibles':''}</p>
     {results.map(g=>g.items.length>0&&<section key={g.id} className="mt-4"><p className="index-tag">{g.label}</p><div className="mt-1 grid gap-1 sm:grid-cols-2">{g.items.map(item=><ToolPortalLink key={item.id} to={route(item)} className="flex min-w-0 items-center gap-2 rounded-xl px-3 py-3 hover:bg-sand focus-visible:outline focus-visible:outline-2"><div className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.label}</span><span className="block truncate text-xs text-muted">{item.detail}</span></div><ArrowUpRight size={14} className="shrink-0"/></ToolPortalLink>)}</div></section>)}
     {!count&&privateState!=='loading'&&<p className="py-5 text-sm text-muted">Aucun résultat. Essayez « devis », « saxophone » ou « location ».</p>}
@@ -97,7 +98,7 @@ function Capsule(){
    </>}
    <Link to={user?"/plus":"/connexion"} onClick={()=>setOpen(false)} className="mt-3 block rounded-xl border border-line px-3 py-3 text-sm font-semibold sm:hidden">{user?"Studio ONE":"Connexion"}</Link>
    {user&&<div className="mt-4 border-t border-line pt-3"><button type="button" disabled={signingOut} onClick={()=>void leave()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold hover:bg-sand"><LogOut size={18}/>{signingOut?'Déconnexion…':'Se déconnecter'}</button>{signOutError&&<p role="alert" className="px-3 text-xs text-muted">{signOutError}</p>}</div>}
-  </div>}
+  </div>
  </div>
 }
 export default function AccountNavigation(){
