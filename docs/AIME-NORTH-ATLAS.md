@@ -1,0 +1,2 @@
+# NORTH / ATLAS
+Home routes / and /univers: shared Univers/Métiers selector lives in NORTH, synchronizes hero via in-memory store; no duplicate selector in hero. Existing page links remain in menu. On small screens menu label visually hidden but accessible name retained. Atlas profession table uses black public header and white contiguous cells inspired by WorkshopOverview, with actual editorial offer labels, not registered providers. No private data or route changes. Browser regression added; validation pending.

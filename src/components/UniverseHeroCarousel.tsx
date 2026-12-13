@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {useAuth} from '../contexts/AuthContext';
 import {readHeroPreference} from '../lib/heroPreference';
+import {useHeroMode,setHeroMode} from '../lib/heroMode';
 import {PulseScale} from './PulseScale';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
@@ -18,7 +19,11 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
   const preferredProfession=PROFESSIONS.findIndex(p=>p.id===preference?.profession);
   const preferredUniverse=universes.findIndex(u=>u.id===preference?.universe);
   const [index,setIndex]=useState(()=>preferredProfession>=0?preferredProfession:Math.max(0,preferredUniverse));
-  const [mode,setMode]=useState<'universes'|'professions'>(()=>preferredProfession>=0?'professions':'universes');
+  const sharedMode=useHeroMode();
+  const initialMode=preferredProfession>=0?'professions':'universes';
+  const mode=sharedMode??initialMode;
+  useEffect(()=>{if(sharedMode===null)setHeroMode(initialMode)},[sharedMode,initialMode]);
+  useEffect(()=>{setIndex(mode==='universes'?Math.max(0,preferredUniverse):Math.max(0,preferredProfession))},[mode,preferredUniverse,preferredProfession]);
   const professions=PROFESSIONS;
   const slides=mode==='universes'?universes.map(u=>({...u,path:universeLandingPath(u.id)})):professions.map(p=>({id:p.id,label:p.label,signature:p.family,cover:universes.find(u=>u.id===p.universe)?.cover||universes[0]?.cover||'',path:'/metiers/'+p.id}));
   const reduceMotion=useReducedMotion();
@@ -57,18 +62,13 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       </Link>
       </div><div className="aime-grid-span-all mt-10 border-t border-white/35 pt-6 sm:mt-14">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div aria-live="polite" aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index+1)+' sur '+format(count)}>
+          <div aria-live="polite" aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index%Math.max(1,count)+1)+' sur '+format(count)}>
             <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index+1)} / {format(count)}</p>
             <Link to={current.path} className="mt-2 inline-flex items-center gap-3 text-2xl font-extrabold uppercase tracking-tight hover:underline sm:text-4xl">{current.label}</Link>
 
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <div className="flex rounded-full border border-white/50 p-1" role="group" aria-label="Échelle PULSE">
-          {(['universes','professions'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setIndex(m==='universes'?Math.max(0,preferredUniverse):Math.max(0,preferredProfession));setMode(m)}} className={'min-h-11 rounded-full px-4 text-xs font-bold '+(mode===m?'bg-white text-ink':'text-white')}>{m==='universes'?'Univers':'Métiers'}</button>)}</div>
-
-        </div>
-        <div className="mt-3"><PulseScale bare minimal labels={slides.map(u=>u.label)} index={index} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
+        <div className="mt-3"><PulseScale bare minimal labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
       </div>
     </div>
   </section>;
