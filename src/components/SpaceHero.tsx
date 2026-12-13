@@ -1,4 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import {X,Plus} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
@@ -37,7 +38,9 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  const [visited,setVisited]=useState<string[]>(['site']);
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
+ const [params,setParams]=useSearchParams();
  const [panel,setPanel]=useState<'ai'|'create'|'me'|null>(requestedField?'me':null);
+ useEffect(()=>{const next=params.get('panel');if(next==='ai'||next==='create'||next==='me'){setPanel(next);const clean=new URLSearchParams(params);clean.delete('panel');setParams(clean,{replace:true})}},[params,setParams]);
  useEffect(()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:panel}));return()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))}},[panel]);
  useEffect(()=>{const close=()=>setPanel(null);window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
  useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='ai'||cmd==='create'||cmd==='me'){setPanel(v=>v===cmd?null:cmd);return}setPanel(null);if(typeof cmd==='string'&&cmd.startsWith('tool:'))select(cmd.slice(5));};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);

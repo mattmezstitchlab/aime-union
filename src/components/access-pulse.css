@@ -46,3 +46,17 @@ html.aime-access-contrast :is(button,a,input,select,textarea,summary):focus-visi
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}html *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 [data-aime-pulse] input[type=range]{min-height:44px;cursor:pointer}
+
+/* One centered command dock, with no second floating capsule. */
+.aime-pulse-dock,.aime-pulse-dock:not(.expanded){left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);z-index:44}
+.aime-pulse-body{width:min(560px,calc(100vw - 24px));margin-left:auto;margin-right:auto;max-height:calc(100dvh - 160px)}
+.aime-pulse-controls{width:max-content;max-width:calc(100vw - 24px);margin:0 auto}
+.aime-pulse-trigger{flex:none}.aime-pulse-trigger>svg:not(:first-child){width:78px}
+.aime-union-commands{display:flex;align-items:center;gap:3px;border-left:1px solid #ffffff33;padding-left:7px}
+.aime-union-commands button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650}
+.aime-union-commands button[aria-expanded=true]{background:white;color:#201e2b}
+.aime-union-commands button:hover{background:#ffffff20}
+.aime-union-commands button[aria-expanded=true]:hover{background:#eee}
+@media(max-width:850px){.aime-pulse-dock-modes{display:none}.aime-pulse-collapse{display:none}.aime-pulse-trigger>svg:not(:first-child){width:56px}}
+@media(max-width:450px){.aime-pulse-trigger{gap:4px;padding:0 4px}.aime-pulse-trigger>svg:not(:first-child),.aime-pulse-dock-label{display:none}.aime-union-commands{padding-left:4px;gap:1px}.aime-union-commands button{min-width:44px;padding:4px 7px;flex-direction:column;gap:2px;font-size:11px}.aime-pulse-controls{gap:3px;padding:5px}}
+@media print{.aime-pulse-dock{display:none}}

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
-import {Link,useLocation} from 'react-router-dom';
-import {Activity,CalendarDays,Music2,MessageCircle,Wallet,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,X,RefreshCw} from 'lucide-react';
+import {Link,useLocation,useNavigate} from 'react-router-dom';
+import {Activity,CalendarDays,Music2,MessageCircle,Wallet,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,X,RefreshCw,LayoutGrid,Plus,UserRound} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useSpaces} from '../contexts/SpacesContext';
 import {dayPulse,pulseDraftStart} from '../lib/pulseTime';
@@ -10,19 +10,23 @@ import {PulseWave} from './PulseScale';
 import PulseBudget from './PulseBudget';
 import PulseMessages from './PulseMessages';
 import {useAccess} from './AccessPreferences';
-import {NORTH_OPEN,SOUTH_OPEN,STACK_OPEN,PULSE_OPEN} from '../lib/capsuleEvents';
+import {NORTH_OPEN,SOUTH_OPEN,STACK_OPEN,PULSE_OPEN,WORKSPACE_COMMAND,WORKSPACE_PANEL_STATE} from '../lib/capsuleEvents';
 import './access-pulse.css';
 const modes=[{id:'time',label:'Temps',description:'Votre journée et vos rendez-vous.',Icon:CalendarDays},{id:'music',label:'Musique',description:'Écoutez un fichier audio de votre appareil.',Icon:Music2},{id:'messages',label:'Messages',description:'Les échanges de vos équipes mariage.',Icon:MessageCircle},{id:'budget',label:'Budget',description:'Les montants réellement renseignés.',Icon:Wallet}] as const;
 type Mode=typeof modes[number]['id'];
 const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const clock=(iso:string|null)=>iso?new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Fin non renseignée';
 export default function PulseDock(){
- const {user}=useAuth();const location=useLocation();const {prefs}=useAccess();const {data,loading,error,refresh}=useSpaces();
+ const {user}=useAuth();const location=useLocation(),navigate=useNavigate();const {prefs}=useAccess();const {data,loading,error,refresh,activeSpace}=useSpaces();
  const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[minute,setMinute]=useState(540),[audio,setAudio]=useState<AudioSource|null>(null),[audioPeaks,setAudioPeaks]=useState<number[]>([]),[now,setNow]=useState(()=>new Date());
+ const [workspacePanel,setWorkspacePanel]=useState<string|null>(null);
+ useEffect(()=>{const sync=(e:Event)=>{const value=(e as CustomEvent<string|null>).detail;setWorkspacePanel(value);if(value)setOpen(false)};window.addEventListener(WORKSPACE_PANEL_STATE,sync);return()=>window.removeEventListener(WORKSPACE_PANEL_STATE,sync)},[]);
+ function showPulse(next?:Mode){window.dispatchEvent(new Event(SOUTH_OPEN));window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'close'}));if(next)setMode(next);setOpen(true)}
+ function workspaceCommand(cmd:'ai'|'create'|'me'){setOpen(false);window.dispatchEvent(new Event(SOUTH_OPEN));if(location.pathname==='/espaces'&&activeSpace&&!loading&&!error){window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:cmd}));return}navigate(activeSpace?'/espaces?space='+activeSpace.id+'&panel='+cmd:'/espaces?creer=1')}
  const audioRef=useRef<HTMLAudioElement>(null),trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return()=>window.clearInterval(timer)},[]);
  useEffect(()=>{const close=()=>setOpen(false);for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.addEventListener(e,close);return()=>{for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.removeEventListener(e,close)}},[]);
- useEffect(()=>{const launch=(e:Event)=>{const m=(e as CustomEvent).detail;if(m==='budget'||m==='messages'||m==='time'||m==='music'){setMode(m);setOpen(true)}};window.addEventListener(PULSE_OPEN,launch);return()=>window.removeEventListener(PULSE_OPEN,launch)},[]);
+ useEffect(()=>{const launch=(e:Event)=>{const m=(e as CustomEvent).detail;if(m==='budget'||m==='messages'||m==='time'||m==='music'){showPulse(m)}};window.addEventListener(PULSE_OPEN,launch);return()=>window.removeEventListener(PULSE_OPEN,launch)},[]);
  useEffect(()=>{setOpen(false);if(!isAccountPath(location.pathname))audioRef.current?.pause()},[location.pathname,location.search]);
  useEffect(()=>{if(!open)return;const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}};document.addEventListener('keydown',esc);return()=>document.removeEventListener('keydown',esc)},[open]);
  useEffect(()=>()=>{if(audio)URL.revokeObjectURL(audio.url)},[audio]);
@@ -59,6 +63,6 @@ export default function PulseDock(){
  {open&&mode==='budget'&&<PulseBudget wedding={location.pathname==='/studio'||location.pathname.startsWith('/studio/')}/>}
  <PulseAudio source={audio} player={audioRef} visible={open&&mode==='music'} onChoose={file=>{audioRef.current?.pause();setAudio({url:URL.createObjectURL(file),name:file.name,file})}} onClear={()=>{audioRef.current?.pause();setAudio(null)}} onWave={setAudioPeaks}/>
  </section>
- <div className="aime-pulse-controls"><button ref={trigger} type="button" aria-expanded={open} aria-controls="aime-pulse-panel" onClick={()=>setOpen(v=>!v)} className="aime-pulse-trigger"><Activity size={21} aria-hidden="true"/><strong>PULSE</strong>{dockBars.length>0&&!prefs.text?<PulseWave bars={dockBars}/>:<span className="aime-pulse-dock-label">{current.label}</span>}</button><div className="aime-pulse-dock-modes" role="group" aria-label="Accès rapides PULSE">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} aria-label={'PULSE '+label} onClick={()=>{setMode(id);setOpen(true)}}><Icon size={19}/><span>{label}</span></button>)}</div><button type="button" className="aime-pulse-collapse" aria-label={open?'Replier PULSE':'Déplier PULSE'} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?<ChevronDown size={20}/>:<ChevronUp size={20}/>}</button></div>
+ <div className="aime-pulse-controls"><button ref={trigger} type="button" aria-expanded={open} aria-controls="aime-pulse-panel" onClick={()=>open?setOpen(false):showPulse()} className="aime-pulse-trigger"><Activity size={21} aria-hidden="true"/><strong>PULSE</strong>{dockBars.length>0&&!prefs.text?<PulseWave bars={dockBars}/>:<span className="aime-pulse-dock-label">{current.label}</span>}</button><div className="aime-pulse-dock-modes" role="group" aria-label="Accès rapides PULSE">{modes.map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mode===id} aria-label={'PULSE '+label} onClick={()=>showPulse(id)}><Icon size={19}/><span>{label}</span></button>)}</div><button type="button" className="aime-pulse-collapse" aria-label={open?'Replier PULSE':'Déplier PULSE'} aria-expanded={open} onClick={()=>open?setOpen(false):showPulse()}>{open?<ChevronDown size={20}/>:<ChevronUp size={20}/>}</button><div className="aime-union-commands" role="group" aria-label="Commandes de mon espace">{([{id:'ai',label:'Outils',aria:'Bibliothèque des outils',Icon:LayoutGrid},{id:'create',label:'Créer',aria:'Créer ou modifier',Icon:Plus},{id:'me',label:'Moi',aria:'Mes informations',Icon:UserRound}] as const).map(({id,label,aria,Icon})=><button key={id} type="button" aria-label={aria} aria-expanded={workspacePanel===id} aria-controls={workspacePanel===id?'union-workspace-panel':undefined} onClick={()=>workspaceCommand(id)}><Icon size={20}/><span>{label}</span></button>)}</div></div>
  </div>
 }

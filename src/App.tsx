@@ -11,7 +11,6 @@ import PulseDock from './components/PulseDock';
 import {AccessProvider} from './components/AccessPreferences';
 import StackPanel from './components/StackPanel';
 import FocusMode from './components/FocusMode';
-import SouthCapsule from './components/SouthCapsule';
 import AccountNavigation from './components/AccountNavigation';
 import StudioLayout from './components/StudioLayout';
 import ProLayout from './components/ProLayout';
@@ -85,7 +84,6 @@ export default function App() {
           <SpacesProvider>
           <AccessProvider>
           {!embedded&&<><AccountNavigation />
-          <SouthCapsule />
           <FocusMode />
           <StackPanel />
           <PulseDock />
