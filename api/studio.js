@@ -1,3 +1,4 @@
+import { occupied, placementError } from './_seating.js';
 import { requireUser, HttpError } from './_permissions.js';
 
 const publicEnabled = () => process.env.UNION_PUBLIC_WEDDING_ENABLED === 'true' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -312,6 +313,28 @@ export default async function handler(req, res) {
     if (!Number.isSafeInteger(requestedId) || !(owned || []).some(w=>w.id===requestedId)) throw new HttpError(404,'Mariage introuvable ou non autorisé.');
     const weddingId = requestedId;
     const {id:_id,user_id:_user,wedding_id:_wedding,token:_token,created_at:_created,...resourcePatch} = body.data || {};
+
+    // Preflight on the same wedding for every API mutation; DB atomic enforcement is a separate migration.
+    if ((req.method==='POST'||req.method==='PUT')&&(resource==='guests'||resource==='tables')){
+      const [g,t]=await Promise.all([db.from('guests').select('id,wedding_id,table_id,party_size').eq('wedding_id',weddingId),db.from('guest_tables').select('id,wedding_id,capacity').eq('wedding_id',weddingId)]);
+      if(g.error)throw g.error;if(t.error)throw t.error;
+      const guests=g.data||[],tables=t.data||[];
+      const currentId=Number(body.id);
+      if(resource==='guests'){
+        const previous=req.method==='PUT'?guests.find(x=>x.id===currentId):{id:null,wedding_id:weddingId,party_size:1,table_id:null};
+        if(!previous)throw new HttpError(404,'Invité introuvable.');
+        const guest={...previous,...resourcePatch,wedding_id:weddingId};
+        if(!Number.isInteger(guest.party_size)||guest.party_size<1||guest.party_size>50)throw new HttpError(400,'Nombre de places invalide.');
+        const problem=placementError(guests,tables,guest,guest.table_id);
+        if(problem)throw new HttpError(409,problem);
+      }else{
+        const previous=req.method==='PUT'?tables.find(x=>x.id===currentId):{capacity:10};
+        if(!previous)throw new HttpError(404,'Table introuvable.');
+        const capacity=Object.hasOwn(resourcePatch,'capacity')?resourcePatch.capacity:previous.capacity;
+        if(!Number.isInteger(capacity)||capacity<1||capacity>500)throw new HttpError(400,'Capacité de 1 à 500 requise.');
+        if(req.method==='PUT'&&occupied(guests,currentId)>capacity)throw new HttpError(409,'Capacité inférieure aux places réservées.');
+      }
+    }
 
     if (req.method === 'POST') {
       const payload = {
