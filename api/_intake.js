@@ -24,3 +24,17 @@ export function intakeRecords(publications,ownedIds){
 export function intakeDeadlines(publications,ownedIds,filter='all'){
  return intakeRecords(publications,ownedIds).filter(x=>x.status!=='closed'&&x.due&&(filter==='all'||String(x.workspace_id)===filter)).sort((a,b)=>a.due.localeCompare(b.due)||a.id-b.id);
 }
+
+// Portable brief: explicitly transferred by the visitor, never sent by UNION.
+export function portableIntake(target,raw){
+ if(typeof target!=='string'||!/^[a-z0-9][a-z0-9-]{0,159}$/.test(target))throw Error('Destination invalide.');
+ const title=text(raw?.title,160,true),need=text(raw?.need??'',2000,true);
+ return {version:1,type:'union-request',target,title,need};
+}
+export function importIntake(value,target){
+ if(typeof value!=='string'||value.length>12000)throw Error('Brief invalide ou trop volumineux.');
+ let packet;try{packet=JSON.parse(value)}catch{throw Error('Le brief doit être au format UNION JSON.')}
+ if(!packet||packet.type!=='union-request'||packet.version!==1||packet.target!==target)throw Error('Ce brief ne correspond pas à cet espace.');
+ const safe=portableIntake(target,packet);
+ return validateIntake({title:safe.title,need:safe.need,status:'new',nextAction:'',due:''});
+}

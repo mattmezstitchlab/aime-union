@@ -4,6 +4,7 @@ import { CalendarDays, Plus } from 'lucide-react';
 import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
+import type {IntakeRecord} from '../lib/intakeTypes';
 import {intakeDeadlines} from '../../api/_intake.js';
 import { apiSend } from '../lib/api';
 import { Button, Card, Field, Input, Select, Spinner, ErrorState, useToast } from '../components/ui';
@@ -37,7 +38,7 @@ export default function PersonalAgenda() {
   const pad = (month.getDay()+6)%7;
   const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
-  const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter);
+  const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter) as IntakeRecord[];
   const editable = (row: PersonalAgendaEntry) => row.source === 'manual' && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
   const openNew = () => {
     setIssue('');

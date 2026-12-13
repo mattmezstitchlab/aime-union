@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiGet } from '../lib/api';
+import PortableRequest from '../components/PortableRequest';
 import UniversalSite, { type UniversalBlock } from '../components/UniversalSite';
 import { ErrorState, Spinner } from '../components/ui';
 
@@ -100,6 +101,7 @@ export default function PublicWorkspace() {
       blocks={blocks}
       vocabulary={data.workspace.vocabulary}
       publications={data.publications}
+      afterContent={['professionnel','portefeuille'].includes(data.workspace.universe)?<PortableRequest key={data.workspace.slug} slug={data.workspace.slug}/>:undefined}
     />
   );
 }

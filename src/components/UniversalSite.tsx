@@ -1,5 +1,5 @@
 import { ArrowRight, Mail, MapPin, Check } from 'lucide-react';
-import {useState} from 'react';
+import {useState,type ReactNode} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
 import IdentityCard from './IdentityCard';
@@ -25,6 +25,7 @@ export interface UniversalBlock {
 }
 
 interface Props {
+  afterContent?: ReactNode;
   privateMedia?: boolean;
   causalContext?: CausalContext;
   demo?: boolean;
@@ -77,6 +78,7 @@ export default function UniversalSite({
   demo = false,
   editing,
   causalContext,
+  afterContent,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
@@ -373,6 +375,7 @@ export default function UniversalSite({
         );
       })}
 
+      {afterContent}
       <footer className="bg-ink px-5 py-12 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[1.6rem] font-extrabold uppercase tracking-[-0.04em]">{title}</p>
