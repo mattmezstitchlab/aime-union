@@ -13,6 +13,7 @@ export type {UniversalBlock} from '../lib/blockTypes';
 
 interface Props {
   afterContent?: ReactNode;
+  heroOnly?: boolean;
   privateMedia?: boolean;
   causalContext?: CausalContext;
   editing?: { selected: number | null; onSelect: (index: number) => void };
@@ -64,6 +65,7 @@ export default function UniversalSite({
   editing,
   causalContext,
   afterContent,
+  heroOnly=false,
 }: Props) {
   const Image = privateMedia ? PrivateMediaImage : 'img';
   const accent = branding?.accent || '#0a0a0a';
@@ -74,10 +76,10 @@ export default function UniversalSite({
 
   return (
     <div
-      className={'min-h-screen bg-white'+(editorial?' union-editorial':'')}
+      className={(heroOnly?'bg-white':'min-h-screen bg-white')+(editorial?' union-editorial':'')}
       style={branding?.font ? { ['--display' as string]: branding.font } : undefined}
     >
-      <header className="border-b border-line" style={branding?.font ? { fontFamily: 'var(--display)' } : undefined}>
+      {!heroOnly&&<header className="border-b border-line" style={branding?.font ? { fontFamily: 'var(--display)' } : undefined}>
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <span className="text-[0.95rem] font-extrabold uppercase tracking-[-0.03em]">{title}</span>
           <nav className="hidden items-center gap-7 md:flex">
@@ -100,10 +102,11 @@ export default function UniversalSite({
             Contacter
           </a>
         </div>
-      </header>
+      </header>}
 
-      {!editing&&!privateMedia&&<SitePulseNavigation labels={blocks.map(b=>b.title||b.type)} ids={pulseIds}/>}
+      {!heroOnly&&!editing&&!privateMedia&&<SitePulseNavigation labels={blocks.map(b=>b.title||b.type)} ids={pulseIds}/>}
       {blocks.map((rawBlock, index) => {
+        if(heroOnly&&(rawBlock.type!=='hero'||index!==blocks.findIndex(b=>b.type==='hero')))return null;
         const block = resolveHero(rawBlock,causalContext||{workspaceTitle:title,audience:'public'}) as UniversalBlock;
         const renderBlock = () => {
         const key = String(index + 1).padStart(2, '0');
@@ -349,14 +352,14 @@ export default function UniversalSite({
       })}
 
       {afterContent}
-      <footer className="bg-ink px-5 py-12 text-white sm:px-8">
+      {!heroOnly&&<footer className="bg-ink px-5 py-12 text-white sm:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[1.6rem] font-extrabold uppercase tracking-[-0.04em]">{title}</p>
           <p className="text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-white/60">
             {vocabulary?.workspace || 'Espace'} · UNION
           </p>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }
