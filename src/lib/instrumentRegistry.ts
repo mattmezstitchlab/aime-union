@@ -12,5 +12,8 @@ export const AIME_INSTRUMENTS=[
  {id:'grid',label:'GRID',verb:'Composer',description:'Cadre responsive et repères de composition.',status:'V1 intégrée'},
  {id:'atlas',label:'ATLAS',verb:'Dézoomer',description:'Navigation sémantique dans le catalogue public.',status:'V1 intégrée'},
  {id:'frame',label:'FRAME',verb:'Recadrer',description:'Aperçu de cadrage local et non destructif.',status:'V1 intégrée'},
- {id:'causal',label:'CAUSAL',verb:'Relier',description:'Visualisation générale des dépendances à enrichir.',status:'À enrichir'}
+ {id:'causal',label:'CAUSAL',verb:'Relier',description:'Connexions réelles entre agenda, espace et demande Booking.',status:'V1 intégrée'},
+ {id:'nexus',label:'NEXUS',verb:'Exprimer',description:'Orientation locale par intention dans les instruments existants, sans agent IA.',status:'V1 intégrée'},
+ {id:'gravity',label:'GRAVITY',verb:'Changer de représentation',description:'Perspective et volume facultatifs des cellules.',status:'Concept à intégrer'},
+ {id:'ripple',label:'RIPPLE',verb:'Anticiper',description:'Prévisualisation des conséquences selon les dépendances vérifiées.',status:'Concept à intégrer'}
 ] as const;
