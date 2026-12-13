@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {rememberHeroPreference} from '../lib/heroPreference';
 import {DATA_CHANGED} from '../lib/capsuleEvents';
 import { apiGet, apiSend } from '../lib/api';
 import {useAuth} from './AuthContext';
@@ -161,6 +162,8 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
     () => allSpaces.find((space) => space.id === activeId) || allSpaces[0] || null,
     [allSpaces, activeId],
   );
+
+  useEffect(()=>{if(accountId&&data)rememberHeroPreference(accountId,activeSpace)},[accountId,data,activeSpace]);
 
   const value = useMemo<SpacesValue>(
     () => ({

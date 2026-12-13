@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import {useAuth} from '../contexts/AuthContext';
+import {readHeroPreference} from '../lib/heroPreference';
 import {PulseScale} from './PulseScale';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
@@ -12,10 +14,13 @@ const format=(n:number)=>String(n).padStart(2,'0');
 
 /** One carousel, driven by the existing universe catalogue. No private data. */
 export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse[]}) {
-  const [index,setIndex]=useState(0);
-  const [mode,setMode]=useState<'universes'|'professions'>('universes');
-  const [family,setFamily]=useState('');
-  const professions=PROFESSIONS.filter(p=>!family||p.family===family);
+  const {user}=useAuth();
+  const preference=user?readHeroPreference(user.id):null;
+  const preferredProfession=PROFESSIONS.findIndex(p=>p.id===preference?.profession);
+  const preferredUniverse=universes.findIndex(u=>u.id===preference?.universe);
+  const [index,setIndex]=useState(()=>preferredProfession>=0?preferredProfession:Math.max(0,preferredUniverse));
+  const [mode,setMode]=useState<'universes'|'professions'>(()=>preferredProfession>=0?'professions':'universes');
+  const professions=PROFESSIONS;
   const slides=mode==='universes'?universes.map(u=>({...u,path:universeLandingPath(u.id)})):professions.map(p=>({id:p.id,label:p.label,signature:p.family,cover:universes.find(u=>u.id===p.universe)?.cover||universes[0]?.cover||'',path:'/metiers/'+p.id}));
   const reduceMotion=useReducedMotion();
   const [playing,setPlaying]=useState(false);
@@ -81,13 +86,11 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <div className="flex rounded-full border border-white/50 p-1" role="group" aria-label="Échelle PULSE">
-          {(['universes','professions'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setPlaying(false);setIndex(0);setMode(m)}} className={'min-h-11 rounded-full px-4 text-xs font-bold '+(mode===m?'bg-white text-ink':'text-white')}>{m==='universes'?'Univers':'Métiers'}</button>)}</div>
-          {mode==='professions'&&<label className="text-xs">Famille <select className="ml-1 min-h-11 max-w-[190px] rounded bg-white px-2 text-ink" value={family} onChange={e=>{setPlaying(false);setIndex(0);setFamily(e.target.value)}}><option value="">Tous les métiers</option>{[...new Set(PROFESSIONS.map(p=>p.family))].map(f=><option key={f}>{f}</option>)}</select></label>}
+          {(['universes','professions'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setPlaying(false);setIndex(m==='universes'?Math.max(0,preferredUniverse):Math.max(0,preferredProfession));setMode(m)}} className={'min-h-11 rounded-full px-4 text-xs font-bold '+(mode===m?'bg-white text-ink':'text-white')}>{m==='universes'?'Univers':'Métiers'}</button>)}</div>
           <span className="ml-auto text-xs font-semibold tracking-widest">PULSE · SPACE</span>
         </div>
-        <div className="mt-3"><PulseScale labels={slides.map(u=>u.label)} index={index} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
+        <div className="mt-3"><PulseScale bare labels={slides.map(u=>u.label)} index={index} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
         {mode==='universes'&&<div className="mt-2 grid grid-cols-6 gap-1 sm:grid-cols-12" role="group" aria-label="Choisir un univers">{universes.map((u,i)=><button type="button" key={u.id} onClick={()=>select(i)} aria-label={'Afficher '+u.label} aria-current={i===index?'true':undefined} className="min-h-11 text-xs focus-visible:outline focus-visible:outline-white">{format(i+1)}<span className="sr-only"> {u.label}</span></button>)}</div>}
-        {mode==='professions'&&<label className="mt-2 block text-xs">Accès direct<select value={index} onChange={e=>select(Number(e.target.value))} className="ml-2 min-h-11 max-w-full rounded bg-white px-2 text-ink">{slides.map((u,i)=><option key={u.id} value={i}>{format(i+1)} · {u.label}</option>)}</select></label>}
       </div>
     </div>
   </section>;
