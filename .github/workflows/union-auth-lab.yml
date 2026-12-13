@@ -4,6 +4,10 @@ on:
     branches: [union-auth-preview]
     paths:
       - 'scripts/auth-lab/**'
+      - 'api/_publish-pilot*.js'
+      - 'api/universe.js'
+      - 'api/_draft-history.js'
+      - 'scripts/audit-db/hosted-owner-parity.sql'
       - 'src/lib/collectiveClient.ts'
       - 'src/lib/relationClient.ts'
       - 'scripts/audit-db/relation-lab.sql'
@@ -59,6 +63,9 @@ jobs:
           set +a
           export UNION_DB_CONTAINER=supabase_db_union-auth-local
           node --experimental-strip-types scripts/auth-lab/three-accounts.mjs
+          # Apply hosted policy metadata, preserving actual Supabase auth.jwt().
+          tail -n +6 scripts/audit-db/hosted-owner-parity.sql | docker exec -i "$UNION_DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres
+          node scripts/auth-lab/publish-e2e.mjs
       - name: Stop disposable environment
         if: always()
         run: supabase stop --no-backup
