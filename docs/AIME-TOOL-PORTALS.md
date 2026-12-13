@@ -1,0 +1,2 @@
+# Tool portals
+Landing tool tiles link to existing protected routes; wedding routes mapped explicitly. Profession metadata opens the existing owner-only ProfessionDetails in MySpaces, selecting a matching owned space and focusing the requested valid field. No matching space: explicit creation path. Workshop overview tiles also link to existing tools, with login for guests. No new editor, data mutation or permissions. Public booking remains closed. Browser verification pending.

@@ -17,9 +17,12 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
   const requestedSpace=params.get('space');
+  const requestedProfession=PROFESSIONS.find(p=>p.id===params.get('profession'));
+  const requestedField=requestedProfession?.fields.find(k=>k===params.get('field'));
+  const matchingSpace=requestedField?data?.workspaces.find(s=>(s.branding?.profession as {id?:string}|undefined)?.id===requestedProfession?.id):undefined;
   const appliedSpace=useRef<string|null>(null);
   useEffect(()=>{if(!requestedSpace){appliedSpace.current=null;return}if(loading||appliedSpace.current===requestedSpace)return;const found=data?.workspaces.find(s=>String(s.id)===requestedSpace);if(!found)return;appliedSpace.current=requestedSpace;setActiveSpace(found.id);},[requestedSpace,loading,data,setActiveSpace]);
-  const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
+  const requestedUniverse=UNIVERSES.find(u=>u.id===(params.get('univers')||(requestedProfession?.universe==='mariage'?'professionnel':requestedProfession?.universe))&&u.id!=='mariage')?.id;
   const [open, setOpen] = useState(Boolean(!compact&&requestedUniverse&&params.get('creer')==='1'));
   const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};
   const [form, setForm] = useState({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '', profession: params.get('profession')||'' });
@@ -100,6 +103,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       {loadError&&<Card className="mb-4 p-4"><p role="alert" className="text-sm">Impossible de charger vos espaces : {loadError}</p><Button size="sm" variant="outline" className="mt-3" onClick={refresh}>Réessayer</Button></Card>}
       {!loading&&requestedSpace&&!data?.workspaces.some(s=>String(s.id)===requestedSpace)&&<p role="status" className="mb-4 text-sm text-muted">Cet espace n’est pas disponible dans votre compte.</p>}
 
+      {!loading&&data&&requestedField&&!matchingSpace&&<div className="mb-4 border border-line p-4"><p className="text-sm">Créez un espace {requestedProfession?.label} pour renseigner « {requestedField} ».</p><Button size="sm" onClick={()=>{setForm(v=>({...v,universe:requestedUniverse||'professionnel',profession:requestedProfession?.id||''}));setOpen(true)}}>Créer mon espace métier</Button></div>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {spaces.map((space) => {
           const universe = UNIVERSES.find((item) => item.id === space.universe);
@@ -124,7 +128,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
               <p className="mt-4 flex-1 border-t border-line pt-4 text-[0.78rem] text-muted">
                 {space.instruments.length} instruments · {Object.keys(space.vocabulary || {}).length} termes
               </p>
-              {owned&&<ProfessionDetails key={space.id} space={space} refresh={refresh}/>}
+              {owned&&<ProfessionDetails key={space.id} space={space} refresh={refresh} requestedField={matchingSpace?.id===space.id?requestedField:undefined}/>}
               {owned&&universe&&<div className="mt-3 border-t border-line pt-3 space-y-2"><p className="text-xs font-semibold">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><p className="text-xs text-muted">{linked?'Les termes locaux restent prioritaires.':'Lier les nouveaux termes sans effacer les réglages existants.'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,'reset')}>Hériter de tous les termes</Button>}</div></div>}
               <div className="mt-4 flex flex-wrap gap-2">
                 {space.id !== activeSpace?.id && (

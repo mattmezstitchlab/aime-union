@@ -97,6 +97,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
   const example=profession?'/metiers/'+profession.id+'/exemple':universeExamplePath(universe.id);
   const label=profession?.label||universe.label;
   const bookingPath=profession?'/booking?profession='+encodeURIComponent(profession.id):'/booking';
+  const weddingPaths=["/studio/editeur","/studio/invites","/studio/plan-de-table","/studio/planning","/studio/taches","/studio/budget","/studio/communication","/studio/idees","/studio/messages","/studio/editeur","/studio","/studio/editeur"];
   const tools=profession?[{icon:Palette,title:'Vitrine & identité',text:'Présentez votre activité, vos informations et vos visuels.'},{icon:CalendarDays,title:'Booking privé',text:'Préparez vos prestations et comparez les créneaux de votre agenda.'},{icon:Users,title:'Compte unique',text:'Retrouvez vos différents espaces depuis la même identité.'},...profession.fields.map(title=>({icon:ClipboardList,title,text:'Information propre au métier, à renseigner dans votre vitrine.'}))]:wedding?WEDDING_TOOLS:(universe.workshop||[]).map(entry=>({title:entry.label,...(TOOL_INFO[entry.route]||{icon:Palette,text:'Instrument configuré pour cet univers.'})}));
   const steps=wedding?WEDDING_STEPS:[
     {number:'01',title:'Créez votre espace',text:'Connectez-vous avec votre compte UNION. Nommez votre espace dans cet univers.'},
@@ -196,18 +197,19 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
           <div className="mt-14 grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
             {tools.map((tool, index) => {
               const Icon = tool.icon;
+              const target=profession?(index===0?'/pro/mini-site':index===1?bookingPath:index===2?'/espaces':'/espaces?profession='+encodeURIComponent(profession.id)+'&field='+encodeURIComponent(tool.title)):wedding?weddingPaths[index]:universe.workshop?.[index]?.route;
               return (
-                <div
+                <Link to={target||destination}
                   key={tool.title}
-                  className="group border-b border-r border-line px-5 py-8 transition-colors hover:bg-sand"
+                  className="group block min-w-0 border-b border-r border-line px-5 py-8 transition-colors hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
                 >
                   <div className="flex items-start justify-between">
                     <Icon size={18} strokeWidth={1.6} />
-                    <span className="index-tag">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="flex items-center gap-2"><ArrowRight size={16} aria-hidden="true"/><span className="index-tag">{String(index + 1).padStart(2, '0')}</span></span>
                   </div>
                   <h3 className="mt-7 text-[1.1rem] font-bold uppercase tracking-[-0.02em]">{tool.title}</h3>
                   <p className="mt-3 max-w-sm text-[0.87rem] leading-relaxed text-muted">{tool.text}</p>
-                </div>
+                </Link>
               );
             })}
           </div>
