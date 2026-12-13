@@ -4,6 +4,7 @@ import type {SpacesPayload,PersonalAgendaEntry} from '../contexts/SpacesContext'
 import type {PortalRequest} from '../lib/toolPortal';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import ProfessionDetails from './ProfessionDetails';
+import FusionInstrument from './FusionInstrument';
 import QuickAgenda from './QuickAgenda';
 import QuickOffer from './QuickOffer';
 import QuickResource from './QuickResource';
@@ -17,6 +18,7 @@ export default function NorthPortal({request,snapshot,state,authenticated,refres
  const owned=snapshot?.workspaces||[];
  const matching=owned.filter(s=>(!request.profession||(s.branding?.profession as {id?:string}|undefined)?.id===request.profession)&&(!request.space||String(s.id)===request.space));
  const selected=matching.find(s=>String(s.id)===chosen)||(matching.length===1?matching[0]:undefined);
+ if(request.kind==='fusion')return <FusionInstrument/>;
  if(!authenticated)return <section className="mt-4"><p className="text-sm">Connectez-vous pour utiliser cet outil avec vos données personnelles.</p><Link className="mt-3 inline-block rounded-full bg-ink px-4 py-3 text-sm text-white" to={'/connexion?next='+encodeURIComponent(request.path)}>Connexion</Link></section>;
  if(state!=='ready'||!snapshot)return <p role="status" className="mt-4 text-sm">{state==='error'?'Données indisponibles.':'Chargement…'}</p>;
  if(request.kind==='agenda')return <><CapsuleAgenda authenticated state={state} snapshot={request.space||request.profession?{...snapshot,agenda:snapshot.agenda?.filter(a=>matching.some(s=>s.id===a.workspace_id))}:snapshot} onClose={close} busy={busy} onEdit={row=>{setEditing(row);setCreating(true);setNotice('')}}/><button type="button" disabled={busy||!!snapshot.agendaError||!Array.isArray(snapshot.agenda)||((!!request.space||!!request.profession)&&!matching.length)} className="mt-3 min-h-11 rounded-full bg-ink px-4 text-sm text-white disabled:opacity-40" onClick={()=>{setEditing(null);setCreating(v=>!v);setNotice('')}}>{creating?'Annuler':'Nouveau rendez-vous'}</button>{creating&&<QuickAgenda key={editing?.id||'new'} entry={editing||undefined} spaces={matching} active={selected} personal={!request.space&&!request.profession} onBusy={busyChange} onSaved={saved}/>}{notice&&<p role="status" className="mt-2 text-sm">{notice}</p>}</>;
