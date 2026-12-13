@@ -38,7 +38,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
  const [panel,setPanel]=useState<'ai'|'create'|'me'|null>(requestedField?'me':null);
- useEffect(()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:panel}));return()=>window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))},[panel]);
+ useEffect(()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:panel}));return()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))}},[panel]);
  useEffect(()=>{const close=()=>setPanel(null);window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
  useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='ai'||cmd==='create'||cmd==='me'){setPanel(v=>v===cmd?null:cmd);return}setPanel(null);if(typeof cmd==='string'&&cmd.startsWith('tool:'))select(cmd.slice(5));};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
