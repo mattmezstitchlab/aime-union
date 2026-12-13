@@ -1,0 +1,2 @@
+# ATLAS and FRAME V1
+Semantic zoom 3 levels over actual public universe/profession registries, real existing page links and declared model sections. No private reads, iframe previews, geometric infinite canvas or wheel capture. Native range/buttons and links. FRAME local image preview with ratio, positioning, magnification and thirds overlay; no export or editor persistence. Calendar grid adapter remains to implement. Tests pending.

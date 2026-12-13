@@ -9,5 +9,8 @@ export const AIME_INSTRUMENTS=[
  {id:'focus',label:'FOCUS',verb:'Se concentrer',description:'Réduction des commandes autour de la surface de travail.',status:'V1 intégrée'},
  {id:'one',label:'ONE',verb:'Composer',description:'Sélection de plusieurs univers et capacités.',status:'V1 intégrée'},
  {id:'cursor',label:'CURSOR',verb:'Révéler',description:'Champ graphique réactif facultatif, sans effet sur la navigation.',status:'V1 intégrée'},
+ {id:'grid',label:'GRID',verb:'Composer',description:'Cadre responsive et repères de composition.',status:'V1 intégrée'},
+ {id:'atlas',label:'ATLAS',verb:'Dézoomer',description:'Navigation sémantique dans le catalogue public.',status:'V1 intégrée'},
+ {id:'frame',label:'FRAME',verb:'Recadrer',description:'Aperçu de cadrage local et non destructif.',status:'V1 intégrée'},
  {id:'causal',label:'CAUSAL',verb:'Relier',description:'Visualisation générale des dépendances à enrichir.',status:'À enrichir'}
 ] as const;

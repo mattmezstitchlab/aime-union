@@ -1,0 +1,18 @@
+import {useState} from 'react';
+import {Link} from 'react-router-dom';
+import {UNIVERSES,universeLandingPath,universeExamplePath} from '../lib/universes';
+import {PROFESSIONS} from '../lib/professionRegistry';
+export default function SpatialAtlas(){
+ const [level,setLevel]=useState(0),[chosen,setChosen]=useState<string|null>(null);
+ const universe=UNIVERSES.find(u=>u.id===chosen);
+ const groups=universe?[universe]:UNIVERSES;
+ return <section aria-label="Atlas spatial AIME" className="rounded-2xl bg-[#141414] p-4 text-white sm:p-6">
+ <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-bold">ATLAS.</h3><div className="flex items-center gap-2"><button type="button" className="min-h-11 min-w-11 rounded-full border border-white/50" aria-label="Dézoomer" disabled={level===0&&!chosen} onClick={()=>{if(chosen)setChosen(null);else setLevel(v=>Math.max(0,v-1))}}>−</button><button type="button" className="min-h-11 min-w-11 rounded-full border border-white/50" aria-label="Zoomer" disabled={level===2} onClick={()=>setLevel(v=>Math.min(2,v+1))}>+</button></div></div>
+ <label className="mt-3 block text-sm">Échelle de lecture<input className="block h-11 w-full accent-white" type="range" min={0} max={2} step={1} value={level} aria-valuetext={['Univers','Pages et métiers','Sections des modèles'][level]} onChange={e=>setLevel(Number(e.target.value))}/></label>
+ <div className="flex justify-between gap-2 text-xs"><span>Univers</span><span>Pages et métiers</span><span>Sections</span></div>
+ <div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" className="min-h-11 rounded-full border border-white/40 px-4 text-xs" onClick={()=>{setChosen(null);setLevel(0)}}>Tout AIME®</button>{universe&&<span className="text-sm">{universe.label}</span>}</div>
+ <div className={'mt-4 grid gap-2 '+(chosen?'grid-cols-1':level===0?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4':'grid-cols-1 md:grid-cols-2')} style={{backgroundImage:'linear-gradient(to right,#ffffff0b 1px,transparent 1px),linear-gradient(to bottom,#ffffff0b 1px,transparent 1px)',backgroundSize:'24px 24px'}}>
+ {groups.map(u=><article key={u.id} className="min-w-0 overflow-hidden rounded-lg border border-white/25 bg-[#222]"><button type="button" onClick={()=>{setChosen(u.id);setLevel(v=>Math.max(1,v))}} className="relative block min-h-24 w-full overflow-hidden p-3 text-left"><img src={u.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-35"/><span className="relative block break-words text-sm font-bold">{u.label}</span><span className="relative mt-2 block text-xs">{PROFESSIONS.filter(p=>p.universe===u.id).length} métiers</span></button>
+ {level>0&&<div className="space-y-2 p-3 text-sm"><div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-11 items-center underline" to={universeLandingPath(u.id)}>Page univers</Link><Link className="inline-flex min-h-11 items-center underline" to={universeExamplePath(u.id)}>Modèle de vitrine</Link></div><div className="grid gap-1 sm:grid-cols-2">{PROFESSIONS.filter(p=>p.universe===u.id).map(p=><Link className="flex min-h-11 items-center rounded border border-white/20 px-2 text-xs" key={p.id} to={'/metiers/'+p.id}>{p.label}</Link>)}</div>{level===2&&<div className="border-t border-white/30 pt-3"><p className="text-xs font-bold">Sections du modèle</p><ol className="mt-2 space-y-1 text-xs">{u.sections.map(s=><li key={s.key}>{s.label}</li>)}</ol></div>}</div>}</article>)}
+ </div><p className="mt-4 text-xs text-white/80">Zoom sémantique du catalogue public. Les liens ouvrent les pages existantes ; les sections décrivent les modèles, pas les données des comptes.</p></section>
+}
