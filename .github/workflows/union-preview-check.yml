@@ -36,7 +36,7 @@ jobs:
       - run: node --experimental-strip-types scripts/test-control-registry.mjs
       - run: node scripts/test-invitation-secret.mjs
       - run: node scripts/test-backup-codec.mjs
-      - run: node scripts/test-private-media.mjs
+      - run: node scripts/test-private-media.mjs && node scripts/test-private-upload.mjs
       - run: node --experimental-strip-types scripts/test-navigation.mjs
       - name: Record dependency audit (runtime and development separately)
         run: |
