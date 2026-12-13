@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {useAuth} from '../contexts/AuthContext';
 import {readHeroPreference} from '../lib/heroPreference';
 import {useHeroMode,setHeroMode} from '../lib/heroMode';
+import {UNIVERSE_BENEFITS,PROFESSION_BENEFITS} from '../lib/heroCopy';
 import {PulseScale} from './PulseScale';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
@@ -54,20 +55,12 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       <div className="gridlines gridlines-light"/>
     </div>
     <div className="aime-grid-frame aime-grid-layout pb-8 pt-28 sm:pt-32 lg:pb-10">
-      <div className="aime-grid-span-all"><p className="mb-6 text-[0.66rem] font-semibold uppercase tracking-[0.3em] text-white/85">Écosystème connecté · 12 univers</p>
-      <h1 className="max-w-[13ch] text-[clamp(2.8rem,8vw,7rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.055em]">Tout commence par un lien.</h1>
-      <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-white/90">Une identité. Plusieurs espaces. Plusieurs activités. Chaque univers est indépendant, chaque partage est choisi — et votre compte unique vous suit partout.</p>
-      <Link to="/espaces" className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">
-        Commencer mon espace 
-      </Link>
-      </div><div className="aime-grid-span-all mt-10 border-t border-white/35 pt-6 sm:mt-14">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div aria-live="polite" aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index%Math.max(1,count)+1)+' sur '+format(count)}>
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index+1)} / {format(count)}</p>
-            <Link to={current.path} className="mt-2 inline-flex items-center gap-3 text-2xl font-extrabold uppercase tracking-tight hover:underline sm:text-4xl">{current.label}</Link>
-
-          </div>
-        </div>
+      <div className="aime-grid-span-all" aria-live="polite" aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index%Math.max(1,count)+1)+' sur '+format(count)}>
+      <h1 className="max-w-full break-words text-[clamp(2rem,7vw,7rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.055em]"><Link to={current.path} className="hover:underline focus-visible:outline focus-visible:outline-2">{current.label}</Link></h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/95 sm:text-2xl">{(mode==='universes'?UNIVERSE_BENEFITS:PROFESSION_BENEFITS)[current.id]||'Présentez votre activité et organisez vos projets.'}</p>
+      <Link to={current.path} className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">Découvrir</Link>
+      </div><div className="aime-grid-span-all mt-10 sm:mt-14">
+        <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index%Math.max(1,count)+1)} / {format(count)}</p>
         <div className="mt-3"><PulseScale bare minimal labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
       </div>
     </div>

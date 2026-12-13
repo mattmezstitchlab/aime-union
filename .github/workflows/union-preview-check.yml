@@ -76,3 +76,5 @@ jobs:
       - run: node --experimental-strip-types scripts/test-nexus.mjs
 
       - run: node --experimental-strip-types scripts/test-grid-geometry.mjs
+
+      - run: node --experimental-strip-types scripts/test-hero-copy.mjs
