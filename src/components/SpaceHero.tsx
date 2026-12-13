@@ -1,5 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react';
-import {X} from 'lucide-react';
+import {X,Plus} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
@@ -34,9 +34,10 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
  const [aiOpen,setAiOpen]=useState(false);
+ const [createOpen,setCreateOpen]=useState(false);
  const [meOpen,setMeOpen]=useState(Boolean(requestedField));
- useEffect(()=>{const close=()=>{setAiOpen(false);setMeOpen(false)};window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
- useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='me'){setMeOpen(v=>!v);setAiOpen(false);}else if(cmd==='ai'){setAiOpen(v=>!v);setMeOpen(false);}else if(typeof cmd==='string'&&cmd.startsWith('tool:')){select(cmd.slice(5));setAiOpen(false);setMeOpen(false);}else{setMeOpen(false);setAiOpen(false);}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
+ useEffect(()=>{const close=()=>{setAiOpen(false);setMeOpen(false);setCreateOpen(false)};window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
+ useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='create'){setCreateOpen(v=>!v);setAiOpen(false);setMeOpen(false);return}setCreateOpen(false);if(cmd==='me'){setMeOpen(v=>!v);setAiOpen(false);}else if(cmd==='ai'){setAiOpen(v=>!v);setMeOpen(false);}else if(typeof cmd==='string'&&cmd.startsWith('tool:')){select(cmd.slice(5));setAiOpen(false);setMeOpen(false);}else{setMeOpen(false);setAiOpen(false);}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
  const current=slides.find(s=>s.id===selected)||slides[0];
  const catalog=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
@@ -54,6 +55,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
+  {createOpen&&<WorkspacePanel title="+ · Créer" subtitle={space.title} onClose={()=>setCreateOpen(false)}><div className="divide-y divide-line">{owned&&<button type="button" className="flex w-full items-center gap-3 py-3 text-left text-sm font-bold" onClick={()=>window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'edit'}))}><Plus size={16}/>Section de vitrine</button>}{tools.filter(t=>['time','booking','shop','journal'].includes(t.id)).map(t=><button type="button" key={t.id} className="flex w-full items-center gap-3 py-3 text-left text-sm font-bold" onClick={()=>{select(t.id);setCreateOpen(false);requestAnimationFrame(()=>document.querySelector('[data-workspace-native-tool="'+t.id+'"]')?.scrollIntoView({block:'start'}))}}><Plus size={16}/>{{time:'Rendez-vous',booking:'Prestation',shop:'Ressource',journal:'Article'}[t.id as 'time'|'booking'|'shop'|'journal']}<span className="ml-auto text-xs font-normal text-muted">Ouvrir l’outil</span></button>)}</div>{!owned&&<p className="text-sm text-muted">Création réservée au propriétaire de cet espace.</p>}</WorkspacePanel>}
   {aiOpen&&<WorkspacePanel title="AI · Outils" subtitle={space.title} onClose={()=>setAiOpen(false)}><WorkspaceToolLibrary onOpen={()=>setAiOpen(false)}/></WorkspacePanel>}
   {meOpen&&<WorkspacePanel title="ME · Informations" subtitle={space.title} onClose={()=>setMeOpen(false)}>
     <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>

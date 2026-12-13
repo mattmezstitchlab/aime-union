@@ -25,7 +25,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const { toast } = useToast();
   const [params] = useSearchParams();
   const requestedSpace = params.get('space');
-  const [filter, setFilter] = useState(requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
+  const [filter, setFilter] = useState(workspaceMode&&activeSpace?String(activeSpace.id):requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
   const [view,setView] = useState(params.get('view') || 'agenda');
   const [month,setMonth] = useState(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);});
   const [draft, setDraft] = useState<Draft | null>(null);
