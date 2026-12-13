@@ -1,3 +1,4 @@
+import {budgetAmounts} from '../../../api/_budget.js';
 import { useState } from 'react';
 import { Plus, Trash2, Wallet } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
@@ -7,7 +8,7 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../.
 
 const CATEGORIES = ['Lieu', 'Traiteur', 'Photographie', 'Musique', 'Fleurs & décoration', 'Papeterie', 'Mode', 'Transport', 'Hébergement', 'Divers'];
 
-const EMPTY = { category: CATEGORIES[0], label: '', planned: 0, actual: 0, notes: '', paid: false };
+const EMPTY = { category: CATEGORIES[0], label: '', planned: 0, actual: 0, notes: '', paid: false, paid_amount: 0 };
 
 export default function Budget() {
   const { bundle, createResource, updateResource, deleteResource } = useStudio();
@@ -24,7 +25,7 @@ export default function Budget() {
   const totals = (() => {
     const planned = budget.reduce((sum, item) => sum + Number(item.planned || 0), 0);
     const actual = budget.reduce((sum, item) => sum + Number(item.actual || 0), 0);
-    const paid = budget.filter((item) => item.paid).reduce((sum, item) => sum + Number(item.actual || 0), 0);
+    const paid = budget.reduce((sum,item)=>sum+(item.paid_amount==null?(item.paid?Number(item.actual):0):Number(item.paid_amount)),0);
     return { planned, actual, paid };
   })();
 
@@ -56,6 +57,7 @@ export default function Budget() {
       actual: Number(item.actual || 0),
       notes: item.notes || '',
       paid: item.paid,
+      paid_amount: item.paid_amount==null?(item.paid?Number(item.actual):0):Number(item.paid_amount),
     });
     setError(null);
     setOpen(true);
@@ -66,6 +68,7 @@ export default function Budget() {
       setError('Donnez un nom à la dépense.');
       return;
     }
+    try{budgetAmounts(form)}catch(e){setError(e instanceof Error?e.message:'Montants invalides.');return;}
     setSaving(true);
     try {
       if (editing) {
@@ -85,13 +88,16 @@ export default function Budget() {
 
   const togglePaid = async (item: BudgetItem) => {
     try {
-      await updateResource('budget', item.id, { paid: !item.paid });
+      const a=budgetAmounts(item);
+      if(a.paid===a.committed&&a.paid>0){if(!window.confirm('Remettre le montant versé à zéro ?'))return;await updateResource('budget',item.id,{paid:false,paid_amount:0});}
+      else{if(!window.confirm('Déclarer le montant engagé entièrement réglé ?'))return;await updateResource('budget',item.id,{paid:true,paid_amount:a.committed/100});}
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Mise à jour impossible.', 'error');
     }
   };
 
   const remove = async (item: BudgetItem) => {
+    if(!window.confirm('Supprimer ce poste et son suivi des versements ?'))return;
     try {
       await deleteResource('budget', item.id);
       toast('Poste supprimé.');
@@ -107,7 +113,7 @@ export default function Budget() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: 'Budget prévu', value: euro(totals.planned) },
-          { label: 'Dépensé', value: euro(totals.actual) },
+          { label: 'Engagé', value: euro(totals.actual) },
           { label: 'Déjà réglé', value: euro(totals.paid) },
           { label: 'Reste à payer', value: euro(Math.max(0, totals.actual - totals.paid)) },
         ].map((item) => (
@@ -177,7 +183,7 @@ export default function Budget() {
                   <th className="px-5 py-3 font-medium">Poste</th>
                   <th className="px-4 py-3 font-medium">Catégorie</th>
                   <th className="px-4 py-3 text-right font-medium">Prévu</th>
-                  <th className="px-4 py-3 text-right font-medium">Réel</th>
+                  <th className="px-4 py-3 text-right font-medium">Engagé</th>
                   <th className="px-4 py-3 font-medium">Réglé</th>
                   <th className="px-4 py-3" />
                 </tr>
@@ -201,8 +207,8 @@ export default function Budget() {
                           item.paid ? 'bg-sage/15 text-sage' : 'border border-line text-muted hover:border-clay'
                         }`}
                       >
-                        {item.paid ? 'Réglé' : 'En attente'}
-                      </button>
+                        {euro(item.paid_amount==null?(item.paid?Number(item.actual):0):item.paid_amount)} versés
+                      </button><p className="mt-1 text-xs text-muted">Solde : {euro(Number(item.actual)-(item.paid_amount==null?(item.paid?Number(item.actual):0):Number(item.paid_amount)))}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex justify-end gap-1">
@@ -252,12 +258,13 @@ export default function Budget() {
           <Field label="Prévu (€)">
             <Input
               type="number"
+              step={0.01}
               min={0}
               value={form.planned}
               onChange={(e) => setForm({ ...form, planned: Number(e.target.value) })}
             />
           </Field>
-          <Field label="Réel (€)">
+          <Field label="Engagé (€)">
             <Input
               type="number"
               min={0}
@@ -273,11 +280,13 @@ export default function Budget() {
             />
           </Field>
         </div>
+        <Field label="Montant versé cumulé (€)"><Input type="number" min={0} step={0.01} max={form.actual} value={form.paid_amount} onChange={e=>setForm({...form,paid_amount:Number(e.target.value),paid:Number(e.target.value)===form.actual&&form.actual>0})}/></Field>
+        <p className="mt-2 text-sm text-muted">Solde prévisionnel : {euro(form.actual-form.paid_amount)}. Montants déclaratifs, aucun paiement bancaire.</p>
         <label className="mt-4 flex items-center gap-2.5 text-[0.82rem] text-ink2">
           <input
             type="checkbox"
-            checked={form.paid}
-            onChange={(e) => setForm({ ...form, paid: e.target.checked })}
+            checked={form.actual>0&&form.paid_amount===form.actual}
+            onChange={(e) => setForm({ ...form, paid: e.target.checked,paid_amount:e.target.checked?form.actual:0 })}
             className="h-4 w-4 accent-[#b08576]"
           />
           Facture réglée

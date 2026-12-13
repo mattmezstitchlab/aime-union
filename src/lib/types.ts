@@ -95,6 +95,7 @@ export interface BudgetItem {
   planned: number;
   actual: number;
   paid: boolean;
+  paid_amount?: number | null;
   notes: string | null;
   created_at: string;
 }
