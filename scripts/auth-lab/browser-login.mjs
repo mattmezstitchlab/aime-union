@@ -25,7 +25,7 @@ async function account(label){
 const a=await account('A'),b=await account('B');
 const dist=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
-const env={NEXT_PUBLIC_SUPABASE_URL:API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:ANON_KEY,UNION_PUBLIC_SITE_PILOT_ENABLED:'false',UNION_PUBLIC_WEDDING_ENABLED:'false'};
+const env={NEXT_PUBLIC_SUPABASE_URL:API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:ANON_KEY,UNION_PUBLIC_SITE_PILOT_ENABLED:'false',UNION_PUBLIC_WEDDING_ENABLED:'false',UNION_RELATION_PILOT_ENABLED:'true'};
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
@@ -128,6 +128,32 @@ try{
  const forged=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'agenda-personal',operation:'create',workspace_id:a.id,intake_id:request.data.id,title:'Foreign request',starts_at:'2027-07-14T10:00:00Z',ends_at:'2027-07-14T11:00:00Z'})});
  assert.equal(forged.status,404);
  console.log('PASS genuine intake, linked private appointment, agenda projection and denial to outsider');
+ // Real relation UI with two independently authenticated accounts; no token in URL.
+ await page.goto(origin+'/relations?space='+result.data.id+'&intake='+request.data.id);
+ await page.getByLabel('Adresse e-mail du destinataire').fill(a.email);
+ await page.getByLabel('Titre partagé',{exact:true}).fill('Suivi partagé');
+ await page.getByLabel('Message partagé',{exact:true}).fill('Information choisie pour le client');
+ await page.getByRole('button',{name:'Créer l’invitation',exact:true}).click();
+ const invitation=page.getByLabel('Code créé');await invitation.waitFor();const code=await invitation.inputValue();assert.match(code,/^[a-f0-9]{64}$/);
+ const direct=await outsider.rpc('union_relation_pilot',{p_actor:original.data.owner_user_id,p_verified_email:b.email,p_command:{action:'relation-list'}});assert.ok(direct.error);
+ const unknown=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list',actor_id:original.data.owner_user_id})});assert.equal(unknown.status,400);
+ await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
+ await login(a);await page.goto(origin+'/relations');
+ await page.getByText('Aucune relation partagée.',{exact:true}).waitFor();
+ await page.getByLabel('Code d’invitation',{exact:true}).fill(code);
+ await page.getByRole('button',{name:'Accepter l’invitation',exact:true}).click();
+ await page.getByRole('heading',{name:'Suivi partagé',exact:true}).waitFor();
+ assert.equal(await page.getByText('Préparer un rendez-vous',{exact:true}).count(),0);
+ await page.getByRole('button',{name:'Confirmer la lecture',exact:true}).click();
+ await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
+ await login(b);await page.goto(origin+'/relations');await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Révoquer',exact:true}).click();await page.getByText('Partagé par vous · Révoquée',{exact:true}).waitFor();
+ const after=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});
+ assert.equal(after.status,200);assert.deepEqual((await after.json()).items,[]);
+ env.UNION_RELATION_PILOT_ENABLED='false';
+ const closed=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});assert.equal(closed.status,503);
+ console.log('PASS actual relation UI, verified recipient, private projection, direct RPC denial, acknowledgement, revocation and kill switch');
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium sign-in, session reload, global sign-out, account switch, private search and workspace isolation');
  await context.close();

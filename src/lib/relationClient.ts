@@ -1,4 +1,4 @@
-// The transport is injected. Only the disposable Auth harness currently connects it.
+// Injected transport: production API stays closed until a reviewed SQL pilot is installed.
 export type SharedFields={title:string;update:string;due:string|null};
 export type SharedRelation=SharedFields&{id:number;version:number;status:'pending'|'accepted'|'revoked';role:'owner'|'recipient';acknowledged:boolean};
 export type RelationTransport=(body:Record<string,unknown>)=>Promise<unknown>;

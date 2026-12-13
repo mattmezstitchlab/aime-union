@@ -5,6 +5,7 @@ import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
 import {handleJournal} from './_journal-handler.js';
 import {handleIntake} from './_intake-handler.js';
+import {handleRelationPilot} from './_relation-pilot.js';
 import {validateIntake} from './_intake.js';
 import {publicPilot,handlePublishPilot} from './_publish-pilot-handler.js';
 import { validateSiteBindings } from './_causality.js';
@@ -123,6 +124,7 @@ export default async function handler(req, res) {
     if(req.method==='POST' && await handlePublishPilot({req,db,user,body,res}))return;
     const identity = await ensureIdentity(db, user);
     if(!identity?.id)throw new HttpError(503,'Identité indisponible. Réessayez.');
+    if(req.method==='POST'&&await handleRelationPilot({req,user,body,res}))return;
     const relations = await getRelations(db, user, identity);
 
     /* ------------------------------ lecture --------------------------------- */

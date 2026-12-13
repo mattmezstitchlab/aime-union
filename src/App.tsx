@@ -110,7 +110,7 @@ export default function App() {
             <Route path="/legal/:doc" element={<Legal />} />
             <Route path="/plus" element={<ProtectedRoute><SpacesProvider><PlusStudio /></SpacesProvider></ProtectedRoute>} />
             <Route path="/agenda-personnel" element={<ProtectedRoute><SpacesProvider><PersonalAgenda /></SpacesProvider></ProtectedRoute>} />
-            <Route path="/relations" element={<ProtectedRoute><Relations /></ProtectedRoute>} />
+            <Route path="/relations" element={<ProtectedRoute><SpacesProvider><Relations /></SpacesProvider></ProtectedRoute>} />
             <Route path="/booking" element={<ProtectedRoute><SpacesProvider><Booking /></SpacesProvider></ProtectedRoute>} />
             <Route path="/shop" element={<ProtectedRoute><SpacesProvider><Shop /></SpacesProvider></ProtectedRoute>} />
             <Route path="/design-system" element={<ProtectedRoute><DesignSystem /></ProtectedRoute>} />
