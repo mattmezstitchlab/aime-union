@@ -115,7 +115,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                   </p>
                 </div>
                 <Badge tone={space.id === activeSpace?.id ? 'clay' : 'neutral'}>
-                  {space.id === activeSpace?.id ? 'Actif' : space.published ? 'Publié' : 'Brouillon'}
+                  {space.id === activeSpace?.id ? 'Actif' : space.published ? 'Publication à vérifier' : 'Privé'}
                 </Badge>
               </div>
               <p className="mt-4 flex-1 border-t border-line pt-4 text-[0.78rem] text-muted">

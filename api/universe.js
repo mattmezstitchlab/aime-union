@@ -1,5 +1,6 @@
 import { HttpError, requireUser } from './_permissions.js';
 import {respondAuthConfig} from './_auth-config.js';
+import {projectLegacySeed} from './_legacy-vitrine.js';
 import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
 import {handleJournal} from './_journal-handler.js';
@@ -120,6 +121,7 @@ export default async function handler(req, res) {
     if(req.method==='POST' && await handleIntake({db,user,body,res}))return;
     if(req.method==='POST' && await handlePublishPilot({req,db,user,body,res}))return;
     const identity = await ensureIdentity(db, user);
+    if(!identity?.id)throw new HttpError(503,'Identité indisponible. Réessayez.');
     const relations = await getRelations(db, user, identity);
 
     /* ------------------------------ lecture --------------------------------- */
@@ -137,6 +139,7 @@ export default async function handler(req, res) {
           db.from('space_invitations').select('id,workspace_id,email,scope,status,expires_at').eq('status', 'pending').order('id'),
         ]);
 
+      if([organizations,activities,workspaces,publications,projects].some(x=>x.error))throw new HttpError(503,'Impossible de charger les données de vos espaces.');
       const myWorkspaces = (workspaces.data || []).map(space=>({...space, vocabulary:catalogVocabulary(space,UNIVERSES.find(u=>u.id===space.universe)), vocabulary_overrides:space.vocabulary||{}}));
       const myIds = myWorkspaces.map((workspace) => workspace.id);
 
@@ -155,7 +158,7 @@ export default async function handler(req, res) {
       const allWorkspaceIds = [...myIds, ...joinedIds];
       const myPublications = (publications.data || []).filter((publication) =>
         allWorkspaceIds.includes(publication.workspace_id)&& (!['journal-draft','project-intake'].includes(publication.kind)||myIds.includes(publication.workspace_id)),
-      );
+      ).map(publication=>projectLegacySeed(publication,myWorkspaces.find(space=>space.id===publication.workspace_id)));
       const myProjects = (projects.data || []).filter((project) =>
         allWorkspaceIds.includes(project.workspace_id),
       );
@@ -284,7 +287,8 @@ export default async function handler(req, res) {
 
         if (!id) {
           if(!UNIVERSES.some(u=>u.id===universe))throw new HttpError(400,'Univers inconnu.');
-          const title = String(body.title || '').trim() || 'Mon atelier';
+          const title = String(body.title || '').trim();
+          if(!title||title.length>160)throw new HttpError(400,'Nom de l’espace requis (160 caractères maximum).');
           if (body.organization_id && !(await ownsOrganization(db, user.id, Number(body.organization_id), identity.id))) {
             throw new HttpError(403, 'Vous n’administrez pas cette organisation.');
           }
@@ -318,23 +322,8 @@ export default async function handler(req, res) {
             .single();
           if (error) throw error;
 
-          // Amorce : une vitrine publique propre à l’univers (projet vierge,
-          // prêt à être édité visuellement).
-          const template = Array.isArray(config.blocks) ? config.blocks : [];
-          if (template.length) {
-            await db.from('publications').insert({
-              workspace_id: data.id,
-              slug: 'accueil',
-              kind: 'site',
-              title: data.title,
-              summary: config.summary || '',
-              content: { blocks: template },
-              visibility: 'public',
-              published_at: new Date().toISOString(),
-              created_at: new Date().toISOString(),
-            });
-          }
-
+          // The blank site is derived in the editor until the owner explicitly saves.
+          // Creating a workspace is one insert; no implicit public publication.
           return res.status(201).json(data);
         }
 
@@ -357,6 +346,7 @@ export default async function handler(req, res) {
         allowed.forEach((key) => {
           if (patch[key] !== undefined) clean[key] = patch[key];
         });
+        if(clean.published===true)throw new HttpError(409,'Utilisez la publication vérifiée depuis l’éditeur de vitrine.');
         if(clean.universe!==undefined&&!UNIVERSES.some(u=>u.id===clean.universe))throw new HttpError(400,'Univers inconnu.');
         if (clean.organization_id && !(await ownsOrganization(db, user.id, Number(clean.organization_id)))) {
           throw new HttpError(403, 'Vous n’administrez pas cette organisation.');
@@ -540,9 +530,7 @@ export default async function handler(req, res) {
         const visibility = ['public', 'workspace', 'private'].includes(body.visibility)
           ? body.visibility
           : 'workspace';
-        if (visibility === 'public' && access.level !== 'manage') {
-          throw new HttpError(403, 'Seul un administrateur de l’espace peut publier publiquement.');
-        }
+        if (visibility === 'public') throw new HttpError(409,'Utilisez la publication vérifiée depuis l’éditeur de vitrine.');
         if (body.kind==='site' && !validateSiteBindings(body.content,visibility)) throw new HttpError(400,'Références causales invalides ou réservées à un brouillon privé.');
         const payload = {
           workspace_id: workspaceId,

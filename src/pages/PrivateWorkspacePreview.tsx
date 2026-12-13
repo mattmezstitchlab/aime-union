@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useSpaces } from '../contexts/SpacesContext';
 import UniversalSite, { type UniversalBlock } from '../components/UniversalSite';
 import { ErrorState, Spinner } from '../components/ui';
+import {initialWorkspaceBlocks} from '../../api/_universes.js';
 
 export default function PrivateWorkspacePreview() {
   const { slug = '' } = useParams();
@@ -14,11 +15,11 @@ export default function PrivateWorkspacePreview() {
 
   const publication = data?.publications.find((item) => item.workspace_id === space.id && item.kind === 'site');
   const content = publication?.content as { blocks?: UniversalBlock[] } | undefined;
-  const blocks = Array.isArray(content?.blocks) && content.blocks.length ? content.blocks : [{ type: 'hero' as const, title: space.title }];
+  const blocks = Array.isArray(content?.blocks) && content.blocks.length ? content.blocks : initialWorkspaceBlocks(space.universe,space.title) as UniversalBlock[];
   return (
     <div>
       <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
-        <p className="text-sm font-semibold">Aperçu privé · Version enregistrée · {space.title}</p>
+        <p className="text-sm font-semibold">Aperçu privé · {publication&&!publication.legacy_seed?'Version enregistrée':'Modèle vierge non enregistré'} · {space.title}</p>
         <Link to="/espaces" className="border border-line px-4 py-2 text-xs font-semibold uppercase">Retour à mes espaces</Link>
       </div>
       <UniversalSite privateMedia causalContext={{workspaceTitle:space.title,audience:'owner',identity:data?.identity}} title={space.title} blocks={blocks} vocabulary={space.vocabulary}

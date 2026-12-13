@@ -1,0 +1,373 @@
+{
+  "mariage": [
+    {
+      "type": "hero",
+      "eyebrow": "Nous nous marions",
+      "title": "Camille & Étienne",
+      "subtitle": "19 juin 2027 · Domaine de la Verrerie",
+      "cta": "Confirmer ma présence"
+    },
+    {
+      "type": "intro",
+      "title": "Un oui, entourés de vous.",
+      "body": "Notre histoire, notre programme, les informations pratiques : tout est ici."
+    },
+    {
+      "type": "list",
+      "title": "Le déroulé",
+      "items": [
+        {
+          "title": "Cérémonie",
+          "meta": "15 h 30"
+        },
+        {
+          "title": "Cocktail",
+          "meta": "17 h 00"
+        },
+        {
+          "title": "Dîner",
+          "meta": "20 h 00"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Une question ?",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "professionnel": [
+    {
+      "type": "hero",
+      "eyebrow": "Atelier professionnel",
+      "title": "Votre métier, vos espaces.",
+      "subtitle": "Clients, missions, agenda et vitrine dans un seul atelier.",
+      "cta": "Voir les prestations"
+    },
+    {
+      "type": "intro",
+      "title": "Une méthode, pas un catalogue.",
+      "body": "Chaque projet est un espace : ses clients, ses missions, ses documents, ses règles."
+    },
+    {
+      "type": "list",
+      "title": "Prestations",
+      "items": [
+        {
+          "title": "Prestation sur mesure",
+          "meta": "Sur devis"
+        },
+        {
+          "title": "Accompagnement",
+          "meta": "Au long cours"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Écrire au studio",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "portefeuille": [
+    {
+      "type": "hero",
+      "eyebrow": "Portfolio",
+      "title": "Projets, études de cas, parcours.",
+      "subtitle": "Une vitrine construite comme un dossier.",
+      "cta": "Parcourir les projets"
+    },
+    {
+      "type": "intro",
+      "title": "Ce que je sais faire.",
+      "body": "Chaque projet est présenté avec son contexte, sa méthode et son résultat."
+    },
+    {
+      "type": "gallery",
+      "title": "Sélection",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Candidatures privées",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "artiste": [
+    {
+      "type": "hero",
+      "eyebrow": "Artiste",
+      "title": "Œuvres, dates, commandes.",
+      "subtitle": "Un atelier ouvert sur les œuvres et les rendez-vous.",
+      "cta": "Voir les dates"
+    },
+    {
+      "type": "gallery",
+      "title": "Œuvres récentes",
+      "items": []
+    },
+    {
+      "type": "list",
+      "title": "Prestations",
+      "items": [
+        {
+          "title": "Commande privée",
+          "meta": "Sur demande"
+        },
+        {
+          "title": "Résidence",
+          "meta": "Printemps"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Écrire",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "association": [
+    {
+      "type": "hero",
+      "eyebrow": "Association",
+      "title": "Une structure, des membres, des actions.",
+      "subtitle": "Gouvernance, bénévolat, ressources et documents.",
+      "cta": "Rejoindre"
+    },
+    {
+      "type": "intro",
+      "title": "Ce que nous faisons.",
+      "body": "Nos activités, nos besoins, nos ressources — partagés avec celles et ceux qui nous rejoignent."
+    },
+    {
+      "type": "list",
+      "title": "Activités",
+      "items": [
+        {
+          "title": "Ateliers",
+          "meta": "Trimestriel"
+        },
+        {
+          "title": "Sorties",
+          "meta": "Ouvert"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Nous écrire",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "culture": [
+    {
+      "type": "hero",
+      "eyebrow": "Culture",
+      "title": "Programmation, artistes, lieux.",
+      "subtitle": "Une saison, des rendez-vous, des publics.",
+      "cta": "Voir la saison"
+    },
+    {
+      "type": "list",
+      "title": "Programmation",
+      "items": [
+        {
+          "title": "Exposition",
+          "meta": "Mars"
+        },
+        {
+          "title": "Résidence",
+          "meta": "Juin"
+        }
+      ]
+    },
+    {
+      "type": "agenda",
+      "title": "Prochains rendez-vous",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Médiation & presse",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "territoire": [
+    {
+      "type": "hero",
+      "eyebrow": "Territoire",
+      "title": "Un territoire, des acteurs, des rendez-vous.",
+      "subtitle": "Lieux, patrimoine, commerces et événements.",
+      "cta": "Explorer"
+    },
+    {
+      "type": "intro",
+      "title": "Ce qui fait le territoire.",
+      "body": "Un inventaire vivant, tenu par ceux qui le font vivre."
+    },
+    {
+      "type": "gallery",
+      "title": "Lieux",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Nous rejoindre",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "entreprise": [
+    {
+      "type": "hero",
+      "eyebrow": "Entreprise",
+      "title": "L’atelier de l’entreprise.",
+      "subtitle": "Équipe, clients, projets, services.",
+      "cta": "Nos services"
+    },
+    {
+      "type": "intro",
+      "title": "Notre manière de travailler.",
+      "body": "Des espaces par équipe, des documents partagés, des règles claires."
+    },
+    {
+      "type": "list",
+      "title": "Services",
+      "items": [
+        {
+          "title": "Accompagnement",
+          "meta": "B2B"
+        },
+        {
+          "title": "Formation",
+          "meta": "Sur site"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Nous contacter",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "tourisme": [
+    {
+      "type": "hero",
+      "eyebrow": "Tourisme",
+      "title": "Dormir, parcourir, découvrir.",
+      "subtitle": "Hébergements, itinéraires, activités et demandes.",
+      "cta": "Préparer le séjour"
+    },
+    {
+      "type": "intro",
+      "title": "Le séjour, mode d’emploi.",
+      "body": "Des adresses vérifiées, des itinéraires qui tiennent, des activités qui existent vraiment."
+    },
+    {
+      "type": "list",
+      "title": "Séjours",
+      "items": [
+        {
+          "title": "Week-end au lac",
+          "meta": "2 nuits"
+        },
+        {
+          "title": "Route des métiers",
+          "meta": "5 jours"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "title": "Réserver",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "evenement": [
+    {
+      "type": "hero",
+      "eyebrow": "Événement",
+      "title": "Participants, programme, logistique.",
+      "subtitle": "Un conducteur, une équipe, des inscriptions.",
+      "cta": "S’inscrire"
+    },
+    {
+      "type": "list",
+      "title": "Programme",
+      "items": [
+        {
+          "title": "Accueil",
+          "meta": "18 h 00"
+        },
+        {
+          "title": "Table ronde",
+          "meta": "19 h 00"
+        }
+      ]
+    },
+    {
+      "type": "agenda",
+      "title": "Prochaines sessions",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Inscriptions",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "personnel": [
+    {
+      "type": "hero",
+      "eyebrow": "Personnel",
+      "title": "Les personnes, leurs rôles, leurs engagements.",
+      "subtitle": "Organisation quotidienne, projets, objectifs.",
+      "cta": "L’espace équipe"
+    },
+    {
+      "type": "intro",
+      "title": "Chacun son rôle, un même horizon.",
+      "body": "Un espace confidentiel : ni les données privées, ni les horaires non partagés ne sortent d’ici."
+    },
+    {
+      "type": "agenda",
+      "title": "Organisation de la semaine",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Équipe",
+      "email": "",
+      "address": ""
+    }
+  ],
+  "personnalise": [
+    {
+      "type": "hero",
+      "eyebrow": "Espace libre",
+      "title": "Votre atelier, vos instruments.",
+      "subtitle": "Commencez vide, activez ce qui vous sert.",
+      "cta": "Composer"
+    },
+    {
+      "type": "intro",
+      "title": "Un espace vierge.",
+      "body": "Ajoutez vos sections, vos couleurs, votre vocabulaire : rien n’est imposé."
+    },
+    {
+      "type": "contact",
+      "title": "Contact",
+      "email": "",
+      "address": ""
+    }
+  ]
+}

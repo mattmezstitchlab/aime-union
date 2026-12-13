@@ -11,6 +11,7 @@ import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
 import {draftState} from '../../lib/editorState';
 import EditorWorkspace from '../../components/EditorWorkspace';
 import BlockStructure from '../../components/BlockStructure';
+import {initialWorkspaceBlocks} from '../../../api/_universes.js';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
@@ -60,7 +61,7 @@ export default function ProMiniSite() {
     if (!activeSpace || loadedSpace === activeSpace.id) return;
     const content = (vitrine?.content || {}) as { blocks?: SpaceBlock[];draft_history?:{revision:number;previous:{revision:number;saved_at:string;blocks:SpaceBlock[]}[]} };
     setRevision(content.draft_history?.revision||0);setHistory(content.draft_history?.previous||[]);
-    const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : [{ type: 'hero', title: activeSpace.title }];
+    const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : initialWorkspaceBlocks(activeSpace.universe,activeSpace.title) as SpaceBlock[];
     setBlocks(initial);
     setSavedBlocks(JSON.stringify(initial));
     setSelectedIndex(0);
@@ -186,7 +187,8 @@ export default function ProMiniSite() {
 
           <div>
             <Card className="p-5">
-              <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Vitrine · modifications privées, publication distincte" actions={<><Button variant="outline" size="sm" disabled={!activeSpace||loadedSpace!==activeSpace.id} onClick={()=>{setVisualEdit(false);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Eye size={13}/>}>Aperçu</Button><Button variant="outline" size="sm" disabled={!owned||!activeSpace||loadedSpace!==activeSpace.id||saving} onClick={()=>{setVisualEdit(true);setSelectedIndex(0);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Pencil size={13}/>}>Éditer en direct</Button></>}/>
+              <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine&&!vitrine.legacy_seed})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Vitrine · modifications privées, publication distincte" actions={<><Button variant="outline" size="sm" disabled={!activeSpace||loadedSpace!==activeSpace.id} onClick={()=>{setVisualEdit(false);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Eye size={13}/>}>Aperçu</Button><Button variant="outline" size="sm" disabled={!owned||!activeSpace||loadedSpace!==activeSpace.id||saving} onClick={()=>{setVisualEdit(true);setSelectedIndex(0);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Pencil size={13}/>}>Éditer en direct</Button></>}/>
+              {vitrine?.legacy_seed&&<p role="status" className="mb-4 border border-line p-4 text-sm">Ancien modèle non personnalisé reconnu. Un modèle vierge est affiché ; vos données enregistrées ne seront remplacées que lorsque vous enregistrerez volontairement ce brouillon.</p>}
               {owned&&loadedSpace===activeSpace?.id&&<div className="mb-5 border border-line p-4"><p className="index-tag">UNION HISTORY · Brouillons privés</p><p className="mt-2 text-sm font-bold">Version {revision}</p><p className="mt-2 text-xs text-muted">Jusqu’à 10 versions antérieures du contenu. Les références vivantes restent vivantes. Ce n’est pas un archivage contractuel.</p>{history.map(entry=><div key={entry.revision} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"><span className="text-sm">Version {entry.revision} · archivée le {new Date(entry.saved_at).toLocaleString('fr-FR')}</span><Button variant="outline" size="sm" disabled={saving||!!activeSpace?.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</div>}
               {owned&&activeSpace&&loadedSpace===activeSpace.id&&<PublishPilot key={activeSpace.id} workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>}
               {!previewOpen && activeSpace && loadedSpace === activeSpace.id && <fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} /></fieldset>}
@@ -200,7 +202,7 @@ export default function ProMiniSite() {
           <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
             <div>
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted">{visualEdit ? 'Édition visuelle privée' : 'Prévisualisation privée'}</p>
-              <p className="text-sm font-semibold">{activeSpace.title} · {dirty?'Modifications non enregistrées':vitrine?'Brouillon enregistré':'Nouveau brouillon'}</p>
+              <p className="text-sm font-semibold">{activeSpace.title} · {dirty?'Modifications non enregistrées':vitrine&&!vitrine.legacy_seed?'Brouillon enregistré':'Nouveau brouillon'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" disabled={!owned||saving} onClick={() => setVisualEdit(v => !v)} icon={visualEdit ? <Eye size={13} /> : <Pencil size={13} />}>

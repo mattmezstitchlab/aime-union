@@ -47,6 +47,7 @@ export interface SpacesPayload {
     kind: string;
     content: Record<string, unknown>;
     visibility: string;
+    legacy_seed?: boolean;
   }[];
   projects: { id: number; workspace_id: number; title: string; slug: string; universe: string }[];
 }
