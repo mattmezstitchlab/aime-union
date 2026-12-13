@@ -11,3 +11,6 @@ Avant ouverture :
 - Validation de la collaboration et des invitations avant de les annoncer comme opérationnelles.
 
 L'ouverture des inscriptions et la publication publique sont des décisions distinctes de la mise en ligne du logiciel connecté. Ne pas connecter une ancienne version de main à la base de recette. Ne pas activer UNION_PUBLIC_WEDDING_ENABLED avant audit. Aucun déploiement depuis cette CI, aucun secret requis.
+
+## Checkpoint 13 décembre 2026
+Voir `UNION-RELEASE-CHECKPOINT.md` pour les preuves et blocages. La recette Chromium a échoué avant toute exécution de scénario (Ubuntu 26.04 non supporté par Playwright 1.58.2); runner fixé à Ubuntu 24.04. Aucune fusion ni activation hébergée.

@@ -1,7 +1,7 @@
 import fs from 'node:fs';import {execFileSync} from 'node:child_process';
 const read=p=>fs.readFileSync(p,'utf8');
-if(process.argv.includes('--production')){console.error('NO GO production : admission atomique, médias, restauration et invitations non validés sur hébergement.');process.exit(1);}
-const required=['.env.example','.gitignore','package-lock.json','dist/index.html','docs/RELEASE-UNION.md','.github/workflows/union-db-audit.yml','.github/workflows/union-auth-lab.yml'];
+if(process.argv.includes('--production')){console.error('NO GO production : recettes navigateur/auth hébergées, dépendances, admission atomique, médias, restauration et invitations non validés.');process.exit(1);}
+const required=['.env.example','.gitignore','package-lock.json','dist/index.html','docs/RELEASE-UNION.md','.github/workflows/union-db-audit.yml','.github/workflows/union-auth-lab.yml','.github/workflows/union-browser-quality.yml','docs/UNION-RELEASE-CHECKPOINT.md'];
 for(const p of required)if(!fs.existsSync(p))throw Error('Missing '+p);
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).split('\n').filter(Boolean);
 const forbidden=files.filter(p=>/(^|\/)(\.env(?:\..+)?|\.dev\.vars(?:\..+)?|backups|node_modules)(\/|$)/.test(p)&&p!=='.env.example');

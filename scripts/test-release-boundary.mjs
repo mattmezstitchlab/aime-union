@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
+const read=p=>readFileSync(p,'utf8');
+assert.match(read('src/App.tsx'),/<Fragment key=\{user\?\.id\|\|'visitor'\}>/);
+assert.match(read('src/App.tsx'),/<AccountBoundary>\s*<ToastProvider>/);
+assert.match(read('src/contexts/AuthContext.tsx'),/if\(!observed\)apply/);
+assert.equal((read('src/lib/api.ts').match(/cache:'no-store'/g)||[]).length,2);
+assert.match(read('src/lib/api.ts'),/throw new ApiError\('Réponse serveur non valide.'/);
+assert.match(read('.github/workflows/union-browser-quality.yml'),/runs-on: ubuntu-24\.04/);
+const gate=spawnSync(process.execPath,['scripts/check-release.mjs','--production'],{encoding:'utf8'});assert.equal(gate.status,1);assert.match(gate.stderr,/NO GO production/);
+console.log('PASS account scope, strict responses, browser runner and production fail-closed structure');

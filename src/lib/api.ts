@@ -21,12 +21,12 @@ async function parse(res: Response) {
   try {
     return JSON.parse(text);
   } catch {
-    return { error: text.slice(0, 200) };
+    throw new ApiError('Réponse serveur non valide.',res.status);
   }
 }
 
 export async function apiGet<T = unknown>(path: string): Promise<T> {
-  const res = await fetch(path, { headers: await authHeaders() });
+  const res = await fetch(path, { headers: await authHeaders(), cache:'no-store' });
   const json = await parse(res);
   if (!res.ok) throw new ApiError(json.error || 'Impossible de charger les données.', res.status);
   return json as T;
@@ -39,6 +39,7 @@ export async function apiSend<T = unknown>(
 ): Promise<T> {
   const res = await fetch(path, {
     method,
+    cache:'no-store',
     headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

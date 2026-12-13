@@ -61,3 +61,4 @@ jobs:
       - run: node scripts/test-component-registry.mjs
       - run: node scripts/test-design-system.mjs
       - run: node --experimental-strip-types scripts/test-safe-navigation.mjs
+      - run: node scripts/test-release-boundary.mjs

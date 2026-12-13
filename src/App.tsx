@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { Fragment, type ReactNode } from 'react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StudioProvider } from './contexts/StudioContext';
 import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
@@ -61,11 +62,18 @@ import { handleGoogleRedirect } from './lib/googleAuth';
 
 handleGoogleRedirect();
 
+// Reset account-scoped React state, including route providers and toasts, on identity changes.
+function AccountBoundary({children}:{children:ReactNode}){
+ const {user}=useAuth();
+ return <Fragment key={user?.id||'visitor'}>{children}</Fragment>;
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <AccountBoundary>
+          <ToastProvider>
           <AccountNavigation />
           <Routes>
             <Route
@@ -172,8 +180,9 @@ export default function App() {
               <Route path="reglages" element={<ProSettings />} />
             </Route>
           </Routes>
-        </BrowserRouter>
-      </ToastProvider>
+          </ToastProvider>
+        </AccountBoundary>
+      </BrowserRouter>
     </AuthProvider>
   );
 }

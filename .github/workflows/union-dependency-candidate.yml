@@ -1,0 +1,57 @@
+name: UNION — candidat de correction des dépendances
+on:
+  workflow_dispatch:
+  push:
+    branches: [union-auth-preview]
+    paths:
+      - '.github/workflows/union-dependency-candidate.yml'
+      - 'package.json'
+      - 'package-lock.json'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Produce a compatible candidate only (no force, no install scripts)
+        run: |
+          set +e
+          npm audit fix --package-lock-only --ignore-scripts --no-fund > candidate-fix.log 2>&1
+          rc=$?
+          set -e
+          cat candidate-fix.log
+          test "$rc" -le 1
+          git diff -- package.json package-lock.json > candidate-dependencies.patch
+          npm ci
+      - name: Audit candidate
+        run: |
+          npm audit --omit=dev --json > candidate-runtime.json || true
+          npm audit --json > candidate-all.json || true
+          node scripts/report-dependency-audit.mjs candidate-runtime.json candidate-all.json
+      - name: Validate candidate build and core invariants
+        run: |
+          npm run build
+          npm run lint:hooks
+          npm run check:release
+          node scripts/test-component-registry.mjs
+          node scripts/test-design-system.mjs
+          node --experimental-strip-types scripts/test-safe-navigation.mjs
+          node scripts/test-booking.mjs
+          node scripts/test-publish-pilot.mjs
+      - name: Reject unresolved high and critical candidate findings
+        run: node scripts/check-dependency-candidate.mjs candidate-runtime.json candidate-all.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-candidate-review
+          path: |
+            candidate-fix.log
+            candidate-dependencies.patch
+            candidate-runtime.json
+            candidate-all.json
