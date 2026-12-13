@@ -1,0 +1,2 @@
+# PULSE direct segment navigation
+Each visual bar has a full-width column hit target across the 48px waveform row. Click or tap selects the corresponding index; native range remains unchanged. Roving tab stop, arrows and Home/End support keyboard access. Shared PulseScale benefits all current callers. Dense 79-segment modes retain small per-segment widths; range remains available for precision. Browser regression verifies direct Association selection and keyboard return to Artiste. CI pending.
