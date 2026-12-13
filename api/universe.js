@@ -1,4 +1,5 @@
 import { HttpError, requireUser } from './_permissions.js';
+import {respondAuthConfig} from './_auth-config.js';
 import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
 import {handleJournal} from './_journal-handler.js';
@@ -95,6 +96,8 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
     const query = req.query || {};
+
+    if(req.method==='GET'&&query.action==='auth-config')return respondAuthConfig(res,req.runtimeEnv?.authConfigEnv||process.env);
 
     /* --------------------------- catalogue public --------------------------- */
     if (req.method === 'GET' && query.action === 'catalog') {
