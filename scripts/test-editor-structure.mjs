@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {moveBlock,removeBlock} from '../src/lib/editorStructure.ts';import {readFileSync} from 'node:fs';
+const blocks=['hero','intro','contact'];assert.deepEqual(moveBlock(blocks,0,0,1),{blocks:['intro','hero','contact'],selected:1});assert.deepEqual(moveBlock(blocks,1,0,1),{blocks:['intro','hero','contact'],selected:0});assert.deepEqual(removeBlock(blocks,2,0),{blocks:['intro','contact'],selected:1});assert.deepEqual(removeBlock(['hero'],0,0),{blocks:['hero'],selected:0});assert.deepEqual(removeBlock(blocks,2,2),{blocks:['hero','intro'],selected:1});assert.deepEqual(blocks,['hero','intro','contact']);
+for(const path of ['src/pages/pro/ProMiniSite.tsx','src/pages/JournalStudio.tsx','src/pages/studio/Editor.tsx'])assert.match(readFileSync(path,'utf8'),/<EditorWorkspace\b/);
+console.log('PASS editor structure operations, selection invariants and shared layout adoption');

@@ -1,0 +1,11 @@
+import {ChevronUp,ChevronDown,Plus,Trash2} from 'lucide-react';
+import {useState} from 'react';
+import {BLOCK_TYPES,emptyBlock,type SpaceBlock} from './SpaceEditor';
+import {moveBlock,removeBlock} from '../lib/editorStructure';
+import {Button,Select} from './ui';
+export default function BlockStructure({blocks,selected,onSelect,onChange}:{blocks:SpaceBlock[];selected:number|null;onSelect:(i:number|null)=>void;onChange:(b:SpaceBlock[])=>void}){
+ const [kind,setKind]=useState<SpaceBlock['type']>('text');
+ function move(index:number,direction:-1|1){const next=moveBlock(blocks,selected,index,direction);onChange(next.blocks);onSelect(next.selected)}
+ function remove(index:number){if(blocks.length<=1||!window.confirm('Supprimer ce bloc du brouillon ?'))return;const next=removeBlock(blocks,selected,index);onChange(next.blocks);onSelect(next.selected)}
+ return <div className="space-y-3"><ol className="space-y-1">{blocks.map((b,i)=><li key={i} className={'border border-line '+(selected===i?'bg-sand':'bg-white')}><button type="button" aria-pressed={selected===i} onClick={()=>onSelect(i)} className="block w-full px-3 py-2 text-left"><span className="block text-xs text-muted">{String(i+1).padStart(2,'0')} · {BLOCK_TYPES.find(x=>x.id===b.type)?.label||b.type}</span><span className="block truncate text-sm font-bold">{b.title||'Sans titre'}</span></button><div className="flex justify-end gap-1 px-2 pb-2"><button type="button" disabled={i===0} aria-label={'Monter le bloc '+(i+1)} onClick={()=>move(i,-1)} className="p-1 disabled:opacity-30"><ChevronUp size={15}/></button><button type="button" disabled={i===blocks.length-1} aria-label={'Descendre le bloc '+(i+1)} onClick={()=>move(i,1)} className="p-1 disabled:opacity-30"><ChevronDown size={15}/></button><button type="button" disabled={blocks.length<=1} aria-label={'Supprimer le bloc '+(i+1)} onClick={()=>remove(i)} className="p-1 disabled:opacity-30"><Trash2 size={15}/></button></div></li>)}</ol><Select aria-label="Type du nouveau bloc" value={kind} onChange={e=>setKind(e.target.value as SpaceBlock['type'])}>{BLOCK_TYPES.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</Select><Button size="sm" className="w-full" disabled={blocks.length>=200} onClick={()=>{onChange([...blocks,emptyBlock(kind)]);onSelect(blocks.length)}} icon={<Plus size={14}/>}>Ajouter un bloc</Button></div>
+}

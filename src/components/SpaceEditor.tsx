@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
 import { uploadFile } from '../lib/api';
 import PrivateMediaImage from './PrivateMediaImage';
@@ -7,6 +7,7 @@ import { Button, Field, Input, Select, Textarea, useToast } from './ui';
 import type {VitrineProfile} from '../lib/vitrineProfiles';
 import type {CausalBindings,CausalContext,CausalField} from '../lib/causalTypes';
 import {resolveBinding} from '../../api/_causality.js';
+import {moveBlock,removeBlock} from '../lib/editorStructure';
 
 export interface SpaceBlock {
   type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
@@ -24,7 +25,7 @@ export interface SpaceBlock {
   url?: string;
 }
 
-const BLOCK_TYPES = [
+export const BLOCK_TYPES = [
   { id: 'hero', label: 'Couverture' },
   { id: 'intro', label: 'Présentation' },
   { id: 'text', label: 'Texte' },
@@ -41,9 +42,10 @@ interface Props {
   onChange: (blocks: SpaceBlock[]) => void;
   selectedIndex?: number | null;
   onSelectIndex?: (index: number | null) => void;
+  propertiesOnly?: boolean;
 }
 
-function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
+export function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
   if (type === 'hero') return { type, eyebrow: '', title: '', subtitle: '', cta: 'Découvrir' };
   if (type === 'list' || type === 'gallery' || type === 'agenda') return { type, title: '', items: [] };
   if (type === 'video') return { type, title: '', body: '', url: '' };
@@ -56,12 +58,15 @@ function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
  * Les mêmes qualités que l’éditeur de mini-site Mariage : textes, images,
  * listes, thèmes et couleurs, avec réordonnancement.
  */
-export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectIndex, causalContext }: Props) {
+export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectIndex, causalContext, propertiesOnly=false }: Props) {
   const { toast } = useToast();
   const [uploading, setUploading] = useState<string | null>(null);
   const [localIndex, setLocalIndex] = useState<number | null>(0);
   const openIndex = selectedIndex !== undefined ? selectedIndex : localIndex;
   const setOpenIndex = onSelectIndex || setLocalIndex;
+  const latest=useRef(blocks);latest.current=blocks;
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
 
   useEffect(() => {
     if (blocks.length === 0) onChange([emptyBlock('hero')]);
@@ -89,34 +94,33 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
   };
 
   const move = (index: number, direction: -1 | 1) => {
-    const target = index + direction;
-    if (target < 0 || target >= blocks.length) return;
-    const next = [...blocks];
-    [next[index], next[target]] = [next[target], next[index]];
-    onChange(next);
-    if (openIndex === index) setOpenIndex(target);
-    else if (openIndex === target) setOpenIndex(index);
+    const next=moveBlock(blocks,openIndex,index,direction);onChange(next.blocks);setOpenIndex(next.selected);
   };
 
   const upload = async (file: File | undefined, index: number) => {
     if (!file) return;
+    const original=blocks[index];
     setUploading(`${index}`);
     try {
       const url = await uploadFile(file);
-      update(index, { image: url });
+      if(!mounted.current)return;
+      const current=latest.current,at=current.indexOf(original);
+      if(at<0){toast('Le bloc a changé pendant le téléversement. Retrouvez l’image dans la bibliothèque.','info');return;}
+      onChange(current.map((b,i)=>i===at?{...b,image:url}:b));
       toast('Image téléversée.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Téléversement impossible.', 'error');
     } finally {
-      setUploading(null);
+      if(mounted.current)setUploading(null);
     }
   };
 
   return (
     <div className="space-y-4">
-      {blocks.map((block, index) => (
+      {propertiesOnly&&openIndex===null&&<p className="text-sm text-muted">Sélectionnez un bloc dans la structure.</p>}
+      {blocks.map((block, index) => propertiesOnly&&index!==openIndex?null:(
         <div key={index} className="border border-line">
-          <div className="flex items-center justify-between gap-3 border-b border-line bg-ivory/60 px-4 py-2.5">
+          {!propertiesOnly&&<div className="flex items-center justify-between gap-3 border-b border-line bg-ivory/60 px-4 py-2.5">
             <button
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
               className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em]"
@@ -141,17 +145,16 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
               </button>
               <button
                 onClick={() => {
-                  onChange(blocks.filter((_, i) => i !== index));
-                  if (openIndex === index) setOpenIndex(null);
-                  else if (openIndex !== null && openIndex > index) setOpenIndex(openIndex - 1);
+                  const next=removeBlock(blocks,openIndex,index);onChange(next.blocks);setOpenIndex(next.selected);
                 }}
                 className="grid h-7 w-7 place-items-center text-muted hover:bg-red-50 hover:text-red-600"
+                disabled={blocks.length<=1}
                 aria-label="Supprimer le bloc"
               >
                 <Trash2 size={13} />
               </button>
             </div>
-          </div>
+          </div>}
 
           {openIndex === index && (
             <div className="space-y-4 p-4">
@@ -348,17 +351,17 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
         </div>
       ))}
 
-      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+      {!propertiesOnly&&<div className="flex flex-wrap gap-2 border-t border-line pt-4">
         {BLOCK_TYPES.map((type) => (
           <button
             key={type.id}
-            onClick={() => onChange([...blocks, emptyBlock(type.id as SpaceBlock['type'])])}
+            onClick={() => {onChange([...blocks, emptyBlock(type.id as SpaceBlock['type'])]);setOpenIndex(blocks.length)}}
             className="inline-flex items-center gap-1.5 border border-dashed border-line px-3 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-ink2 transition-colors hover:border-clay hover:text-clay"
           >
             <Plus size={13} /> {type.label}
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

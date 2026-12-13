@@ -57,3 +57,4 @@ jobs:
       - run: node scripts/test-publish-pilot.mjs && node --check api/_publish-pilot-handler.js
       - run: node --experimental-strip-types scripts/test-search-registry.mjs
       - run: node --experimental-strip-types scripts/test-editor-state.mjs
+      - run: node --experimental-strip-types scripts/test-editor-structure.mjs

@@ -20,6 +20,7 @@ import ContentEditor from '../../components/ContentEditor';
 import { Badge, Button, Input, Select, useToast } from '../../components/ui';
 import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
 import {draftState} from '../../lib/editorState';
+import EditorWorkspace from '../../components/EditorWorkspace';
 
 type Tab = 'contenu' | 'theme' | 'medias';
 
@@ -195,9 +196,7 @@ export default function Editor() {
         </div>
       </div>
 
-      <fieldset disabled={saving||themeSaving||uploading} className="min-w-0 grid gap-5 xl:grid-cols-[260px_minmax(0,1fr)_360px]">
-        {/* Liste des sections */}
-        <aside className="order-2 xl:order-1">
+      <EditorWorkspace disabled={saving||themeSaving||uploading} structure={<div>
           <div className="rounded-none border border-line bg-white">
             <p className="border-b border-line px-4 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-muted">
               Sections
@@ -224,10 +223,7 @@ export default function Editor() {
                 ))}
             </ul>
           </div>
-        </aside>
-
-        {/* Aperçu */}
-        <section className="order-1 xl:order-2">
+        </div>} canvas={<div>
           <div className="rounded-none border border-line bg-white p-3">
             <div className="mb-3 flex items-center justify-between px-1">
               <span className="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-muted">
@@ -258,10 +254,7 @@ export default function Editor() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Inspecteur */}
-        <aside className="order-3">
+        </div>} properties={<div>
           <div className="rounded-none border border-line bg-white">
             {tab === 'contenu' && selected && (
               <div className="max-h-[760px] overflow-y-auto p-5">
@@ -500,8 +493,8 @@ export default function Editor() {
               se réorganisent avec les flèches et s’ajoutent d’un clic.
             </p>
           </div>
-        </aside>
-      </fieldset>
+        </div>} canvasLabel="Aperçu"/>
+
     </div>
   );
 }

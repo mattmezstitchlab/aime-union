@@ -9,6 +9,8 @@ import {apiSend} from '../../lib/api';
 import PublishPilot from '../../components/PublishPilot';
 import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
 import {draftState} from '../../lib/editorState';
+import EditorWorkspace from '../../components/EditorWorkspace';
+import BlockStructure from '../../components/BlockStructure';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
@@ -187,7 +189,7 @@ export default function ProMiniSite() {
               <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Vitrine · modifications privées, publication distincte" actions={<><Button variant="outline" size="sm" disabled={!activeSpace||loadedSpace!==activeSpace.id} onClick={()=>{setVisualEdit(false);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Eye size={13}/>}>Aperçu</Button><Button variant="outline" size="sm" disabled={!owned||!activeSpace||loadedSpace!==activeSpace.id||saving} onClick={()=>{setVisualEdit(true);setSelectedIndex(0);if(activeSpace)setPreviewSpaceId(activeSpace.id)}} icon={<Pencil size={13}/>}>Éditer en direct</Button></>}/>
               {owned&&loadedSpace===activeSpace?.id&&<div className="mb-5 border border-line p-4"><p className="index-tag">UNION HISTORY · Brouillons privés</p><p className="mt-2 text-sm font-bold">Version {revision}</p><p className="mt-2 text-xs text-muted">Jusqu’à 10 versions antérieures du contenu. Les références vivantes restent vivantes. Ce n’est pas un archivage contractuel.</p>{history.map(entry=><div key={entry.revision} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"><span className="text-sm">Version {entry.revision} · archivée le {new Date(entry.saved_at).toLocaleString('fr-FR')}</span><Button variant="outline" size="sm" disabled={saving||!!activeSpace?.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</div>}
               {owned&&activeSpace&&loadedSpace===activeSpace.id&&<PublishPilot key={activeSpace.id} workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>}
-              {activeSpace && loadedSpace === activeSpace.id && <fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} /></fieldset>}
+              {!previewOpen && activeSpace && loadedSpace === activeSpace.id && <fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} /></fieldset>}
             </Card>
           </div>
         </div>
@@ -201,7 +203,7 @@ export default function ProMiniSite() {
               <p className="text-sm font-semibold">{activeSpace.title} · {dirty?'Modifications non enregistrées':vitrine?'Brouillon enregistré':'Nouveau brouillon'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => setVisualEdit(v => !v)} icon={visualEdit ? <Eye size={13} /> : <Pencil size={13} />}>
+              <Button variant="outline" size="sm" disabled={!owned||saving} onClick={() => setVisualEdit(v => !v)} icon={visualEdit ? <Eye size={13} /> : <Pencil size={13} />}>
                 {visualEdit ? 'Aperçu' : 'Modifier'}
               </Button>
               {visualEdit && <Button size="sm" disabled={!owned} loading={saving} onClick={saveVitrine} icon={<Save size={13} />}>Enregistrer le brouillon</Button>}
@@ -210,9 +212,9 @@ export default function ProMiniSite() {
               </Button>
             </div>
           </div>
-          <div className={visualEdit ? 'grid items-start lg:grid-cols-[minmax(0,1fr)_360px]' : ''}>
-          <div className="min-w-0">
-          <UniversalSite
+          {visualEdit?<div className="p-3 sm:p-5"><EditorWorkspace disabled={saving||!owned}
+            structure={<BlockStructure blocks={blocks} selected={selectedIndex} onSelect={setSelectedIndex} onChange={setBlocks}/>}
+            canvas={<div className="overflow-hidden border border-line"><UniversalSite
             privateMedia
             causalContext={causalContext}
             editing={visualEdit ? { selected: selectedIndex, onSelect: setSelectedIndex } : undefined}
@@ -226,16 +228,25 @@ export default function ProMiniSite() {
               bio: spacesData.identity.bio ?? undefined,
               city: spacesData.identity.city ?? undefined,
             } : null}
-          />
-          </div>
-          {visualEdit && (
-            <aside className="border-l border-line bg-white p-4 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto">
-              <h3 className="mb-2 font-semibold uppercase">Propriétés</h3>
-              <p className="mb-4 text-xs text-muted">Sélectionnez une section de la vitrine. Les modifications apparaissent immédiatement dans le brouillon.</p>
-              <fieldset disabled={saving||!owned} className="min-w-0"><SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex} /></fieldset>
-            </aside>
-          )}
-          </div>
+          /></div>}
+            properties={<SpaceEditor key={activeSpace.id} propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={selectedIndex} onSelectIndex={setSelectedIndex}/>}
+            canvasLabel="Aperçu"/>
+          </div>:<UniversalSite
+            privateMedia
+            causalContext={causalContext}
+            editing={visualEdit ? { selected: selectedIndex, onSelect: setSelectedIndex } : undefined}
+            title={activeSpace.title}
+            branding={{ accent: typeof activeSpace.branding?.accent === 'string' ? activeSpace.branding.accent : undefined, font: typeof activeSpace.branding?.font === 'string' ? activeSpace.branding.font : undefined }}
+            vocabulary={activeSpace.vocabulary}
+            blocks={blocks}
+            identity={spacesData?.identity ? {
+              display_name: spacesData.identity.display_name,
+              headline: spacesData.identity.headline ?? undefined,
+              bio: spacesData.identity.bio ?? undefined,
+              city: spacesData.identity.city ?? undefined,
+            } : null}
+          />}
+
         </div>
       )}
 
