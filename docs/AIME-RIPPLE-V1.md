@@ -1,0 +1,2 @@
+# RIPPLE V1
+Compare two local FUSION CAL scenarios. Frozen reference is the user's current simulation, not observed contract data. Proposed values yield projected monetary and time differences via existing estimateService. Applying only copies assumptions into FUSION; no server write, booking changes, conflict resolution or route prediction. Source reload/selection closes comparison. STACK build/public browser passed; SYNC build passed; latest CI pending.
