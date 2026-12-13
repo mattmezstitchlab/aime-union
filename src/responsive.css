@@ -1,0 +1,47 @@
+/* UNION responsive contract: CSS pixels, safe areas and actual available width.
+   Preserve zoom and intentional horizontal scrolling inside tables and canvases. */
+:root{--union-safe-top:env(safe-area-inset-top,0px);--union-safe-bottom:env(safe-area-inset-bottom,0px);--union-safe-left:env(safe-area-inset-left,0px);--union-safe-right:env(safe-area-inset-right,0px);--union-edge:12px;--union-north-height:76px;--union-south-height:76px;--union-available-height:calc(100dvh - var(--union-safe-top) - var(--union-safe-bottom) - var(--union-north-height) - var(--union-south-height))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--union-north-height) + var(--union-safe-top));scroll-padding-bottom:calc(var(--union-south-height) + var(--union-safe-bottom))}
+body,#root{min-width:0}
+main,section,article,aside,fieldset{min-width:0}
+img,video,canvas{max-inline-size:100%}
+input,select,textarea{max-inline-size:100%;min-inline-size:0}
+h1,h2,h3,h4,p,dd{overflow-wrap:break-word}
+.union-north-shell{padding-top:calc(10px + var(--union-safe-top));padding-left:max(var(--union-edge),var(--union-safe-left));padding-right:max(var(--union-edge),var(--union-safe-right))}
+.union-north-shell.sticky{height:calc(var(--union-north-height) + var(--union-safe-top))}
+.union-north-nav{min-width:0}
+.union-north-nav>button{flex-shrink:0}
+.union-north-nav>button[aria-label="Mes espaces"]{flex-shrink:1;min-width:44px}
+.union-north-menu,.union-north-spaces{max-height:calc(100dvh - var(--union-safe-top) - var(--union-safe-bottom) - 92px)!important;overscroll-behavior:contain}
+.union-north-spaces{max-width:100%}
+.union-workspace-panel,.aime-pulse-body,.union-stack-panel{max-height:max(72px,var(--union-available-height))!important;overscroll-behavior:contain}
+.union-workspace-panel{bottom:calc(var(--union-south-height) + var(--union-safe-bottom))!important}
+.union-stack-panel{bottom:calc(var(--union-south-height) + var(--union-safe-bottom))!important}
+.aime-pulse-dock,.aime-pulse-dock:not(.expanded){max-width:calc(100vw - max(var(--union-edge),var(--union-safe-left)) - max(var(--union-edge),var(--union-safe-right)))!important;bottom:calc(8px + var(--union-safe-bottom))!important}
+.aime-pulse-body{max-width:100%}
+.union-mega-tile,.union-mega-tool,.union-mega-copy{min-width:0}
+.union-mega-copy{overflow-wrap:anywhere}
+.union-mega-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}
+.union-me-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+.union-editor-workspace{container-type:inline-size}
+@media (pointer:coarse){:root{--union-control-sm:44px;--union-control-md:48px;--union-control-lg:56px}button,[role=button],summary{touch-action:manipulation}.union-north-nav button,.union-editor-tabs button{min-height:44px}}
+@media(max-width:1023px){:root{--union-panel-padding:12px;--union-panel-gap:12px}.union-editor-tabs button{min-height:44px}}
+@media(max-width:639px){:root{--union-edge:8px;--aime-margin:12px;--union-control-sm:44px;--union-control-md:48px}
+ .union-north-nav{gap:4px;padding:4px}
+ .union-north-nav>button{padding-inline:8px}
+ .union-north-nav .union-north-menu-label{display:none}
+ .union-north-nav>button[aria-label="Mes espaces"]{padding-inline:8px;gap:4px}
+ .union-north-nav>button[aria-label="Mes espaces"]>span{min-width:0}
+ .union-mega-grid,.union-me-grid{grid-template-columns:1fr!important}
+ .union-mega-tile{min-height:108px;padding:12px}
+ .union-north-menu,.union-north-spaces{padding:12px!important}
+ .union-workspace-panel{width:calc(100vw - 2 * var(--union-edge))!important}
+ .union-workspace-panel>header{padding:12px 16px}
+ .union-workspace-panel>header h2{font-size:20px;line-height:1.2}
+ .union-workspace-panel :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.aime-pulse-body :is(input,select,textarea){font-size:16px}
+ .union-editorial-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+ .union-time-row{column-gap:12px}
+}
+@media(max-width:359px){.union-north-nav>a:first-of-type{font-size:11px;padding-inline:0}.union-north-nav [aria-label="Échelle PULSE"] button{padding-inline:4px;font-size:10px}.union-north-nav>button{padding-inline:4px}.union-north-nav>button[aria-label="Mes espaces"]{font-size:12px}.union-minimal-controls .aime-union-commands{gap:4px}.union-minimal-controls .aime-union-commands button{min-width:56px;padding-inline:8px}}
+@media(max-height:500px) and (orientation:landscape){:root{--union-north-height:68px;--union-south-height:68px}.union-north-shell{padding-block-start:calc(4px + var(--union-safe-top));padding-block-end:4px}.union-workspace-panel,.aime-pulse-body{max-height:max(72px,var(--union-available-height))!important}.union-workspace-panel>header{padding:8px 12px}.union-workspace-panel>header h2{font-size:18px;line-height:1.2}}
+@media print{html{scroll-padding:0}.union-north-shell,.union-workspace-panel,.aime-pulse-dock,.union-stack-panel{display:none!important}}

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 @import "./composition-grid.css";
+@import "./responsive.css";
 
 /* Polices auto-hébergées : aucune requête externe, build autonome. */
 @font-face {
