@@ -1,0 +1,9 @@
+import {useState,type ReactNode} from 'react';
+import {ArrowLeft,UserRound,LayoutGrid,HandHeart,Accessibility,Settings,ChevronRight} from 'lucide-react';
+const definitions=[{id:'identity',title:'Mon identité',description:'Nom, activité et présentation.',Icon:UserRound},{id:'space',title:'Mon espace',description:'Informations et personnalisation.',Icon:LayoutGrid},{id:'intentions',title:'Mes intentions',description:'Ce que je propose et recherche.',Icon:HandHeart},{id:'access',title:'Mon ergonomie',description:'Adapter la lecture et les commandes.',Icon:Accessibility},{id:'vocabulary',title:'Vocabulaire',description:'Personnaliser les termes de cet espace.',Icon:Settings}] as const;
+type Section=typeof definitions[number]['id'];
+export default function MeSections({sections,initial}:{sections:Partial<Record<Section,ReactNode>>;initial?:Section}){
+ const [active,setActive]=useState<Section|null>(initial||null);
+ const current=definitions.find(d=>d.id===active&&sections[d.id]!=null);
+ return <div className="space-y-4">{current?<><button type="button" className="union-me-back" onClick={()=>setActive(null)}><ArrowLeft size={18}/> Toutes mes informations</button><h3 className="text-xl font-bold">{current.title}</h3></>:<><p className="text-sm text-muted">Choisissez les informations à consulter ou à modifier.</p><div className="union-mega-grid union-me-grid">{definitions.filter(d=>sections[d.id]!=null).map(({id,title,description,Icon})=><button type="button" key={id} className="union-mega-tile" onClick={()=>setActive(id)}><span className="union-mega-icon"><Icon size={22}/></span><span className="union-mega-copy"><strong>{title}</strong><span>{description}</span></span><ChevronRight size={17} aria-hidden="true" className="union-me-chevron"/></button>)}</div></>}{definitions.filter(d=>sections[d.id]!=null).map(d=><div key={d.id} hidden={current?.id!==d.id}>{sections[d.id]}</div>)}</div>
+}

@@ -9,6 +9,7 @@ import PulseAudio,{type AudioSource} from './PulseAudio';
 import {PulseWave} from './PulseScale';
 import WorkspacePanel from './WorkspacePanel';
 import WorkspaceToolLibrary from './WorkspaceToolLibrary';
+import MeSections from './MeSections';
 import WorkspaceIdentity from './WorkspaceIdentity';
 import AccessPreferences from './AccessPreferences';
 import PulseBudget from './PulseBudget';
@@ -51,7 +52,7 @@ export default function PulseDock(){
  if(!user||!isAccountPath(location.pathname)||window.self!==window.top)return null;
  return <>
  {localPanel==='ai'&&<WorkspacePanel title="Mes outils" subtitle="Mon compte" onClose={()=>setLocalPanel(null)}><WorkspaceToolLibrary onOpen={()=>setLocalPanel(null)}/></WorkspacePanel>}
- {localPanel==='me'&&<WorkspacePanel title="Moi et mon espace" subtitle="Mon compte" onClose={()=>setLocalPanel(null)}>{data&&<WorkspaceIdentity identity={data.identity} refresh={refresh}/>}<AccessPreferences/></WorkspacePanel>}
+ {localPanel==='me'&&<WorkspacePanel title="Moi et mon espace" subtitle="Mon compte" onClose={()=>setLocalPanel(null)}><MeSections sections={{identity:data?<WorkspaceIdentity identity={data.identity} refresh={refresh}/>:undefined,access:<AccessPreferences/>}}/></WorkspacePanel>}
  <div data-union-chrome data-aime-pulse className={'aime-pulse-dock '+(open?'expanded':'')}>
  <section id="aime-pulse-panel" aria-label="PULSE" hidden={!open} className="aime-pulse-body">
  <header className="aime-pulse-header"><div><p className="aime-pulse-kicker">PULSE · {today&&mode==='time'?'Aujourd’hui':'Mon activité'}</p><h2><current.Icon size={24} aria-hidden="true"/>{current.label}</h2><p>{current.description}</p></div><button type="button" className="aime-pulse-icon" onClick={close} aria-label="Fermer PULSE"><X size={21}/></button></header>

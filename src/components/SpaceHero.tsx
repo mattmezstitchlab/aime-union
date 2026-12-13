@@ -6,6 +6,7 @@ import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import {workspaceTools} from '../lib/workshopRegistry';
 import WorkspaceToolLibrary from './WorkspaceToolLibrary';
+import MeSections from './MeSections';
 import WorkspaceIdentity from './WorkspaceIdentity';
 import Memoria from './Memoria';
 import HumanIntentions from './HumanIntentions';
@@ -64,12 +65,13 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
   {panel==='create'&&<WorkspacePanel title="Créer ou modifier" subtitle={space.title} onClose={()=>setPanel(null)}><div className="union-mega-grid">{owned&&<button type="button" className="union-mega-tile" onClick={()=>window.dispatchEvent(new CustomEvent(WORKSPACE_COMMAND,{detail:'edit'}))}><span className="union-mega-icon"><Plus size={22}/></span><span className="union-mega-copy"><strong>Section de vitrine</strong><span>Modifier le contenu de votre site.</span></span></button>}{tools.filter(t=>['time','booking','shop','journal','memoria'].includes(t.id)).map(t=><button type="button" key={t.id} className="union-mega-tile" onClick={()=>{select(t.id);setPanel(null);requestAnimationFrame(()=>document.querySelector('[data-workspace-native-tool="'+t.id+'"]')?.scrollIntoView({block:'start'}))}}><span className="union-mega-icon"><Plus size={22}/></span><span className="union-mega-copy"><strong>{{time:'Rendez-vous',booking:'Prestation',shop:'Ressource',journal:'Article',memoria:'Souvenir'}[t.id as 'time'|'booking'|'shop'|'journal'|'memoria']}</strong><span>Ouvrir l’outil correspondant</span></span></button>)}</div>{!owned&&<p className="text-sm text-muted">Création réservée au propriétaire de cet espace.</p>}</WorkspacePanel>}
   {panel==='ai'&&<WorkspacePanel title="Mes outils" subtitle={space.title} onClose={()=>setPanel(null)}><WorkspaceToolLibrary onOpen={()=>setPanel(null)}/></WorkspacePanel>}
   {panel==='me'&&<WorkspacePanel title="Moi et mon espace" subtitle={space.title} onClose={()=>setPanel(null)}>
-    <p className="mb-4 text-sm text-muted">Retrouvez vos informations personnelles et les réglages de cet espace.</p>
-    <details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">1. Mon identité</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
-    {owned&&<details open={requestedField?true:undefined} className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">2. Cet espace</summary><div className="mt-3"><WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/></div></details>}
-    {owned&&<details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">3. Mes intentions et échanges</summary><HumanIntentions key={space.id} space={space} refresh={refresh}/></details>}
-    <details className="mb-3 rounded-lg border border-line p-3"><summary className="min-h-11 cursor-pointer py-2 text-base font-bold">4. Mon confort de lecture</summary><AccessPreferences/></details>
-    {owned&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
+    <MeSections initial={requestedField?'space':undefined} sections={{
+ identity:<WorkspaceIdentity identity={data.identity} refresh={refresh}/>,
+ space:owned?<WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/>:undefined,
+ intentions:owned?<HumanIntentions key={space.id} space={space} refresh={refresh}/>:undefined,
+ access:<AccessPreferences/>,
+ vocabulary:owned&&universe?<div><p className="text-sm text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>:undefined
+ }}/>
   </WorkspacePanel>}
 
  </section>
