@@ -1,0 +1,26 @@
+/* Scoped navigation surfaces: keep native data-entry forms light. */
+.union-mega{background:#0d0d0d!important;color:#f5f5f5!important;border-color:#303030!important;border-radius:26px!important;box-shadow:0 12px 40px #0003}
+.union-mega-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.union-mega-tile{min-width:0;min-height:156px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;text-align:left;background:#171717;color:#f5f5f5;border:1px solid #2d2d2d;border-radius:16px;padding:16px;overflow-wrap:anywhere}
+.union-mega-tile:hover{border-color:#777;background:#202020}
+.union-mega-icon{display:grid;place-items:center;min-width:44px;height:44px;background:#0d0d0d;border:1px solid #303030;border-radius:8px;color:#fff}
+.union-mega-copy{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;margin-top:auto}
+.union-mega-copy strong{font-size:19px;font-weight:600;line-height:1.3}
+.union-mega-copy>span{font-size:14px;line-height:1.5;color:#b8b8b8}
+.union-mega-compact{min-height:128px}
+.union-mega .text-muted{color:#b8b8b8!important}
+.union-mega .index-tag{color:#b8b8b8}
+.union-mega .bg-sand{background:#171717!important;color:#eee!important}
+.union-mega .border-line{border-color:#353535!important}
+.union-mega :is(input,select,textarea){background:#171717;color:#fff;border-color:#444}
+.union-mega :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.union-mega :is(a,button):not(.union-mega-tile):hover{background-color:#292929}
+.union-mega button[aria-pressed=true],.union-mega button[aria-current=page]{background:#eee!important;color:#111!important}
+.union-mega-tile button{min-height:44px;background:#eee;color:#111;border-color:#aaa}
+.union-mega-tile button:hover{background:#fff!important;color:#111}
+.union-workspace-panel{top:auto!important;max-height:calc(100dvh - 160px);height:auto}
+.union-workspace-panel>header{flex:none}
+.union-workspace-panel.union-mega>header button{background:#171717;color:#fff}
+.union-workspace-panel.union-panel-form{width:min(calc(100vw - 24px),560px)}
+@media(max-width:900px){.union-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.union-mega-grid{grid-template-columns:1fr;gap:8px}.union-mega-tile{min-height:100px;padding:12px;gap:10px}.union-mega-copy strong{font-size:17px}.union-mega{border-radius:18px!important}}
