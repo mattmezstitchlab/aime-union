@@ -39,7 +39,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
     setIndex((next+count)%count);
   }
   if(!current)return null;
-  return <section aria-label="Découvrir les univers UNION" aria-roledescription="carrousel"
+  return <section aria-label="Découvrir les univers AIME®" aria-roledescription="carrousel"
     className="relative isolate flex min-h-[min(780px,86svh)] flex-col justify-end overflow-hidden bg-ink text-white"
     onMouseEnter={()=>setPlaying(false)}
     onFocusCapture={e=>{if(!(e.target instanceof HTMLElement)||e.target.dataset.rotationControl!=='true')setPlaying(false);}}
