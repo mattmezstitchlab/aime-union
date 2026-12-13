@@ -54,9 +54,9 @@ function Capsule(){
   document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
   return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside)};
  },[open,spacesOpen]);
- async function refreshNorth(){const seq=++syncSeq.current;try{const fresh=await apiGet<SpacesPayload>('/api/universe');if(seq===syncSeq.current){setSnapshot(fresh);setOwned(fresh.workspaces);setPrivateState('ready');setSyncedAt(Date.now());setSyncIssue('')}}catch(e){if(seq===syncSeq.current){setSyncIssue('Actualisation impossible. Vérifiez la connexion.');setPrivateState('error')}throw e}}
+ async function refreshNorth(){const seq=++syncSeq.current;try{const fresh=await apiGet<SpacesPayload>('/api/universe');if(seq===syncSeq.current){setSnapshot(fresh);setOwned([...(fresh.workspaces||[]),...(fresh.joinedWorkspaces||[])]);setPrivateState('ready');setSyncedAt(Date.now());setSyncIssue('')}}catch(e){if(seq===syncSeq.current){setSyncIssue('Actualisation impossible. Vérifiez la connexion.');setPrivateState('error')}throw e}}
  useEffect(()=>{
-  if((!open&&!spacesOpen)||!user)return;
+  if(!user)return;
   setPrivateState('loading');void refreshNorth().catch(()=>{});
   const changed=()=>{void refreshNorth().catch(()=>{})};
   window.addEventListener(DATA_CHANGED,changed);

@@ -1,6 +1,6 @@
 import {PROFESSIONS} from '../lib/professionRegistry';
 import SpaceHero from './SpaceHero';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
@@ -12,15 +12,13 @@ import { Button, Card, Field, Input, Modal, Select, useToast } from '../componen
  * changement d’espace actif, invitation d’un collaborateur.
  */
 export default function MySpaces({ compact = false }: { compact?: boolean }) {
-  const { data, loading, error:loadError, activeSpace, setActiveSpace, createSpace, refresh } = useSpaces();
+  const { data, loading, error:loadError, activeSpace, createSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
   const requestedSpace=params.get('space');
   const requestedProfession=PROFESSIONS.find(p=>p.id===params.get('profession'));
   const requestedField=requestedProfession?.fields.find(k=>k===params.get('field'));
   const matchingSpace=requestedField?data?.workspaces.find(s=>(s.branding?.profession as {id?:string}|undefined)?.id===requestedProfession?.id):undefined;
-  const appliedSpace=useRef<string|null>(null);
-  useEffect(()=>{if(!requestedSpace){appliedSpace.current=null;return}if(loading||appliedSpace.current===requestedSpace)return;const found=[...(data?.workspaces||[]),...(data?.joinedWorkspaces||[])].find(s=>String(s.id)===requestedSpace);if(!found)return;appliedSpace.current=requestedSpace;setActiveSpace(found.id);},[requestedSpace,loading,data,setActiveSpace]);
   const requestedUniverse=UNIVERSES.find(u=>u.id===(params.get('univers')||(requestedProfession?.universe==='mariage'?'professionnel':requestedProfession?.universe))&&u.id!=='mariage')?.id;
   const [open, setOpen] = useState(Boolean(!compact&&params.get('creer')==='1'));
   const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};

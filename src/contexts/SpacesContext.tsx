@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {useLocation} from 'react-router-dom';
 import {rememberHeroPreference} from '../lib/heroPreference';
 import {DATA_CHANGED} from '../lib/capsuleEvents';
 import { apiGet, apiSend } from '../lib/api';
@@ -74,6 +75,8 @@ const STORAGE_KEY = 'union.active-space';
 export function SpacesProvider({ children }: { children: ReactNode }) {
   const {user,loading:authLoading}=useAuth();
   const accountId=user?.id;
+  const location=useLocation();
+  const requestedId=Number(new URLSearchParams(location.search).get('space'))||null;
   const [data, setData] = useState<SpacesPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -159,10 +162,11 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
     [data],
   );
   const activeSpace = useMemo(
-    () => allSpaces.find((space) => space.id === activeId) || allSpaces[0] || null,
-    [allSpaces, activeId],
+    () => allSpaces.find((space) => space.id === requestedId) || allSpaces.find((space) => space.id === activeId) || allSpaces[0] || null,
+    [allSpaces, activeId, requestedId],
   );
 
+  useEffect(()=>{if(requestedId&&allSpaces.some(s=>s.id===requestedId))setActiveSpace(requestedId)},[requestedId,allSpaces,setActiveSpace]);
   useEffect(()=>{if(accountId&&data)rememberHeroPreference(accountId,activeSpace)},[accountId,data,activeSpace]);
 
   const value = useMemo<SpacesValue>(

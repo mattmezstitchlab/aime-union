@@ -35,7 +35,6 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  const [busy,setBusy]=useState(false);
  const [aiOpen,setAiOpen]=useState(false);
  const [meOpen,setMeOpen]=useState(Boolean(requestedField));
- const [meSpace,setMeSpace]=useState(space.id);
  useEffect(()=>{const close=()=>{setAiOpen(false);setMeOpen(false)};window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[]);
  useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='me'){setMeOpen(v=>!v);setAiOpen(false);}else if(cmd==='ai'){setAiOpen(v=>!v);setMeOpen(false);}else if(typeof cmd==='string'&&cmd.startsWith('tool:')){select(cmd.slice(5));setAiOpen(false);setMeOpen(false);}else{setMeOpen(false);setAiOpen(false);}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
@@ -58,9 +57,8 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
   {aiOpen&&<WorkspacePanel title="AI · Outils" subtitle={space.title} onClose={()=>setAiOpen(false)}><WorkspaceToolLibrary onOpen={()=>setAiOpen(false)}/></WorkspacePanel>}
   {meOpen&&<WorkspacePanel title="ME · Informations" subtitle={space.title} onClose={()=>setMeOpen(false)}>
     <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
-    <label className="mb-3 block text-xs font-semibold">Espace à modifier<select aria-label="Espace à modifier" value={meSpace} onChange={e=>setMeSpace(Number(e.target.value))} className="mt-1 w-full rounded-md border border-line bg-white p-2 text-sm">{data.workspaces.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
-    {data.workspaces.filter(s=>s.id===meSpace).map(s=><WorkspaceInfoForm key={s.id} space={s} requestedField={s.id===space.id?requestedField:undefined}/>)}
-    {owned&&meSpace===space.id&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
+    {owned&&<WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/>}
+    {owned&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
   </WorkspacePanel>}
 
  </section>
