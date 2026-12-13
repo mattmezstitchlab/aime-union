@@ -1,12 +1,13 @@
 import {useEffect,useRef,useState} from 'react';import {useLocation} from 'react-router-dom';import {useAuth} from '../contexts/AuthContext';import {apiGet} from '../lib/api';import type {SpacesPayload} from '../contexts/SpacesContext';import {isAccountPath} from '../lib/navigation';import {PulseWave} from './PulseScale';
 import PulseBudget from './PulseBudget';
 import PulseMessages from './PulseMessages';
-import {useAccess} from './AccessPreferences';import {DATA_CHANGED,NORTH_OPEN,SOUTH_OPEN,STACK_OPEN} from '../lib/capsuleEvents';import './access-pulse.css';
+import {useAccess} from './AccessPreferences';import {DATA_CHANGED,NORTH_OPEN,SOUTH_OPEN,STACK_OPEN,PULSE_OPEN} from '../lib/capsuleEvents';import './access-pulse.css';
 const colors=['#8fbbc9','#e0b26d','#c4a0c1','#e28b68'];
 const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export default function PulseDock(){const {user}=useAuth();const location=useLocation();const {prefs}=useAccess();const [open,setOpen]=useState(false),[mode,setMode]=useState<'time'|'music'|'messages'|'budget'>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[data,setData]=useState<SpacesPayload|null>(null),[status,setStatus]=useState('idle'),[revision,setRevision]=useState(0),[selected,setSelected]=useState<number|null>(null),[audio,setAudio]=useState<{url:string;name:string}|null>(null);const [vertical,setVertical]=useState(false);const audioRef=useRef<HTMLAudioElement>(null),trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(!open||!user||mode!=='time')return;let live=true;setStatus('loading');setData(null);apiGet<SpacesPayload>('/api/universe').then(d=>{if(live){setData(d);setStatus('ready')}}).catch(()=>{if(live)setStatus('error')});return()=>{live=false}},[open,mode,user?.id,revision]);
  useEffect(()=>{const close=()=>setOpen(false),refresh=()=>setRevision(n=>n+1);for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.addEventListener(e,close);window.addEventListener(DATA_CHANGED,refresh);return()=>{for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.removeEventListener(e,close);window.removeEventListener(DATA_CHANGED,refresh)}},[]);
+ useEffect(()=>{const launch=(e:Event)=>{const m=(e as CustomEvent).detail;if(m==='budget'||m==='messages'||m==='time'||m==='music'){setMode(m);setOpen(true)}};window.addEventListener(PULSE_OPEN,launch);return()=>window.removeEventListener(PULSE_OPEN,launch)},[]);
  useEffect(()=>{setOpen(false)},[location.pathname,location.search]);
  useEffect(()=>{if(!open)return;const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}};document.addEventListener('keydown',esc);return()=>document.removeEventListener('keydown',esc)},[open]);
  useEffect(()=>()=>{if(audio)URL.revokeObjectURL(audio.url)},[audio]);

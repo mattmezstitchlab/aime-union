@@ -1,5 +1,6 @@
 import { ArrowRight, Mail, MapPin } from 'lucide-react';
 import {type ReactNode} from 'react';
+import SitePulseNavigation from './SitePulseNavigation';
 import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
 import IdentityCard from './IdentityCard';
@@ -68,6 +69,7 @@ export default function UniversalSite({
   const accent = branding?.accent || '#0a0a0a';
   const editorial=blocks.some(b=>b.layout==='editorial');
   const firstIntro=blocks.findIndex(b=>b.type==='intro');
+  const pulseIds=blocks.map((_,i)=>'pulse-section-'+i);
   const sectionCounts=editorial?(['list','gallery','agenda'] as const).flatMap(type=>{const b=blocks.find(x=>x.type===type);return b?.items?.length?[{label:b.title||type,value:b.items.length}]:[]}):[];
 
   return (
@@ -100,6 +102,7 @@ export default function UniversalSite({
         </div>
       </header>
 
+      {!editing&&!privateMedia&&<SitePulseNavigation labels={blocks.map(b=>b.title||b.type)} ids={pulseIds}/>}
       {blocks.map((rawBlock, index) => {
         const block = resolveHero(rawBlock,causalContext||{workspaceTitle:title,audience:'public'}) as UniversalBlock;
         const renderBlock = () => {
@@ -326,8 +329,8 @@ export default function UniversalSite({
             );
         }
         };
-        if (editorial&&!editing) return <div key={index} id={block.type==='contact'?undefined:'section-'+block.type+(blocks.findIndex(b=>b.type===block.type)===index?'':'-'+index)} className="scroll-mt-6">{renderBlock()}</div>;
-        if (!editing) return renderBlock();
+        if (editorial&&!editing) return <div key={index} id={block.type==='contact'?undefined:'section-'+block.type+(blocks.findIndex(b=>b.type===block.type)===index?'':'-'+index)} className="scroll-mt-6"><div id={pulseIds[index]} className="scroll-mt-24"/>{renderBlock()}</div>;
+        if (!editing) return <div key={index} id={pulseIds[index]} className="scroll-mt-24">{renderBlock()}</div>;
         return (
           <div key={index} className={`relative border-2 ${editing.selected === index ? 'border-blue-600' : 'border-transparent hover:border-blue-300'}`}>
             <div className="relative">
