@@ -6,6 +6,7 @@ import SpaceEditor, { type SpaceBlock } from '../../components/SpaceEditor';
 import UniversalSite from '../../components/UniversalSite';
 import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui';
 import {apiSend} from '../../lib/api';
+import PublishPilot from '../../components/PublishPilot';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
@@ -197,6 +198,7 @@ export default function ProMiniSite() {
                 </div>
               </div>
               {owned&&loadedSpace===activeSpace?.id&&<div className="mb-5 border border-line p-4"><p className="index-tag">UNION HISTORY · Brouillons privés</p><p className="mt-2 text-sm font-bold">Version {revision}</p><p className="mt-2 text-xs text-muted">Jusqu’à 10 versions antérieures du contenu. Les références vivantes restent vivantes. Ce n’est pas un archivage contractuel.</p>{history.map(entry=><div key={entry.revision} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"><span className="text-sm">Version {entry.revision} · archivée le {new Date(entry.saved_at).toLocaleString('fr-FR')}</span><Button variant="outline" size="sm" disabled={saving||!!activeSpace?.published} onClick={()=>restore(entry.revision)}>Restaurer</Button></div>)}</div>}
+              {owned&&activeSpace&&loadedSpace===activeSpace.id&&<PublishPilot key={activeSpace.id} workspace={activeSpace.id} slug={activeSpace.slug} dirty={dirty}/>}
               {activeSpace && loadedSpace === activeSpace.id && <SpaceEditor key={activeSpace.id} blocks={blocks} causalContext={causalContext} onChange={setBlocks} />}
             </Card>
           </div>

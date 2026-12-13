@@ -37,6 +37,8 @@ export default function PublicWorkspace() {
     (async () => {
       try {
         setLoading(true);
+        setError(null);
+        setData(null);
         const payload = await apiGet<PublicWorkspace>(`/api/universe?workspace=${encodeURIComponent(slug)}`);
         if (active) setData(payload);
       } catch (err) {

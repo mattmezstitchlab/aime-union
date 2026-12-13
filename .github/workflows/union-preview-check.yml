@@ -54,3 +54,4 @@ jobs:
       - run: node scripts/test-journal-history.mjs
       - run: node scripts/test-intake.mjs && node --check api/_intake-handler.js
       - run: node --experimental-strip-types scripts/test-relation-client.mjs
+      - run: node scripts/test-publish-pilot.mjs && node --check api/_publish-pilot-handler.js

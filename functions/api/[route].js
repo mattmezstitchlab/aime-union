@@ -83,6 +83,7 @@ export async function onRequest(context) {
         query: Object.fromEntries(url.searchParams.entries()),
         headers: Object.fromEntries(request.headers.entries()),
         body,
+        runtimeEnv: { UNION_PUBLIC_SITE_PILOT_ENABLED: context.env.UNION_PUBLIC_SITE_PILOT_ENABLED, UNION_PUBLIC_SITE_PILOT_TARGET: context.env.UNION_PUBLIC_SITE_PILOT_TARGET },
       },
       response,
     );

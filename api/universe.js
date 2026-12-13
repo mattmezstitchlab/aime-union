@@ -3,8 +3,9 @@ import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
 import {handleJournal} from './_journal-handler.js';
 import {handleIntake} from './_intake-handler.js';
+import {publicPilot,handlePublishPilot} from './_publish-pilot-handler.js';
 import { validateSiteBindings } from './_causality.js';
-import {nextDraftContent,restoreDraftContent,publicSiteContent} from './_draft-history.js';
+import {nextDraftContent,restoreDraftContent} from './_draft-history.js';
 import {catalogVocabulary,catalogLinkPatch,catalogResetPatch} from './_catalog-causality.js';
 import { changeViewReferences, viewReference, verifyPublicView } from './_one-views.js';
 import {
@@ -18,7 +19,6 @@ import {
   scopeLevel,
   visibleAgenda,
 } from './_access.js';
-import { getPublicSupabase } from './_supabase.js';
 import {
   ACTIVITY_KINDS,
   ENGINE_INSTRUMENTS,
@@ -108,94 +108,14 @@ export default async function handler(req, res) {
     }
 
     /* ------------------- espace public (mini-site universel) ---------------- */
-    if (req.method === 'GET' && query.workspace) {
-      const publicDb = await getPublicSupabase();
-      const { data: rows } = await publicDb
-        .from('workspaces')
-        .select('*')
-        .eq('slug', String(query.workspace))
-        .eq('published', true)
-        .limit(1);
-      const workspace = rows && rows[0];
-      if (!workspace) throw new HttpError(404, 'Cet espace n’existe pas ou n’est pas publié.');
-
-      const [publications, projects, entries, organization, identity] = await Promise.all([
-        publicDb.from('publications').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public').neq('kind','booking-offer').neq('kind','shop-resource').neq('kind','journal-draft').neq('kind','project-intake'),
-        publicDb.from('projects').select('*').eq('workspace_id', workspace.id).eq('status', 'published'),
-        publicDb.from('agenda_entries').select('*').eq('workspace_id', workspace.id).eq('visibility', 'public'),
-        workspace.organization_id
-          ? publicDb.from('organizations').select('*').eq('id', workspace.organization_id).limit(1)
-          : Promise.resolve({ data: [] }),
-        workspace.identity_id
-          ? publicDb.from('identities').select('*').eq('id', workspace.identity_id).limit(1)
-          : Promise.resolve({ data: [] }),
-      ]);
-
-      const publicOrganization = organization.data && organization.data[0];
-      const publicIdentity = identity.data && identity.data[0];
-
-      return res.status(200).json({
-        workspace: {
-          slug: workspace.slug,
-          title: workspace.title,
-          universe: workspace.universe,
-          branding: workspace.branding || {},
-          vocabulary: catalogVocabulary(workspace,UNIVERSES.find(u=>u.id===workspace.universe)),
-          published: workspace.published,
-        },
-        // Aucune donnée interne (identifiants de compte, emails, permissions)
-        // n’est exposée publiquement.
-        organization: publicOrganization
-          ? {
-              name: publicOrganization.name,
-              kind: publicOrganization.kind,
-              universe: publicOrganization.universe,
-              logo: publicOrganization.logo,
-              accent: publicOrganization.accent,
-              bio: publicOrganization.bio,
-              city: publicOrganization.city,
-              links: publicOrganization.links || [],
-            }
-          : null,
-        identity: publicIdentity
-          ? {
-              display_name: publicIdentity.display_name,
-              headline: publicIdentity.headline,
-              city: publicIdentity.city,
-              avatar: publicIdentity.avatar,
-              bio: publicIdentity.bio,
-              links: publicIdentity.links || [],
-            }
-          : null,
-        publications: (publications.data || []).map((publication) => ({
-          id: publication.id,
-          slug: publication.slug,
-          kind: publication.kind,
-          title: publication.title,
-          summary: publication.summary,
-          content: publicSiteContent(publication.content),
-        })),
-        projects: (projects.data || []).map((project) => ({
-          id: project.id,
-          title: project.title,
-          slug: project.slug,
-          starts_at: project.starts_at,
-        })),
-        agenda: (entries.data || []).map((entry) => ({
-          id: entry.id,
-          title: entry.title,
-          starts_at: entry.starts_at,
-          ends_at: entry.ends_at,
-          location: entry.location,
-        })),
-      });
-    }
+    if (req.method === 'GET' && query.workspace) return await publicPilot(req,res);
 
     const { user, db } = await requireUser(req);
     if(req.method==='POST' && await handleBooking({db,user,body,res}))return;
     if(req.method==='POST' && await handleShop({db,user,body,res}))return;
     if(req.method==='POST' && await handleJournal({db,user,body,res}))return;
     if(req.method==='POST' && await handleIntake({db,user,body,res}))return;
+    if(req.method==='POST' && await handlePublishPilot({req,db,user,body,res}))return;
     const identity = await ensureIdentity(db, user);
     const relations = await getRelations(db, user, identity);
 
@@ -607,6 +527,7 @@ export default async function handler(req, res) {
       /* ----------------------------- publications ---------------------------- */
       if (action === 'publication') {
         if(['booking-offer','shop-resource','journal-draft','project-intake'].includes(body.kind))throw new HttpError(400,'Utilisez le catalogue Booking privé.');
+        if(body.content && Object.hasOwn(body.content,'public_snapshot'))throw new HttpError(400,'Utilisez la commande de publication pilote.');
         if(body.content && Object.hasOwn(body.content,'draft_history'))throw new HttpError(400,'Utilisez la commande de versionnement privée.');
         const workspaceId = Number(body.workspace_id);
         const access = await resolveAccess(db, workspaceId, user, identity, relations);
@@ -635,6 +556,7 @@ export default async function handler(req, res) {
         if (body.id) {
           const existing=await db.from('publications').select('content,kind').eq('id',Number(body.id)).eq('workspace_id',workspaceId).maybeSingle();
           if(existing.error)throw existing.error;
+          if(existing.data?.content && Object.hasOwn(existing.data.content,'public_snapshot'))throw new HttpError(409,'Utilisez le brouillon versionné et la commande de retrait.');
           if(existing.data?.content && Object.hasOwn(existing.data.content,'draft_history'))throw new HttpError(409,'Ce brouillon utilise le versionnement privé.');
           if(['booking-offer','shop-resource','journal-draft','project-intake'].includes(existing.data?.kind))throw new HttpError(403,'Utilisez le catalogue Booking privé.');
           const { data, error } = await db

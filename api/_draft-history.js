@@ -27,6 +27,6 @@ export function restoreDraftContent(current,revision,expected,now){
 }
 export function publicSiteContent(content){
  if(!plain(content))return {};
- const {draft_history,...safe}=content;
+ const {draft_history,public_snapshot,...safe}=content;
  return safe;
 }
