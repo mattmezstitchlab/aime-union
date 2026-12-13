@@ -1,2 +1,33 @@
-const dedicated=new Set(["planner","photographe","videaste","dj","decorateur","officiant","patissier","lieu","menuisier","fleuriste","chef","coiffeur","electricien","loueur","maquilleur","estheticien","designer"]);
-export function professionCover(id:string|undefined,fallback?:string){return id&&dedicated.has(id)?'/images/metiers/'+id+'.png':fallback||'/images/universes/professionnel.jpg';}
+// Dedicated visual assets: one reference for each profession.
+const images:Record<string,string>={
+  "architecte-interieur": "/images/metiers/architecte-interieur.png",
+  "artisan": "/images/metiers/artisan.png",
+  "assistant": "/images/metiers/assistant.webp",
+  "barbier": "/images/metiers/barbier.webp",
+  "chef": "/images/metiers/chef.png",
+  "coiffeur": "/images/metiers/coiffeur.png",
+  "concierge": "/images/metiers/concierge.webp",
+  "couturier": "/images/metiers/couturier.webp",
+  "decorateur": "/images/metiers/decorateur.png",
+  "designer": "/images/metiers/designer.png",
+  "dj": "/images/metiers/dj.png",
+  "electricien": "/images/metiers/electricien.png",
+  "estheticien": "/images/metiers/estheticien.png",
+  "fleuriste": "/images/metiers/fleuriste.png",
+  "illustrateur": "/images/metiers/illustrateur.webp",
+  "interprete": "/images/metiers/interprete.webp",
+  "lieu": "/images/metiers/lieu.png",
+  "loueur": "/images/metiers/loueur.png",
+  "maquilleur": "/images/metiers/maquilleur.png",
+  "menuisier": "/images/metiers/menuisier.png",
+  "musicien": "/images/metiers/musicien.webp",
+  "officiant": "/images/metiers/officiant.png",
+  "patissier": "/images/metiers/patissier.png",
+  "photographe": "/images/metiers/photographe.png",
+  "planner": "/images/metiers/planner.png",
+  "seconde-vie": "/images/metiers/seconde-vie.webp",
+  "traiteur": "/images/metiers/traiteur.webp",
+  "transporteur": "/images/metiers/transporteur.webp",
+  "videaste": "/images/metiers/videaste.png"
+};
+export function professionCover(id:string|undefined,fallback?:string){return (id&&images[id])||fallback||'/images/universes/professionnel.jpg';}
