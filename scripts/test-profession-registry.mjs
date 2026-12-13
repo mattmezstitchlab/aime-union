@@ -14,4 +14,8 @@ console.log('Booking templates and calendar windows verified');
 
 import {professionTemplate,PROFESSION_EXAMPLES} from '../src/lib/professionExamples.ts';
 for(const p of PROFESSIONS){const u=UNIVERSES.find(u=>u.id===p.universe);const model=professionTemplate(p.id,u.cover);assert.ok(model?.blocks.find(b=>b.type==='hero')?.profile);assert.ok(model.blocks.some(b=>b.type==='list'&&b.items?.length===p.fields.length));assert.ok(model.blocks.some(b=>b.type==='contact'));}
-assert.equal(Object.keys(PROFESSION_EXAMPLES).length,8);assert.equal(professionTemplate('absent',''),null);console.log('46 profession example routes: 8 editorial examples and 38 editable scaffolds verified');
+assert.equal(Object.keys(PROFESSION_EXAMPLES).length,8);assert.equal(professionTemplate('absent',''),null);console.log('Profession example routes and editable scaffolds verified');
+
+import {professionConfig,professionBlocks,professionUniverse} from '../api/_profession-config.js';
+for(const p of PROFESSIONS){const u=professionUniverse(p),c=professionConfig(p.id,u,{[p.fields[0]]:'Valeur réelle'});assert.equal(c.id,p.id);assert.equal(professionBlocks([{type:'hero'},{type:'contact'}],{profession:c},u)[1].items[0].body,'Valeur réelle');assert.throws(()=>professionConfig(p.id,u,{unknown:'x'}));}
+assert.throws(()=>professionConfig('absent','professionnel'));console.log('PASS profession selection and field validation');

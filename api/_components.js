@@ -35,6 +35,19 @@ export const PRESETS=Object.freeze([
  {id:'practical',type:'text',label:'Informations pratiques',universes:['mariage','tourisme','evenement','territoire']},
  {id:'faq',type:'faq',label:'Questions fréquentes',universes:[]},
  {id:'contact',type:'contact',label:'Nous contacter',universes:[]}
+,
+ {id:"products",label:"Produits et variantes",type:"list",universes:[]},
+ {id:"booking-info",label:"Modalités de réservation",type:"list",universes:[]},
+ {id:"access",label:"Accessibilité et langues",type:"list",universes:[]},
+ {id:"trust",label:"Qualifications déclarées",type:"list",universes:[]},
+ {id:"pricing",label:"Tarifs et formules",type:"list",universes:[]},
+ {id:"opportunities",label:"Emplois et missions",type:"list",universes:[]},
+ {id:"needs",label:"Besoins et recherches",type:"list",universes:[]},
+ {id:"support",label:"Soutien et participation",type:"text",universes:[]},
+ {id:"relations-info",label:"Modalités de suivi",type:"text",universes:[]},
+ {id:"reviews",label:"Témoignages autorisés",type:"list",universes:[]},
+ {id:"location",label:"Adresse et accès",type:"contact",universes:[]},
+ {id:"media-video",label:"Vidéo",type:"video",universes:[]}
 ].map(p=>Object.freeze({...p,universes:Object.freeze(p.universes)})));
 export function recommendedPresets(universe){
  return PRESETS.filter(p=>p.universes.length===0||p.universes.includes(universe));
