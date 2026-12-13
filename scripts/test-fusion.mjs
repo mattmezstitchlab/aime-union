@@ -8,3 +8,14 @@ assert.equal(proposedMeeting(start,end,[{starts_at:'2027-01-01T10:30:00Z',ends_a
 assert.equal(proposedMeeting(start,end,[{starts_at:'2027-01-01T09:00:00Z',ends_at:null}],now),'uncertain');
 assert.throws(()=>proposedMeeting(end,start,[],now));
 console.log('PASS meeting candidate overlap and conservative incomplete agenda handling');
+
+const {readMeetingPacket,meetingReply}=await import('../src/lib/meetingProposal.ts');
+const packet={version:1,type:'union-meeting',target:'atelier',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',start,end,topics:['Musique'],note:''};
+const parsed=readMeetingPacket(JSON.stringify(packet),'atelier',now);
+assert.deepEqual(parsed,packet);
+assert.throws(()=>readMeetingPacket(JSON.stringify(packet),'other',now));
+assert.equal(meetingReply(parsed,'accept',[],undefined,now).decision,'accept');
+assert.throws(()=>meetingReply(parsed,'accept',[{starts_at:start,ends_at:end}],undefined,now));
+assert.equal(meetingReply(parsed,'decline',[],undefined,now).decision,'decline');
+assert.equal(meetingReply(parsed,'counter',[],{start:'2027-01-01T12:00:00Z',end:'2027-01-01T13:00:00Z'},now).start,'2027-01-01T12:00:00Z');
+console.log('PASS addressed meeting proposals and voluntary local replies');
