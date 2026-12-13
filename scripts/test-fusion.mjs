@@ -19,3 +19,8 @@ assert.throws(()=>meetingReply(parsed,'accept',[{starts_at:start,ends_at:end}],u
 assert.equal(meetingReply(parsed,'decline',[],undefined,now).decision,'decline');
 assert.equal(meetingReply(parsed,'counter',[],{start:'2027-01-01T12:00:00Z',end:'2027-01-01T13:00:00Z'},now).start,'2027-01-01T12:00:00Z');
 console.log('PASS addressed meeting proposals and voluntary local replies');
+
+const {memoryNodes}=await import('../src/lib/memoryView.ts');
+const mem=(id,workspace_id,date,visibility='private')=>({id,workspace_id,kind:'memoria-entry',visibility,content:{version:1,revision:1,entry:{title:'Récit',text:'Texte',category:'story',date}}});
+assert.deepEqual(memoryNodes([mem(1,1,''),mem(2,1,'2020-01-01'),mem(3,2,'2010-01-01'),mem(4,1,'2010-01-01','public'),mem(5,1,'2020-02-31')],1).map(n=>n.id),[2,1]);
+console.log('PASS private memory projection, chronological order and invalid dates');

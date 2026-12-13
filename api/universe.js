@@ -159,7 +159,7 @@ export default async function handler(req, res) {
         (id) => !myIds.includes(id),
       );
       const joinedWorkspaces = joinedIds.length
-        ? (await db.from('workspaces').select('*').in('id', joinedIds)).data || []
+        ? ((await db.from('workspaces').select('*').in('id', joinedIds)).data || []).map(space=>{const branding={...space.branding};delete branding.humanIntentions;return {...space,branding}})
         : [];
 
       const allWorkspaceIds = [...myIds, ...joinedIds];

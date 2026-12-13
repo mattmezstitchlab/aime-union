@@ -6,7 +6,7 @@ import {useAuth} from '../contexts/AuthContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import type {Space} from '../contexts/SpacesContext';
-const icons={spaces:LayoutGrid,site:PanelsTopLeft,time:CalendarDays,booking:CalendarCheck,shop:ShoppingBag,journal:BookOpen,wedding:Heart,one:Layers,relations:Users};
+const icons={spaces:LayoutGrid,site:PanelsTopLeft,time:CalendarDays,booking:CalendarCheck,shop:ShoppingBag,journal:BookOpen,memoria:BookOpen,wedding:Heart,one:Layers,relations:Users};
 export default function WorkshopOverview({space=null,universe,profession,compact=false}:{space?:Space|null;universe?:string;profession?:typeof PROFESSIONS[number];compact?:boolean}){
  const {user}=useAuth();const id=universe||space?.universe;const configured=(space?.branding?.profession as {id?:string}|undefined)?.id;const métier=profession||PROFESSIONS.find(p=>p.id===configured);
  const tools=relevantWorkshopTools(id,métier);const title=métier?.label||UNIVERSES.find(u=>u.id===id)?.label||'Universel';
