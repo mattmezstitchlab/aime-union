@@ -28,7 +28,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
 
   const spaces = [...(data?.workspaces || []), ...(data?.joinedWorkspaces || [])];
 
-  useEffect(()=>{if(!compact&&params.get('creer')==='1')setOpen(true)},[compact,params]);
+  useEffect(()=>{if(!compact&&params.get('creer')==='1'){setForm(v=>({...v,universe:requestedUniverse||'portefeuille',profession:requestedProfession?.id||''}));setOpen(true)}},[compact,params,requestedUniverse,requestedProfession?.id]);
   const create = async () => {
     if (!form.title.trim()) {
       setError('Donnez un nom à votre espace.');
@@ -55,7 +55,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
 
   return (
     <div>
-      {(!activeSpace||loading||loadError)&&<div className="mx-auto max-w-[1500px] px-5 pt-24 pb-5 flex flex-wrap items-center justify-between gap-3">
+      {(!activeSpace&&!loading&&!loadError)&&<div className="mx-auto max-w-[1500px] px-5 pt-24 pb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">Mes espaces</h1>
         <Button size="sm" onClick={()=>setOpen(true)} icon={<Plus size={14}/>}>Créer un espace</Button>
       </div>}

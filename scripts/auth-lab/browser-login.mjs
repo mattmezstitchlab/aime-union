@@ -83,7 +83,8 @@ try{
  await page.goto(origin+'/espaces');
  await page.getByText(b.title,{exact:true}).first().waitFor({state:'visible'});
  const newTitle='Atelier vierge '+randomUUID().slice(0,8);
- await page.getByRole('button',{name:'Créer un espace',exact:true}).click();
+ await page.getByRole('button',{name:'Mes espaces',exact:true}).click();
+ await page.locator('#north-spaces').getByRole('button',{name:'Créer un espace',exact:true}).click();
  await page.getByLabel('Nom de l’espace',{exact:true}).fill(newTitle);
  await page.getByRole('button',{name:'Créer l’espace',exact:true}).click();
  await page.getByText(newTitle,{exact:true}).first().waitFor({state:'visible'});
