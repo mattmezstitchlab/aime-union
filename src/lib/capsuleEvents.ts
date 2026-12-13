@@ -4,3 +4,5 @@ export const DATA_CHANGED='union:data-changed';
 export const FOCUS_START='union:focus-start';
 export const STACK_OPEN='union:stack-open';
 export const PULSE_OPEN='union:pulse-open';
+
+export const WORKSPACE_COMMAND='union:workspace-command';

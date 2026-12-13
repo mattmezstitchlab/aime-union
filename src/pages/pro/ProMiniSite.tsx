@@ -9,6 +9,7 @@ import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui
 import {apiSend} from '../../lib/api';
 import PublishPilot from '../../components/PublishPilot';
 import EditorToolbar,{useDraftGuard} from '../../components/EditorToolbar';
+import {WORKSPACE_COMMAND} from '../../lib/capsuleEvents';
 import {draftState} from '../../lib/editorState';
 import {WorkspaceDeviceCanvas} from '../../components/UniverseDevicePreview';
 import EditorWorkspace from '../../components/EditorWorkspace';
@@ -25,6 +26,7 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
   const [previewSpaceId, setPreviewSpaceId] = useState<number | null>(null);
   const [visualEdit, setVisualEdit] = useState(false);
   const [heroEdit,setHeroEdit]=useState(false);
+  useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(true);requestAnimationFrame(()=>document.querySelector('[data-workspace-live-hero]')?.scrollIntoView({block:'start'}));}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const [savedBlocks, setSavedBlocks] = useState('');
   const [revision,setRevision]=useState(0);
@@ -117,7 +119,7 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
         <UniversalSite heroOnly fullHero privateMedia causalContext={causalContext} editing={owned&&!saving?{selected:heroEdit?heroIndex:null,onSelect:i=>{setSelectedIndex(i);setHeroEdit(true)}}:undefined} title={activeSpace.title} branding={{accent:typeof activeSpace.branding?.accent==='string'?activeSpace.branding.accent:undefined,font:typeof activeSpace.branding?.font==='string'?activeSpace.branding.font:undefined}} vocabulary={activeSpace.vocabulary} blocks={blocks}/>
       </div>}
       {heroNavigation}
-      {heroEdit&&owned&&heroIndex>=0&&<section className="border-b border-line p-4 sm:p-6" aria-label="Modifier le HERO"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-bold">Modifier la couverture</h2><Button size="sm" variant="outline" onClick={()=>setHeroEdit(false)}>Fermer</Button></div><fieldset disabled={saving}><SpaceEditor propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={heroIndex} onSelectIndex={setSelectedIndex}/></fieldset><Button className="mt-3" size="sm" loading={saving} onClick={saveVitrine}>Enregistrer le brouillon</Button></section>}
+      {heroEdit&&owned&&heroIndex>=0&&<section className="border-b border-line p-4 sm:p-6" aria-label="Modifier le HERO"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-bold">Modifier la couverture</h2><Button size="sm" variant="outline" onClick={()=>setHeroEdit(false)}>Fermer</Button></div><fieldset disabled={saving}><SpaceEditor propertiesOnly blocks={blocks} causalContext={causalContext} onChange={setBlocks} selectedIndex={heroIndex} onSelectIndex={setSelectedIndex}/></fieldset><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" loading={saving} onClick={saveVitrine}>Enregistrer le brouillon</Button><Button size="sm" variant="outline" disabled={saving} onClick={()=>{if(!window.confirm("Lier le titre, le sous-titre et les informations du profil à votre identité ? Les valeurs personnalisées restent dans le brouillon mais les références LIVE deviennent prioritaires."))return;setBlocks(prev=>prev.map((block,i)=>i===heroIndex?{...block,profile:{name:"",...block.profile},bindings:{...block.bindings,title:{version:1,mode:"live",source:"workspace.title"},subtitle:{version:1,mode:"live",source:"identity.headline"},name:{version:1,mode:"live",source:"identity.display_name"},role:{version:1,mode:"live",source:"identity.headline"},location:{version:1,mode:"live",source:"identity.city"},description:{version:1,mode:"live",source:"identity.bio"}}}:block))}}>Lier à ME</Button></div></section>}
       {workspaceTools}
       <section id="workspace-minisite" className="mx-auto max-w-[1500px] min-w-0 px-5 py-6 sm:px-8" aria-label="Ordinateur et mobile">
       <EditorToolbar title={activeSpace?.title||'Vitrine'} state={draftState({available:owned&&loadedSpace===activeSpace?.id,busy:saving,dirty,saved:!!vitrine&&!vitrine.legacy_seed})} revision={vitrine?revision:undefined} onSave={saveVitrine} canSave={owned&&loadedSpace===activeSpace?.id} description="Mini-site · brouillon privé"/>

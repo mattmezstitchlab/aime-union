@@ -1,9 +1,11 @@
-import {useState,type ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {X} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import {relevantWorkshopTools} from '../lib/workshopRegistry';
+import WorkspaceIdentity from './WorkspaceIdentity';
+import {WORKSPACE_COMMAND} from '../lib/capsuleEvents';
 import ProfessionDetails from './ProfessionDetails';
 import PersonalAgenda from '../pages/PersonalAgenda';
 import Booking from '../pages/Booking';
@@ -20,7 +22,7 @@ import {Button,useToast} from './ui';
 import './workspace-tools.css';
 
 const colors:Record<string,string>={identity:'#a5b4fc',site:'#d8b4fe',time:'#93c5fd',booking:'#86efac',shop:'#6ee7b7',journal:'#c4b5fd',wedding:'#f9a8d4',relations:'#fda4af',one:'#67e8f9'};
-export default function SpaceHero({space,owned,refresh,requestedField,heroNavigation}:{space:Space;data:SpacesPayload;heroNavigation?:ReactNode;owned:boolean;refresh:()=>Promise<void>;requestedField?:string}){
+export default function SpaceHero({space,data,owned,refresh,requestedField,heroNavigation}:{space:Space;data:SpacesPayload;heroNavigation?:ReactNode;owned:boolean;refresh:()=>Promise<void>;requestedField?:string}){
  const universe=UNIVERSES.find(u=>u.id===space.universe);
  const profession=PROFESSIONS.find(p=>p.id===(space.branding?.profession as {id?:string}|undefined)?.id);
  const tools=owned?relevantWorkshopTools(space.universe,profession).filter(t=>t.id!=='spaces'):[];
@@ -29,6 +31,8 @@ export default function SpaceHero({space,owned,refresh,requestedField,heroNaviga
  const [visited,setVisited]=useState<string[]>(['site']);
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
+ const [meOpen,setMeOpen]=useState(Boolean(requestedField));
+ useEffect(()=>{const handle=(event:Event)=>{if((event as CustomEvent).detail==='me'){setMeOpen(true);requestAnimationFrame(()=>document.getElementById('workspace-me')?.scrollIntoView({block:'start'}));}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
  const current=slides.find(s=>s.id===selected)||slides[0];
  const catalog=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
@@ -46,6 +50,6 @@ export default function SpaceHero({space,owned,refresh,requestedField,heroNaviga
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
-  {owned&&<details className="p-5 sm:p-8" open><summary className="cursor-pointer text-sm font-semibold">Informations métier et réglages</summary><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
+  {owned&&<details id="workspace-me" className="mx-auto max-w-[1500px] scroll-mt-24 p-5 sm:p-8" open={meOpen} onToggle={e=>setMeOpen(e.currentTarget.open)}><summary className="cursor-pointer text-sm font-semibold">ME · Mes informations</summary><div className="mt-4"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div><ProfessionDetails space={space} refresh={refresh} requestedField={requestedField}/>{universe&&<div className="mt-4 border-t border-line pt-4"><p className="mb-2 text-xs text-muted">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></div>}</details>}
  </section>
 }
