@@ -23,14 +23,14 @@ const local = (iso: string | null) => {
 };
 type Draft = { id: number | null; title: string; workspace: string; start: string; end: string; location: string };
 
-export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boolean}) {
+export default function PersonalAgenda({workspaceMode=false,embeddedSpaceId,initialView}:{workspaceMode?:boolean;embeddedSpaceId?:number;initialView?:string}) {
   const { data, loading, error, activeSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params] = useSearchParams();
   const requestedSpace = params.get('space');
   const requestedUniverse=params.get('univers');
-  const [filter, setFilter] = useState(workspaceMode&&activeSpace?String(activeSpace.id):requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
-  const [view,setView] = useState(params.get('view') || 'agenda');
+  const [filter, setFilter] = useState(embeddedSpaceId?String(embeddedSpaceId):workspaceMode&&activeSpace?String(activeSpace.id):requestedSpace && /^\d+$/.test(requestedSpace) ? requestedSpace : 'all');
+  const [view,setView] = useState(initialView || params.get('view') || 'agenda');
   const [month,setMonth] = useState(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);});
   const [draft, setDraft] = useState<Draft | null>(null);
   const consumed=useRef('');
@@ -38,7 +38,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const [day,setDay]=useState('');
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
-  const owned = data?.workspaces || [];
+  const owned = (data?.workspaces || []).filter(s=>embeddedSpaceId===undefined||s.id===embeddedSpaceId);
   const matching=owned.filter(s=>s.universe===requestedUniverse);
   useEffect(()=>{if(!workspaceMode&&requestedUniverse&&!requestedSpace&&matching.length===1)setFilter(String(matching[0].id))},[workspaceMode,requestedUniverse,requestedSpace,matching.length,matching[0]?.id]);
   const target = owned.find(s=>String(s.id)===filter);
@@ -48,7 +48,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const rowDay = (r:PersonalAgendaEntry)=>r.starts_at&&Number.isFinite(Date.parse(r.starts_at))?dateKey(new Date(r.starts_at)):'';
   const monthDays = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
   const pad = (month.getDay()+6)%7;
-  const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
+  const rows = (data?.agenda || []).filter(row => (embeddedSpaceId===undefined||row.workspace_id===embeddedSpaceId)&&(filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter))).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
   useEffect(()=>{if(workspaceMode||loading||error||data?.agendaError)return;const key=params.toString();if(consumed.current===key)return;consumed.current=key;try{if(requestedDay&&pulseDraftStart(requestedDay,0))setDay(requestedDay);else setDay('');const value=params.get('start')||'';if(params.get('new')==='1'&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)){const minutes=Number(value.slice(11,13))*60+Number(value.slice(14,16));if(pulseDraftStart(value.slice(0,10),minutes)===value){setDraft(d=>d||{id:null,title:'',workspace:'',start:value,end:'',location:''});setView('agenda')}}}catch{}},[params,requestedDay,workspaceMode,loading,error,data?.agendaError]);
   const shownRows=day?rows.filter(r=>{const a=Date.parse(r.starts_at||''),b=Date.parse(r.ends_at||'');const from=new Date(day+'T00:00:00'),to=new Date(from);to.setDate(to.getDate()+1);return Number.isFinite(a)&&a<+to&&(Number.isFinite(b)&&b>a?b>+from:a>=+from)}):rows;
@@ -62,6 +62,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   };
   async function save() {
     if (!draft || busy) return;
+    if(embeddedSpaceId!==undefined&&draft.workspace!==String(embeddedSpaceId)){setIssue('Espace hors contexte.');return;}
     setIssue('');
     const start = new Date(draft.start), end = draft.end ? new Date(draft.end) : null;
     if (!draft.title.trim() || !Number.isFinite(start.getTime()) || (end && (!Number.isFinite(end.getTime()) || end < start))) {
@@ -88,7 +89,8 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
     } catch (e) { setIssue(e instanceof Error ? e.message : 'Suppression impossible.'); }
     finally { setBusy(false); }
   }
-  return <main className="mx-auto max-w-[1300px] px-5 py-10 sm:px-8">
+  const Wrapper=embeddedSpaceId===undefined?'main':'section';
+  return <Wrapper className={embeddedSpaceId===undefined?'mx-auto max-w-[1300px] px-5 py-10 sm:px-8':'min-w-0 py-2'}>
     {!workspaceMode&&<div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
       <div className="flex flex-wrap gap-4"><Link to="/booking" className="text-sm font-semibold">Booking</Link><Link to="/plus" className="text-sm font-semibold">+ Studio ONE</Link></div>
@@ -99,23 +101,23 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
     </div>
     <p className="mb-5 text-sm text-muted">Les rendez-vous privés de votre compte. Affichage dans le fuseau de votre navigateur : {Intl.DateTimeFormat().resolvedOptions().timeZone}. Les missions de mariage conservent leur agenda existant.</p>
     {requestedUniverse&&!workspaceMode&&<div className="mb-4 border border-line p-4"><p className="font-semibold">Atelier LIVE · {requestedUniverse}</p><p className="mt-1 text-sm text-muted">{matching.length?'Choisissez votre espace dans cet univers.':'Aucun espace de cet univers dans votre compte. Créez un espace ou choisissez une activité existante.'}</p>{!matching.length&&<Link className="mt-2 inline-block font-semibold underline" to={'/espaces?univers='+encodeURIComponent(requestedUniverse)+'&creer=1'}>Créer un espace</Link>}</div>}
-    <Field label="Univers">
+    {embeddedSpaceId===undefined&&<Field label="Univers">
       <Select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="all">Tous mes univers</option><option value="personal">Personnel, sans espace</option>
         {owned.map(space=><option key={space.id} value={String(space.id)}>{space.title}</option>)}
       </Select>
-    </Field>
+    </Field>}
     <div className="mt-4 flex flex-wrap items-center gap-2">
       {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',grid:'GRID TIME',live:'LIVE · Jour J',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
       <Button size="sm" variant="outline" disabled={busy||loading} onClick={()=>refresh()}>Actualiser</Button>
     </div>
     {day&&<div className="mt-4 flex items-center justify-between gap-2 border border-line p-3 text-sm"><span>Journée : {day.split('-').reverse().join('/')}</span><Button variant="outline" size="sm" onClick={()=>setDay('')}>Toutes les dates</Button></div>}
     {issue && <p className="my-4 border border-line p-3 text-sm" role="alert">{issue}</p>}
-    {draft && <div id="union-agenda-draft"><Card className="my-5 p-5">
+    {draft && <div id={embeddedSpaceId===undefined?"union-agenda-draft":"union-agenda-draft-"+embeddedSpaceId}><Card className="my-5 p-5">
       <h2 className="mb-4 font-bold">{draft.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous privé'}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Titre"><Input disabled={busy} maxLength={200} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></Field>
-        <Field label="Espace"><Select disabled={busy||rows.some(r=>r.id===draft.id&&r.source==='intake-manual')} value={draft.workspace} onChange={e=>setDraft({...draft,workspace:e.target.value})}><option value="">Personnel</option>{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
+        <Field label="Espace"><Select disabled={embeddedSpaceId!==undefined||busy||rows.some(r=>r.id===draft.id&&r.source==='intake-manual')} value={draft.workspace} onChange={e=>setDraft({...draft,workspace:e.target.value})}>{embeddedSpaceId===undefined&&<option value="">Personnel</option>}{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
         <Field label="Début"><Input disabled={busy} type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></Field>
         <Field label="Fin (facultative)"><Input disabled={busy} type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></Field>
         <Field label="Lieu (facultatif)"><Input disabled={busy} maxLength={300} value={draft.location} onChange={e=>setDraft({...draft,location:e.target.value})}/></Field>
@@ -125,7 +127,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
     {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        mode==='live' ? <LiveConductor key={params.get('live')||'conductor'} initialDisplay={liveInstrument(params.get('live'))} spaceId={target?.id??null} rows={rows} initialDay={day} onEdit={row=>{if(!editable(row))return;setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''});requestAnimationFrame(()=>document.getElementById('union-agenda-draft')?.scrollIntoView({block:'start'}))}} canEdit={editable}/> : mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
+        mode==='live' ? <LiveConductor key={params.get('live')||'conductor'} initialDisplay={liveInstrument(params.get('live'))} spaceId={target?.id??null} rows={rows} initialDay={day} onEdit={row=>{if(!editable(row))return;setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''});requestAnimationFrame(()=>document.getElementById(embeddedSpaceId===undefined?'union-agenda-draft':'union-agenda-draft-'+embeddedSpaceId)?.scrollIntoView({block:'start'}))}} canEdit={editable}/> : mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
           <div className="flex items-center justify-between gap-2 pb-4">
             <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
             <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>
@@ -149,5 +151,5 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
            actions={mode==='agenda'&&editable(row)?<>{linkedRequest(row)&&<Link className="text-xs font-semibold underline" to={'/booking?space='+row.workspace_id+'#suivi'}>Voir la demande</Link>}<Button disabled={busy} size="sm" variant="outline" onClick={()=>{setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''})}}>Modifier</Button><Button disabled={busy} size="sm" variant="outline" onClick={()=>remove(row)}>Supprimer</Button></>:undefined}/>)}</div>
         </Card>}
     </div>
-  </main>;
+  </Wrapper>;
 }
