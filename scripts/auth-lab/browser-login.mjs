@@ -51,7 +51,7 @@ try{
  const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});
  await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||u.origin===new URL(API_URL).origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- async function login(account){
+ async function login(account, expectedPath='/espaces') {
   await page.goto(origin+'/connexion',{waitUntil:'domcontentloaded'});
   const submit=page.getByRole('button',{name:'Se connecter',exact:true});
   await submit.waitFor({state:'visible'});
@@ -59,8 +59,8 @@ try{
   await page.getByPlaceholder('••••••••').fill(account.password);
   await page.waitForFunction(()=>[...document.querySelectorAll('button[type="submit"]')].some(b=>!b.disabled));
   assert.equal(await page.getByText('Mode démonstration',{exact:true}).count(),0);
-  await submit.click();await page.waitForURL(origin+'/espaces');
-  await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
+  await submit.click();await page.waitForURL(origin+expectedPath);
+  if(expectedPath==='/espaces') await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
  }
  await login(a);
  await page.goto(origin+'/');await page.locator('#atelier').getByText(a.title,{exact:true}).waitFor();assert.equal(await page.locator('#atelier').getByText(b.title,{exact:true}).count(),0);await page.locator('#atelier').getByRole('link',{name:'Mes espaces',exact:true}).click();await page.waitForURL(origin+'/espaces');
@@ -138,7 +138,7 @@ try{
  const direct=await outsider.rpc('union_relation_pilot',{p_actor:original.data.owner_user_id,p_verified_email:b.email,p_command:{action:'relation-list'}});assert.ok(direct.error);
  const unknown=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list',actor_id:original.data.owner_user_id})});assert.equal(unknown.status,400);
  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
- await login(a);await page.goto(origin+'/relations');
+ await login(a, '/relations?space='+result.data.id+'&intake='+request.data.id);await page.goto(origin+'/relations');
  await page.getByText('Aucune relation partagée.',{exact:true}).waitFor();
  await page.getByLabel('Code d’invitation',{exact:true}).fill(code);
  await page.getByRole('button',{name:'Accepter l’invitation',exact:true}).click();
@@ -147,7 +147,7 @@ try{
  await page.getByRole('button',{name:'Confirmer la lecture',exact:true}).click();
  await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
- await login(b);await page.goto(origin+'/relations');await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
+ await login(b, '/relations');await page.goto(origin+'/relations');await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Révoquer',exact:true}).click();await page.getByText('Partagé par vous · Révoquée',{exact:true}).waitFor();
  const after=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});
  assert.equal(after.status,200);assert.deepEqual((await after.json()).items,[]);
