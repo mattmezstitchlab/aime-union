@@ -11,7 +11,7 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../c
  * changement d’espace actif, invitation d’un collaborateur.
  */
 export default function MySpaces({ compact = false }: { compact?: boolean }) {
-  const { data, loading, activeSpace, setActiveSpace, createSpace, refresh } = useSpaces();
+  const { data, loading, error:loadError, activeSpace, setActiveSpace, createSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
   const requestedSpace=params.get('space');
@@ -40,7 +40,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       });
       closeCreator();
       setForm({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
-      toast('Espace créé — vous pouvez le publier quand vous le souhaitez.');
+      toast('Espace créé. Vous pouvez personnaliser votre vitrine privée.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Création impossible.', 'error');
     } finally {
@@ -94,6 +94,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       )}
 
       {loading && <p className="text-sm text-muted">Chargement…</p>}
+      {loadError&&<Card className="mb-4 p-4"><p role="alert" className="text-sm">Impossible de charger vos espaces : {loadError}</p><Button size="sm" variant="outline" className="mt-3" onClick={refresh}>Réessayer</Button></Card>}
       {!loading&&requestedSpace&&!data?.workspaces.some(s=>String(s.id)===requestedSpace)&&<p role="status" className="mb-4 text-sm text-muted">Cet espace n’est pas disponible dans votre compte.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,9 +147,9 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
           );
         })}
 
-        {!loading && spaces.length === 0 && (
+        {!loading && !loadError && data && spaces.length === 0 && (
           <Card className="col-span-full px-6 py-12 text-center text-[0.88rem] text-muted">
-            Aucun espace : créez le premier, choisissez son univers, puis publiez votre vitrine.
+            Aucun espace : créez le premier, choisissez son univers, puis personnalisez votre vitrine.
           </Card>
         )}
       </div>
@@ -162,7 +163,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
                 setForm({ ...form, title: e.target.value });
                 setError(null);
               }}
-              placeholder="Studio Lumière"
+              placeholder="Nom de votre espace"
             />
           </Field>
           <Field label="Univers">

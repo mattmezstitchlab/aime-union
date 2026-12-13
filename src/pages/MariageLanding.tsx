@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
+import WorkshopOverview from '../components/WorkshopOverview';
 import JournalSection from '../components/JournalSection';
 import type {PROFESSIONS} from '../lib/professionRegistry';
 import {
@@ -29,7 +30,7 @@ import {
 
 const WEDDING_TOOLS = [
   { icon: Palette, title: 'Éditeur de mini-site', text: 'Hero, histoire, galerie, programme, infos pratiques, FAQ, liste de mariage : chaque section se modifie en direct.' },
-  { icon: Users, title: 'Liste d’invités & RSVP', text: 'Importez vos contacts, suivez les réponses en temps réel, attribuez les places de chaque convive et relancez les absents.' },
+  { icon: Users, title: 'Liste d’invités & RSVP', text: 'Enregistrez vos invités, leurs réponses et leurs places. Préparez les relances ; la réponse publique reste fermée.' },
   { icon: ClipboardList, title: 'Plan de table', text: 'Glissez-déposez vos invités dans les tables, suivez les capacités et les convives à part.' },
   { icon: CalendarDays, title: 'Programme du jour', text: 'Cérémonie, cocktail, dîner, danses : le déroulé affiché sur le site et dans vos e-mails.' },
   { icon: ListChecks, title: 'Check-list', text: 'Toutes les tâches à faire avant le grand jour, avec échéances, priorités et progression.' },
@@ -37,9 +38,9 @@ const WEDDING_TOOLS = [
   { icon: Send, title: 'Studio de communication', text: 'Save the date, invitation, relance, message de table : des textes prêts à envoyer, personnalisés.' },
   { icon: Lightbulb, title: 'Carnet d’idées', text: 'Un moodboard pour les décorations, le menu, les prestataires et les photos de référence.' },
   { icon: MessageSquare, title: 'Livre d’or & messages', text: 'Les mots laissés par vos invités arrivent dans votre atelier, centralisés.' },
-  { icon: Mail, title: 'Publication & partage', text: 'Publiez votre mini-site, copiez le lien d’invitation, gardez le contrôle des accès.' },
+  { icon: Mail, title: 'Publication & partage', text: 'Enregistrez votre mini-site et consultez son aperçu privé. Publication et invitations sous réserve d’activation.' },
   { icon: LayoutDashboard, title: 'Tableau de bord', text: 'Jours restants, taux de réponse, dépenses, tâches : l’état du mariage en un coup d’œil.' },
-  { icon: Heart, title: 'Liste de mariage', text: 'Cagnottes et cadeaux intégrés à votre liste, avec un lien direct depuis le site.' },
+  { icon: Heart, title: 'Liste de mariage', text: 'Composez une liste de cadeaux et de liens ; UNION ne collecte aucun paiement.' },
 ];
 
 const WEDDING_STEPS = [
@@ -50,13 +51,13 @@ const WEDDING_STEPS = [
   },
   {
     number: '02',
-    title: 'Personnalisez & invitez',
-    text: 'Choisissez un thème, ajoutez vos photos, votre histoire, puis importez votre liste d’invités.',
+    title: 'Personnalisez & organisez',
+    text: 'Choisissez un thème, ajoutez vos photos, votre histoire, puis renseignez votre liste d’invités.',
   },
   {
     number: '03',
     title: 'Répondez & fêtez',
-    text: 'Les réponses arrivent en direct, le plan de table se remplit, le budget reste sous contrôle.',
+    text: 'Renseignez les réponses, organisez le plan de table et suivez votre budget dans votre espace privé.',
   },
 ];
 
@@ -130,6 +131,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
               Outils
             </a>
             <a href="#minisite" className="transition-opacity hover:opacity-60">Modèle</a>
+            <a href="#atelier" className="transition-opacity hover:opacity-60">Atelier</a>
             <a href="#journal" className="transition-opacity hover:opacity-60">Journal</a>
             <Link to={profession?"/metiers":"/univers"} className="transition-opacity hover:opacity-60">{profession?"Métiers":"Univers"}</Link>
             <a href="#methode" className="transition-opacity hover:opacity-60">
@@ -288,6 +290,8 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
           </div>
         </div>
       </section>
+
+      <WorkshopOverview universe={wedding?'mariage':profession&&universe.id==='mariage'?'professionnel':universe.id}/>
 
       <JournalSection kind={profession?'metiers':'univers'} id={profession?.id||universe.id}/>
 

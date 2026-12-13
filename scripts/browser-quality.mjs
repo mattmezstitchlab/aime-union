@@ -25,7 +25,8 @@ try{
    await page.locator('#minisite').scrollIntoViewIfNeeded();
    const iframe=page.locator('#minisite iframe').first();await iframe.waitFor({state:'visible'});await iframe.contentFrame().locator('[data-union-embedded-example="desktop"]').waitFor({state:'attached'});
    await page.getByRole('button',{name:'Voir la page mobile en entier'}).click();await page.locator('#union-mobile-full iframe').waitFor({state:'visible'});await page.locator('#union-mobile-full iframe').contentFrame().locator('[data-union-embedded-example="mobile-full"]').waitFor({state:'attached'});
-   await page.getByRole('button',{name:'Replier la page mobile'}).click();await overflow();assert.equal(errors.length,0,errors.join('; '));await page.screenshot({path:'quality-browser/landing-'+width+'.png'});
+   await page.getByRole('button',{name:'Replier la page mobile'}).click();
+   const workshop=page.locator('#atelier');await workshop.scrollIntoViewIfNeeded();assert.equal(await workshop.getByText('Espace privé · connexion requise',{exact:true}).count(),1);assert.equal(await workshop.getByRole('link',{name:'Mon agenda',exact:true}).getAttribute('href'),'/connexion?next=%2Fagenda-personnel');await overflow();assert.equal(errors.length,0,errors.join('; '));await page.screenshot({path:'quality-browser/landing-'+width+'.png'});
   });
   await check(width+'px profession search and example',async()=>{
    await visit('/metiers');await page.getByRole('textbox',{name:'Rechercher un métier'}).fill('saxophoniste');await page.getByRole('link',{name:/Musicien \/ saxophoniste/}).waitFor();await overflow();

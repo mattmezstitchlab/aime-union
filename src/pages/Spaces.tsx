@@ -1,4 +1,5 @@
 import MySpaces from '../components/MySpaces';
+import WorkshopOverview from '../components/WorkshopOverview';
 import { Link } from 'react-router-dom';
 import {useSpaces} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
@@ -27,6 +28,7 @@ export default function Spaces() {
         <div className="mt-12">
           <MySpaces />
         </div>
+        <WorkshopOverview compact space={activeSpace}/>
       </main>
     </div>
   );

@@ -7,6 +7,7 @@ import { useSpaces } from '../contexts/SpacesContext';
 import { useAuth } from '../contexts/AuthContext';
 import { UNIVERSES, universeLandingPath, universeExamplePath } from '../lib/universes';
 import MySpaces from '../components/MySpaces';
+import WorkshopOverview from '../components/WorkshopOverview';
 
 const ORDER = [
   'mariage',
@@ -24,7 +25,7 @@ const ORDER = [
 ];
 
 export default function UniversalLanding() {
-  const { data } = useSpaces();
+  const { data,activeSpace } = useSpaces();
   const { user, loading } = useAuth();
 
   const universes = useMemo(
@@ -55,6 +56,7 @@ export default function UniversalLanding() {
             Union
           </Link>
           <nav aria-label="Navigation principale" className="order-3 flex w-full flex-wrap items-center gap-4 sm:order-none sm:w-auto text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
+            <a href="#atelier" className="transition-opacity hover:opacity-60">L’atelier</a>
             <a href="#univers" className="transition-opacity hover:opacity-60">Les univers</a>
             <Link to="/metiers" className="transition-opacity hover:opacity-60">Les métiers</Link>
           </nav>
@@ -87,6 +89,8 @@ export default function UniversalLanding() {
           <UniverseDevicePreview examplePath={universeExamplePath('mariage')} title="Votre mini-site" />
         </div>
       </section>
+
+      <WorkshopOverview space={user?activeSpace:null}/>
 
       <section id="univers" tabIndex={-1} className="scroll-mt-6 border-t border-line px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1500px]">
@@ -153,7 +157,7 @@ export default function UniversalLanding() {
         </div>
       </section>
 
-      {data && (
+      {user && data && (
         <section className="border-t border-line px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-[1500px]">
             <MySpaces compact />

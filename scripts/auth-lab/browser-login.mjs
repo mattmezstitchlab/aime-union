@@ -63,6 +63,7 @@ try{
   await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
  }
  await login(a);
+ await page.goto(origin+'/');await page.locator('#atelier').getByText(a.title,{exact:true}).waitFor();assert.equal(await page.locator('#atelier').getByText(b.title,{exact:true}).count(),0);await page.locator('#atelier').getByRole('link',{name:'Mes espaces',exact:true}).click();await page.waitForURL(origin+'/espaces');
  assert.equal(await page.getByText(b.title,{exact:true}).count(),0);
  await page.reload();await page.getByText(a.title,{exact:true}).first().waitFor({state:'visible'});
  await page.getByRole('button',{name:'Menu',exact:true}).click();

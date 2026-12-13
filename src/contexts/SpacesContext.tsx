@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { apiGet, apiSend } from '../lib/api';
+import {useAuth} from './AuthContext';
 
 export interface Space {
   id: number;
@@ -67,12 +68,15 @@ const SpacesContext = createContext<SpacesValue | null>(null);
 const STORAGE_KEY = 'union.active-space';
 
 export function SpacesProvider({ children }: { children: ReactNode }) {
+  const {user,loading:authLoading}=useAuth();
+  const accountId=user?.id;
   const [data, setData] = useState<SpacesPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
+    if(!accountId){setData(null);setActiveId(null);setError(null);setLoading(authLoading);return;}
     try {
       setError(null);
       const payload = await apiGet<SpacesPayload>('/api/universe');
@@ -87,12 +91,14 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
             : null;
       setActiveId(next);
       if (next) window.localStorage.setItem(STORAGE_KEY, String(next));
+      else window.localStorage.removeItem(STORAGE_KEY);
     } catch (err) {
+      setData(null);setActiveId(null);
       setError(err instanceof Error ? err.message : 'Chargement impossible.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [accountId,authLoading]);
 
   useEffect(() => {
     refresh();
