@@ -8,7 +8,7 @@ import {handleJournal} from './_journal-handler.js';
 import {handleIntake} from './_intake-handler.js';
 import {handleRelationPilot} from './_relation-pilot.js';
 import {validateIntake} from './_intake.js';
-import {publicPilot,handlePublishPilot} from './_publish-pilot-handler.js';
+import {publicPilot,publicDirectory,handlePublishPilot} from './_publish-pilot-handler.js';
 import { validateSiteBindings } from './_causality.js';
 import {nextDraftContent,restoreDraftContent} from './_draft-history.js';
 import {catalogVocabulary,catalogLinkPatch,catalogResetPatch} from './_catalog-causality.js';
@@ -115,6 +115,7 @@ export default async function handler(req, res) {
     }
 
     /* ------------------- espace public (mini-site universel) ---------------- */
+    if(req.method==='GET'&&query.action==='directory')return await publicDirectory(req,res);
     if (req.method === 'GET' && query.workspace) return await publicPilot(req,res);
 
     const { user, db } = await requireUser(req);
