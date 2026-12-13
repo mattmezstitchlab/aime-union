@@ -1,3 +1,4 @@
+import {professionCover} from '../lib/professionCover';
 import ToolPortalLink from '../components/ToolPortalLink';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -116,7 +117,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
       
 
       <section id="union-main-content" tabIndex={-1} aria-label="Présentation" className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <img src={profession?universe.cover:universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={profession?professionCover(profession.id,universe.cover):universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,.62),rgba(8,8,8,.24)_45%,rgba(8,8,8,.8))]" />
         <div className="gridlines gridlines-light" />
         <div className="grain" />
