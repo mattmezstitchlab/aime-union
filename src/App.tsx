@@ -19,6 +19,7 @@ import Booking from './pages/Booking';
 import Relations from './pages/Relations';
 import Shop from './pages/Shop';
 import Control from './pages/Control';
+import DesignSystem from './pages/DesignSystem';
 import JournalArticle from './pages/JournalArticle';
 import JournalStudio from './pages/JournalStudio';
 import Login from './pages/Login';
@@ -108,6 +109,7 @@ export default function App() {
             <Route path="/relations" element={<ProtectedRoute><Relations /></ProtectedRoute>} />
             <Route path="/booking" element={<ProtectedRoute><SpacesProvider><Booking /></SpacesProvider></ProtectedRoute>} />
             <Route path="/shop" element={<ProtectedRoute><SpacesProvider><Shop /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/design-system" element={<ProtectedRoute><DesignSystem /></ProtectedRoute>} />
             <Route path="/control" element={<ProtectedRoute><Control /></ProtectedRoute>} />
             <Route
               path="/espaces"

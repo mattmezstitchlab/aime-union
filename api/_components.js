@@ -9,7 +9,7 @@ export const COMPONENTS=Object.freeze([
  {id:'faq',label:'Questions / réponses',group:'Contenus',description:'Questions et réponses dépliables.',pilot:true},
  {id:'video',label:'Vidéo',group:'Médias',description:'Vidéo ou lien dans l’aperçu privé ; non publiable dans le pilote.',pilot:false},
  {id:'contact',label:'Contact',group:'Relations',description:'Coordonnées choisies, sans envoi automatique.',pilot:true}
-].map(Object.freeze));
+].map(c=>Object.freeze(c)));
 export function getComponent(id){return COMPONENTS.find(c=>c.id===id)||null}
 export function emptyComponent(id){
  if(!getComponent(id))throw Error('Composant inconnu.');

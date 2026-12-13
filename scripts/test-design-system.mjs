@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const get=p=>readFileSync(p,'utf8'),tokens=get('src/design-tokens.css'),css=get('src/index.css');assert.ok(css.includes('@import "./design-tokens.css"'));assert.ok(!css.includes('@theme {'));
+for(const [file,keys] of [['src/components/ui.tsx',['control-sm','control-md','control-lg','radius-control']],['src/components/EditorWorkspace.tsx',['panel-gap','panel-left','panel-right','panel-padding']],['src/components/EditorToolbar.tsx',['state-dirty','state-saved','state-idle']],['src/components/AccountNavigation.tsx',['radius-capsule','capsule-bg']]])for(const key of keys){assert.ok(tokens.includes('--union-'+key+':'));assert.ok(get(file).includes('var(--union-'+key+')'),file+' '+key)}
+assert.ok(get('src/App.tsx').includes('path="/design-system" element={<ProtectedRoute>'));assert.ok(get('src/pages/DesignSystem.tsx').includes('COMPONENTS.map'));
+console.log('PASS shared UI tokens, real component consumers and protected design specimen route');

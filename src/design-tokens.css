@@ -1,0 +1,36 @@
+@theme {
+  --font-sans: 'Archivo', Helvetica, Arial, sans-serif;
+  --font-display: 'Archivo', Helvetica, Arial, sans-serif;
+  --font-narrow: 'Archivo Narrow', Helvetica, Arial, sans-serif;
+
+  --color-ink: #0a0a0a;
+  --color-ink2: #3a3a38;
+  --color-muted: #6d6d68; /* contrast on white and sand for small editorial text */
+  --color-ivory: #ffffff;
+  --color-sand: #f3f3f1;
+  --color-line: #e4e4e1;
+  --color-clay: #0a0a0a;
+  --color-claydark: #2e2e2c;
+  --color-sage: #1a1a18;
+  --color-night: #0a0a0a;
+}
+
+/* Shared UI primitives; site themes remain independently scoped. */
+:root {
+  --union-space-unit: 4px;
+  --union-control-sm: 36px;
+  --union-control-md: 44px;
+  --union-control-lg: 52px;
+  --union-radius-control: 0px;
+  --union-radius-capsule: 9999px;
+  --union-capsule-bg: #151515;
+  --union-panel-gap: 12px;
+  --union-panel-padding: 12px;
+  --union-panel-left: 220px;
+  --union-panel-right: 320px;
+  --union-state-dirty: #a16207;
+  --union-state-saved: #047857;
+  --union-state-idle: #737373;
+  --union-focus-width: 2px;
+  --union-focus-offset: 2px;
+}

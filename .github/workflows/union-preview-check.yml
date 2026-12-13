@@ -59,3 +59,4 @@ jobs:
       - run: node --experimental-strip-types scripts/test-editor-state.mjs
       - run: node --experimental-strip-types scripts/test-editor-structure.mjs
       - run: node scripts/test-component-registry.mjs
+      - run: node scripts/test-design-system.mjs
