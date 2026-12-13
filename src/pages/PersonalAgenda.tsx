@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
+import {linkedAgendaRequest} from '../lib/agendaCausal';
 import GridTime from '../components/GridTime';
 import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
@@ -41,7 +42,7 @@ export default function PersonalAgenda() {
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
   const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter) as IntakeRecord[];
   const requests=intakeRecords(data?.publications||[],owned.map(s=>s.id)) as IntakeRecord[];
-  const linkedRequest=(row:PersonalAgendaEntry)=>row.source==='intake-manual'?requests.find(r=>r.id===row.source_id&&r.workspace_id===row.workspace_id):undefined;
+  const linkedRequest=(row:PersonalAgendaEntry)=>linkedAgendaRequest(row,requests);
   const editable = (row: PersonalAgendaEntry) => ['manual','intake-manual'].includes(row.source) && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
   const openNew = () => {
     setIssue('');
@@ -110,7 +111,7 @@ export default function PersonalAgenda() {
     {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        mode==='grid' ? <GridTime rows={rows} deadlines={deadlines}/> : mode==='calendar' ? <Card className="p-4">
+        mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
           <div className="flex items-center justify-between gap-2 pb-4">
             <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
             <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>

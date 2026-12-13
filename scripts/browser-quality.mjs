@@ -23,7 +23,7 @@ try{
   async function overflow(){const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(dims.actual<=dims.width+2,'Horizontal overflow '+JSON.stringify(dims))}
   await check(width+'px landing, keyboard and device previews',async()=>{
    await visit('/');await page.getByRole('link',{name:'Aller au contenu principal'}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>location.hash),'#univers');
-   await page.getByRole('button',{name:'Afficher Artiste',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Afficher Artiste',exact:true}).getAttribute('aria-current'),'true');
+   const hero=page.getByRole('region',{name:'Découvrir les univers AIME®'});const scale=hero.getByRole('slider',{name:'Choisir un univers'});await scale.focus();await page.keyboard.press('Home');for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');assert.match(await scale.getAttribute('aria-valuetext'),/Artiste/);assert.equal(await hero.getByRole('link',{name:'Artiste',exact:true}).getAttribute('href'),'/univers/artiste');
    await page.locator('#minisite').scrollIntoViewIfNeeded();
    const iframe=page.locator('#minisite iframe').first();await iframe.waitFor({state:'visible'});await iframe.contentFrame().locator('[data-union-embedded-example="desktop"]').waitFor({state:'attached'});
    await page.getByRole('button',{name:'Voir la page mobile en entier'}).click();await page.locator('#union-mobile-full iframe').waitFor({state:'visible'});await page.locator('#union-mobile-full iframe').contentFrame().locator('[data-union-embedded-example="mobile-full"]').waitFor({state:'attached'});
