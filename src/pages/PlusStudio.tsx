@@ -18,7 +18,7 @@ function readProposal() {
   } catch { return ''; }
 }
 
-export default function PlusStudio() {
+export default function PlusStudio({workspaceMode=false}:{workspaceMode?:boolean}) {
   const { data, activeSpace, setActiveSpace, loading, error: spacesError, refresh } = useSpaces();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState('');
@@ -78,7 +78,7 @@ export default function PlusStudio() {
     finally{setBusy(false);}
   }
   return <main className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+    {!workspaceMode&&<><div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">AIME® · Mes espaces</Link>
       <span className="text-xs text-muted">Catalogue ONE</span>
     </div>
@@ -87,7 +87,7 @@ export default function PlusStudio() {
       <Plus size={40} strokeWidth={1} />
       <div><p className="text-6xl font-extrabold tracking-tighter">ME</p><p className="text-xs tracking-widest">AIME®</p></div>
     </div>
-    <h1 className="text-3xl font-extrabold uppercase tracking-tight">Studio +</h1>
+    <h1 className="text-3xl font-extrabold uppercase tracking-tight">Studio +</h1></>}
     <p className="mt-3 max-w-3xl text-sm text-muted">Choisissez une représentation disponible pour votre espace. Vos rendez-vous restent enregistrés dans UNION et ne sont pas transmis à ONE.</p>
     {spacesError && <div className="mt-4"><ErrorState message={spacesError} onRetry={refresh} /></div>}
     {proposal && <Card className="mt-6 p-5">

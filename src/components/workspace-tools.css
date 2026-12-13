@@ -1,0 +1,15 @@
+/* Workspace mode only: a common rhythm, not a second application. */
+.workspace-instrument-body > main { max-width:none; margin:0; padding:16px; }
+.workspace-instrument-body h1 { font-size:1.25rem; line-height:1.25; letter-spacing:-.025em; margin:0; text-transform:none; }
+.workspace-instrument-body h2 { font-size:1rem; line-height:1.4; letter-spacing:-.01em; }
+.workspace-instrument-body h3 { line-height:1.35; }
+.workspace-instrument-body > main > :is(header,div):first-child { margin-top:0; }
+.workspace-instrument-body > main > .index-tag { margin-bottom:4px; }
+.workspace-instrument-body > main > :is(.mt-10,.mt-8,.mt-6,.mt-5,.mt-4) { margin-top:12px; }
+.workspace-instrument-body > main > :is(.my-12,.my-8,.my-5) { margin-block:12px; }
+.workspace-instrument-body :is(.gap-8,.gap-6,.gap-5) { gap:12px; }
+.workspace-instrument-body :is(.p-6,.p-5) { padding:12px; }
+.workspace-instrument-body :is(.mt-10,.mt-8,.mt-6,.mt-5) { margin-top:12px; }
+.workspace-instrument-body :is(.py-12,.py-10,.py-8,.py-5) { padding-block:12px; }
+.workspace-instrument-body :is(.space-y-7,.space-y-5,.space-y-4) > :not([hidden]) ~ :not([hidden]) { margin-top:12px; margin-bottom:0; }
+@media (min-width:640px){.workspace-instrument-body > main{padding:20px;}}

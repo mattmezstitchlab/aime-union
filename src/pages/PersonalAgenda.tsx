@@ -20,7 +20,7 @@ const local = (iso: string | null) => {
 };
 type Draft = { id: number | null; title: string; workspace: string; start: string; end: string; location: string };
 
-export default function PersonalAgenda() {
+export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boolean}) {
   const { data, loading, error, activeSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params] = useSearchParams();
@@ -78,12 +78,12 @@ export default function PersonalAgenda() {
     finally { setBusy(false); }
   }
   return <main className="mx-auto max-w-[1300px] px-5 py-10 sm:px-8">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+    {!workspaceMode&&<div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
       <Link to="/espaces" className="text-sm font-semibold">UNION · Mes espaces</Link>
       <div className="flex flex-wrap gap-4"><Link to="/booking" className="text-sm font-semibold">Booking</Link><Link to="/plus" className="text-sm font-semibold">+ Studio ONE</Link></div>
-    </div>
+    </div>}
     <div className="my-8 flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-xs uppercase tracking-widest text-muted">Une identité · Plusieurs univers</p><h1 className="mt-2 text-4xl font-extrabold uppercase tracking-tight">Mon agenda</h1></div>
+      {!workspaceMode&&<div><p className="text-xs uppercase tracking-widest text-muted">Une identité · Plusieurs univers</p><h1 className="mt-2 text-4xl font-extrabold uppercase tracking-tight">Mon agenda</h1></div>}
       <Button disabled={busy || loading || !!error || !!data?.agendaError} icon={<Plus size={15}/>} onClick={openNew}>Nouveau rendez-vous</Button>
     </div>
     <p className="mb-5 text-sm text-muted">Les rendez-vous privés de votre compte. Affichage dans le fuseau de votre navigateur : {Intl.DateTimeFormat().resolvedOptions().timeZone}. Les missions de mariage conservent leur agenda existant.</p>
