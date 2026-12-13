@@ -97,5 +97,5 @@ export default function AccountNavigation(){
  const {user}=useAuth();const location=useLocation();
  if(window.self!==window.top)return null;
  const overlay=location.pathname==="/"||location.pathname==="/univers"||location.pathname==="/mariage"||/^\/(univers|metiers)\/[^/]+$/.test(location.pathname);
- return <div className={(overlay?"fixed inset-x-0 top-0 pointer-events-none ":"sticky top-0 h-[76px] ")+"z-[45] px-3 py-2.5 print:hidden"}><div className="pointer-events-auto mx-auto max-w-[1040px]"><Capsule key={user?.id||'visitor'}/></div></div>
+ return <div data-union-chrome className={(overlay?"fixed inset-x-0 top-0 pointer-events-none ":"sticky top-0 h-[76px] ")+"z-[45] px-3 py-2.5 print:hidden"}><div className="pointer-events-auto mx-auto max-w-[1040px]"><Capsule key={user?.id||'visitor'}/></div></div>
 }

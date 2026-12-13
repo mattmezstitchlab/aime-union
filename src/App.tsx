@@ -6,6 +6,7 @@ import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
 import { ToastProvider } from './components/ui';
 import ProtectedRoute from './components/ProtectedRoute';
+import FocusMode from './components/FocusMode';
 import SouthCapsule from './components/SouthCapsule';
 import AccountNavigation from './components/AccountNavigation';
 import StudioLayout from './components/StudioLayout';
@@ -77,6 +78,7 @@ export default function App() {
           <ToastProvider>
           <AccountNavigation />
           <SouthCapsule />
+          <FocusMode />
           <Routes>
             <Route
               path="/"
