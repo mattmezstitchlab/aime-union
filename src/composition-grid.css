@@ -1,0 +1,13 @@
+/* AIME GRID — one responsive coordinate system, independent of decorative visibility. */
+:root{--aime-columns:4;--aime-margin:16px;--aime-max:1500px;--aime-unit:8px;--aime-cell-padding:8px;--aime-frame-width:min(var(--aime-max),calc(100% - 2 * var(--aime-margin)));--aime-guide-step:calc(100% / var(--aime-columns))}
+@media(min-width:640px){:root{--aime-columns:8;--aime-margin:24px;--aime-cell-padding:12px}}
+@media(min-width:1024px){:root{--aime-columns:12;--aime-margin:32px;--aime-cell-padding:16px}}
+.aime-grid-frame{width:var(--aime-frame-width);max-width:var(--aime-max);margin-inline:auto;min-width:0}
+.aime-grid-layout{display:grid;grid-template-columns:repeat(var(--aime-columns),minmax(0,1fr));row-gap:0}
+.aime-grid-span-all{grid-column:1/-1;min-width:0}
+.aime-grid-span-half{grid-column:span var(--aime-columns);min-width:0}
+@media(min-width:640px){.aime-grid-span-half{grid-column:span calc(var(--aime-columns) / 2)}}
+.gridlines:not(.gridlines-h){inset-block:0;inset-inline:0;width:var(--aime-frame-width);margin-inline:auto;background-image:repeating-linear-gradient(to right,var(--gl,rgba(10,10,10,.08)) 0 1px,transparent 1px var(--aime-guide-step));border-right:1px solid var(--gl,rgba(10,10,10,.08))}
+.aime-grid-guides{position:fixed;inset-block:0;left:50%;transform:translateX(-50%);width:var(--aime-frame-width);pointer-events:none;z-index:42;border-right:1px solid #7295b56b;background-image:repeating-linear-gradient(to right,#7295b56b 0 1px,transparent 1px var(--aime-guide-step))}
+.aime-grid-guides.with-baseline{background-image:repeating-linear-gradient(to right,#7295b56b 0 1px,transparent 1px var(--aime-guide-step)),repeating-linear-gradient(to bottom,#7295b526 0 1px,transparent 1px var(--aime-unit))}
+@media print{.aime-grid-guides{display:none!important}}

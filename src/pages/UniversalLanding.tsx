@@ -51,8 +51,8 @@ export default function UniversalLanding() {
 
       <UniverseHeroCarousel universes={ordered} />
 
-      <section id="minisite" aria-labelledby="landing-minisite-heading" className="scroll-mt-6 bg-white px-5 py-14 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1500px]">
+      <section id="minisite" aria-labelledby="landing-minisite-heading" className="scroll-mt-6 bg-white py-14 sm:py-20">
+        <div className="aime-grid-frame">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className="index-tag mb-3">[MINI-SITE] · MODÈLE RESPONSIVE</p>
@@ -74,8 +74,8 @@ export default function UniversalLanding() {
       <AimeUniverseDeck cards={ordered}/>
 
 
-      <footer className="border-t border-line px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <footer className="border-t border-line py-10">
+        <div className="aime-grid-frame flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">AIME®</p>
           <div className="flex gap-6 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted">
             <a href="#univers" className="hover:text-ink">Les univers</a>

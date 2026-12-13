@@ -6,6 +6,7 @@ import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
 import { ToastProvider } from './components/ui';
 import ProtectedRoute from './components/ProtectedRoute';
+import GridGuides from './components/GridGuides';
 import PulseDock from './components/PulseDock';
 import {AccessProvider} from './components/AccessPreferences';
 import StackPanel from './components/StackPanel';
@@ -85,6 +86,7 @@ export default function App() {
           <FocusMode />
           <StackPanel />
           <PulseDock />
+          <GridGuides />
           <Routes>
             <Route
               path="/"

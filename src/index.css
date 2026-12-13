@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
+@import "./composition-grid.css";
 
 /* Polices auto-hébergées : aucune requête externe, build autonome. */
 @font-face {
@@ -271,7 +272,7 @@
   background-image: repeating-linear-gradient(
     to right,
     var(--gl, rgba(10, 10, 10, 0.08)) 0 1px,
-    transparent 1px 8.3333%
+    transparent 1px var(--aime-guide-step)
   );
 }
 
