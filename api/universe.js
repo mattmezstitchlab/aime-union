@@ -410,7 +410,14 @@ export default async function handler(req, res) {
         const access=await resolveAccess(db,id,user,identity,relations);
         const space=access.workspace;
         if(space.owner_user_id!==user.id)throw new HttpError(403,'Espace non détenu.');
-        const branding={...space.branding,humanIntentions:{version:1,items:[...new Set(body.intentions)]}};
+        const previous=space.branding?.humanIntentions||{};
+        const cleanTopics=value=>{
+          if(!Array.isArray(value)||value.length>12||value.some(v=>typeof v!=='string'||!v.trim()||v.trim().length>80))throw new HttpError(400,'Sujets invalides (12 maximum, 80 caractères chacun).');
+          return [...new Set(value.map(v=>v.trim()))];
+        };
+        const offers=cleanTopics(body.offers===undefined?(previous.offers||[]):body.offers);
+        const seeks=cleanTopics(body.seeks===undefined?(previous.seeks||[]):body.seeks);
+        const branding={...space.branding,humanIntentions:{version:1,items:[...new Set(body.intentions)],offers,seeks}};
         const {data,error}=await db.from('workspaces').update({branding}).eq('id',id).eq('owner_user_id',user.id).eq('branding',JSON.stringify(space.branding||{})).select('id');
         if(error)throw error;
         if(!data?.length)throw new HttpError(409,'L’espace a changé. Actualisez puis recommencez.');
