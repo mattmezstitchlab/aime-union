@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
+import InstrumentShowcase from '../components/InstrumentShowcase';
 import AimeUniverseDeck from '../components/AimeUniverseDeck';
 import UniverseHeroCarousel from '../components/UniverseHeroCarousel';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
@@ -68,6 +69,7 @@ export default function UniversalLanding() {
       </section>
 
       <WorkshopOverview/>
+      <InstrumentShowcase compact/>
 
       <AimeUniverseDeck cards={ordered}/>
 
