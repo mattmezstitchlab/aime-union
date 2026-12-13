@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
+import GridTime from '../components/GridTime';
 import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
@@ -30,7 +31,7 @@ export default function PersonalAgenda() {
   const [issue, setIssue] = useState('');
   const owned = data?.workspaces || [];
   const target = owned.find(s=>String(s.id)===filter);
-  const allowedViews = ['agenda',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
+  const allowedViews = ['agenda','grid',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
   const mode = allowedViews.includes(view)?view:'agenda';
   const dateKey = (d:Date)=> d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const rowDay = (r:PersonalAgendaEntry)=>r.starts_at&&Number.isFinite(Date.parse(r.starts_at))?dateKey(new Date(r.starts_at)):'';
@@ -91,7 +92,7 @@ export default function PersonalAgenda() {
       </Select>
     </Field>
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
+      {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',grid:'GRID TIME',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
       <Button size="sm" variant="outline" disabled={busy||loading} onClick={()=>refresh()}>Actualiser</Button>
     </div>
     {issue && <p className="my-4 border border-line p-3 text-sm" role="alert">{issue}</p>}
@@ -109,7 +110,7 @@ export default function PersonalAgenda() {
     {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        mode==='calendar' ? <Card className="p-4">
+        mode==='grid' ? <GridTime rows={rows} deadlines={deadlines}/> : mode==='calendar' ? <Card className="p-4">
           <div className="flex items-center justify-between gap-2 pb-4">
             <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
             <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>
