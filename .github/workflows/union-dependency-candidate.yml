@@ -16,8 +16,6 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -61,10 +59,8 @@ jobs:
           test -s "$RUNNER_TEMP/union-functions-build/index.js"
       - name: Reject unresolved high and critical candidate findings
         run: node scripts/check-dependency-candidate.mjs candidate-runtime.json candidate-all.json
-      - name: Integrate exact reviewed manifests once (preview only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/union-auth-preview' && github.event.head_commit.message == 'ci(release): integrate exact reviewed Wrangler candidate'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Integrate reviewed manifests
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/union-auth-preview' && github.event.head_commit.message == 'ci(release): promote verified dependency manifests' }}
         run: |
           test "$(git hash-object package.json)" = ceda00a915778664bafc414c9fafb19c1a1ed5f9
           test "$(git hash-object package-lock.json)" = b7f12e85414dbb0d20147607eee723044fa2927f
@@ -73,8 +69,7 @@ jobs:
           git add -- package.json package-lock.json
           git diff --cached --quiet && exit 0
           git commit -m 'fix(deps): integrate audited Wrangler 4 manifests'
-          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/union-auth-preview
+          git push origin HEAD:refs/heads/union-auth-preview
       - uses: actions/upload-artifact@v4
         if: always()
         with:
