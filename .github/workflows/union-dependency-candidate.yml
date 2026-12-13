@@ -1,4 +1,5 @@
 name: UNION — candidat de correction des dépendances
+# Revalidate against the current private-media release candidate.
 on:
   workflow_dispatch:
   push:
