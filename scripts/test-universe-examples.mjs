@@ -8,7 +8,9 @@ for(const u of universes){const e=getUniverseExample(u);assert.ok(e,u.id);assert
 assert.equal(DEMO_PUBLIC_BUNDLE.sections.length,12);assert.ok(DEMO_PUBLIC_BUNDLE.schedule.length>=8);assert.ok(DEMO_PUBLIC_BUNDLE.sections.find(s=>s.section_key==='registry').content.items.length>=3);console.log('11 enriched examples + wedding content verified');
 
 const landing=readFileSync('src/pages/UniversalLanding.tsx','utf8');
-const hero=landing.indexOf('<UniverseHeroCarousel '),preview=landing.indexOf('<UniverseDevicePreview '),universesSection=landing.indexOf('<section id="univers"');
-assert.ok(hero>=0&&preview>hero&&universesSection>preview,'Interactive devices must sit between hero and universe grid');
+const hero=landing.indexOf('<UniverseHeroCarousel '),preview=landing.indexOf('<UniverseDevicePreview '),universesSection=landing.indexOf('<AimeUniverseDeck ');
+assert.ok(hero>=0&&preview>hero&&universesSection>preview,'Interactive devices must sit between hero and universe deck');
 assert.ok(landing.includes('examplePath={universeExamplePath(\'mariage\')}'),'Reuse canonical wedding demo');
 console.log('Landing interactive desktop/mobile showcase placement verified');
+
+assert.doesNotMatch(landing,/MySpaces|useSpaces|activeSpace/);assert.match(readFileSync('src/components/AimeUniverseDeck.tsx','utf8'),/id="univers"/);
