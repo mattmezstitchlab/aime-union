@@ -63,7 +63,10 @@ try{
   if(expectedPath==='/espaces') await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
  }
  await login(a);
- await page.goto(origin+'/');await page.locator('#atelier').getByText(a.title,{exact:true}).waitFor();assert.equal(await page.locator('#atelier').getByText(b.title,{exact:true}).count(),0);await page.locator('#atelier').getByRole('link',{name:'Mes espaces',exact:true}).click();await page.waitForURL(origin+'/espaces');
+ const landingReads=[];const track=req=>{if(new URL(req.url()).pathname==='/api/universe'&&!new URL(req.url()).searchParams.has('action'))landingReads.push(req.url())};page.on('request',track);
+ await page.goto(origin+'/');await page.locator('#atelier').waitFor({state:'visible'});await page.getByRole('region',{name:'Découvrir les univers AIME®'}).waitFor();
+ assert.equal(await page.getByText(a.title,{exact:true}).count(),0);assert.equal(await page.getByText(b.title,{exact:true}).count(),0);assert.deepEqual(landingReads,[]);page.off('request',track);
+ await page.goto(origin+'/espaces');await page.getByText(a.title,{exact:true}).first().waitFor({state:'visible'});
  assert.equal(await page.getByText(b.title,{exact:true}).count(),0);
  await page.reload();await page.getByText(a.title,{exact:true}).first().waitFor({state:'visible'});
  await page.getByRole('button',{name:'Menu',exact:true}).click();
