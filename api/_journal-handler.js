@@ -1,7 +1,7 @@
 import {HttpError} from './_permissions.js';
 import {JOURNAL_KIND,nextJournal,restoreJournal} from './_journal.js';
-import {generateJournal,journalAiAvailable} from './_journal-ai.js';
-export async function handleJournal({db,user,body,res}){
+import {generateJournal,journalAiStatus} from './_journal-ai.js';
+export async function handleJournal({db,user,body,res,env=process.env}){
  if(body.action!=='journal-draft')return false;
  res.setHeader('Cache-Control','private, no-store');
  if(user.is_anonymous===true)throw new HttpError(403,'Compte authentifié requis.');
@@ -10,8 +10,8 @@ export async function handleJournal({db,user,body,res}){
  const owner=await db.from('workspaces').select('id').eq('id',wid).eq('owner_user_id',user.id).limit(1);
  if(owner.error)throw owner.error;if(!owner.data?.length)throw new HttpError(404,'Espace non détenu.');
  const scoped=q=>q.eq('id',id).eq('workspace_id',wid).eq('kind',JOURNAL_KIND).eq('visibility','private');
- if(body.operation==='capabilities'){res.status(200).json({ai:journalAiAvailable(user),imageGeneration:false,publish:false});return true;}
- if(body.operation==='generate'){const result=await generateJournal({user,raw:body.article||{}});res.status(200).json(result);return true;}
+ if(body.operation==='capabilities'){const status=journalAiStatus(user,env);res.status(200).json({ai:status==='ready',status,accountId:user.id,imageGeneration:false,publish:false});return true;}
+ if(body.operation==='generate'){const result=await generateJournal({user,raw:body.article||{},env});res.status(200).json(result);return true;}
  if(body.operation==='delete'){
   if(id===null||body.confirmed!==true||!Number.isSafeInteger(body.expected_revision))throw new HttpError(400,'Confirmation requise.');
   const result=await scoped(db.from('publications').delete()).eq('content->>revision',String(body.expected_revision)).select('id');

@@ -193,7 +193,7 @@ export default async function handler(req, res) {
     const { user, db } = await requireUser(req);
     if(req.method==='POST' && await handleBooking({db,user,body,res}))return;
     if(req.method==='POST' && await handleShop({db,user,body,res}))return;
-    if(req.method==='POST' && await handleJournal({db,user,body,res}))return;
+    if(req.method==='POST' && await handleJournal({db,user,body,res,env:req.runtimeEnv||process.env}))return;
     const identity = await ensureIdentity(db, user);
     const relations = await getRelations(db, user, identity);
 

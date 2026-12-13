@@ -2,10 +2,15 @@ import {editorialInstructions,editorialQuality,LENGTHS} from './_editorial.js';
 import {HttpError} from './_permissions.js';
 import {rateLimit} from './_supabase.js';
 import {validateJournal} from './_journal.js';
-export function journalAiAvailable(user,env=process.env){
- const allow=(env.UNION_JOURNAL_AI_USERS||'').split(',').map(s=>s.trim()).filter(Boolean);
- return !!(user?.id&&user.is_anonymous!==true&&env.UNION_JOURNAL_AI_ENABLED==='true'&&env.OPENAI_API_KEY&&env.UNION_JOURNAL_AI_MODEL&&allow.includes(user.id));
+export function journalAiStatus(user,env=process.env){
+ if(!user?.id||user.is_anonymous===true)return 'authentication_required';
+ if(env.UNION_JOURNAL_AI_ENABLED!=='true')return 'disabled';
+ if(!String(env.OPENAI_API_KEY||'').trim()||!String(env.UNION_JOURNAL_AI_MODEL||'').trim())return 'configuration_missing';
+ const allow=String(env.UNION_JOURNAL_AI_USERS||'').split(',').map(s=>s.trim()).filter(Boolean);
+ if(!allow.includes(user.id))return 'account_not_allowed';
+ return 'ready';
 }
+export function journalAiAvailable(user,env=process.env){return journalAiStatus(user,env)==='ready';}
 export async function generateJournal({user,raw,env=process.env,fetcher=fetch,limiter=rateLimit}){
  // Closed by default; dedicated allowlist and explicit consent. Instance limits are not global quotas.
  if(!journalAiAvailable(user,env))throw new HttpError(503,'Génération IA non activée pour ce compte.');
