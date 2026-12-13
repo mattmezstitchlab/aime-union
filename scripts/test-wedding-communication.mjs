@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {weddingMessage} from '../src/lib/weddingCommunication.ts';
+const w={id:1,partner_a:'Personne A',partner_b:'Personne B',wedding_date:'2027-01-03T12:00:00Z',venue:'',address:'',city:'',rsvp_deadline:null,slug:'private-wedding',published:false};
+const c={wedding:w,publicEnabled:false,origin:'https://test.invalid'};
+const invite=weddingMessage('invitation',c);assert.match(invite,/3 janvier 2027/);assert.doesNotMatch(invite,/12:00|13:00|Domaine|Table 4|15 avril|https:/);
+assert.equal(weddingMessage('table',c),null);assert.equal(weddingMessage('confirmation',c),null);assert.equal(weddingMessage('relance',c),null);
+const guest={id:1,wedding_id:1,name:'Invité réel',status:'pending',table_id:9};
+assert.match(weddingMessage('relance',{...c,guest}),/Invité réel/);assert.equal(weddingMessage('confirmation',{...c,guest}),null);
+assert.equal(weddingMessage('table',{...c,guest,table:{id:8,wedding_id:1,name:'Autre'}}),null);
+assert.match(weddingMessage('table',{...c,guest,table:{id:9,wedding_id:1,name:'Table enregistrée'}}),/Table enregistrée/);
+assert.match(weddingMessage('invitation',{...c,publicEnabled:true,wedding:{...w,published:true}}),/https:\/\/test.invalid\/site\/private-wedding/);
+assert.doesNotMatch(weddingMessage('invitation',{...c,publicEnabled:true}),/https:/);
+console.log('PASS real wedding message sources, actual guest status and assigned table; no public links while closed');
