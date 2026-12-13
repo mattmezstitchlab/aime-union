@@ -6,6 +6,7 @@ import {PROFESSIONS} from '../lib/professionRegistry';
 import {workspaceTools} from '../lib/workshopRegistry';
 import WorkspaceToolLibrary from './WorkspaceToolLibrary';
 import WorkspaceIdentity from './WorkspaceIdentity';
+import HumanIntentions from './HumanIntentions';
 import AccessPreferences,{useAccess} from './AccessPreferences';
 import {WORKSPACE_COMMAND,NORTH_OPEN} from '../lib/capsuleEvents';
 import WorkspacePanel from './WorkspacePanel';
@@ -60,6 +61,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
   {panel==='me'&&<WorkspacePanel title="ME · Informations" subtitle={space.title} onClose={()=>setPanel(null)}>
     <AccessPreferences/>
     <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
+    {owned&&<HumanIntentions key={space.id} space={space} refresh={refresh}/>}
     {owned&&<WorkspaceInfoForm key={space.id} space={space} requestedField={requestedField}/>}
     {owned&&universe&&<details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold">Vocabulaire</summary><p className="mt-2 text-xs text-muted">{linked?'Lié au catalogue':'Personnalisé'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction(linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>catalogAction('reset')}>Hériter de tous les termes</Button>}</div></details>}
   </WorkspacePanel>}

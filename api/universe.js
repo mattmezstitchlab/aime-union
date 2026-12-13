@@ -401,6 +401,22 @@ export default async function handler(req, res) {
         return res.status(200).json({ok:true});
       }
 
+      /* Private, owner-only intentions; never included in the public snapshot. */
+      if (action === 'human-intentions') {
+        const id=Number(body.workspace_id);
+        if(!Number.isSafeInteger(id)||id<1)throw new HttpError(400,'Espace invalide.');
+        const allowed=['learn','teach','support','meet','remember','build'];
+        if(!Array.isArray(body.intentions)||body.intentions.length>6||body.intentions.some(v=>!allowed.includes(v)))throw new HttpError(400,'Intentions invalides.');
+        const access=await resolveAccess(db,id,user,identity,relations);
+        const space=access.workspace;
+        if(space.owner_user_id!==user.id)throw new HttpError(403,'Espace non détenu.');
+        const branding={...space.branding,humanIntentions:{version:1,items:[...new Set(body.intentions)]}};
+        const {data,error}=await db.from('workspaces').update({branding}).eq('id',id).eq('owner_user_id',user.id).eq('branding',JSON.stringify(space.branding||{})).select('id');
+        if(error)throw error;
+        if(!data?.length)throw new HttpError(409,'L’espace a changé. Actualisez puis recommencez.');
+        return res.status(200).json({ok:true});
+      }
+
       /* ------------------------------- relations ----------------------------- */
       if (action === 'relation') {
         const targetType = String(body.to_type || 'user');
