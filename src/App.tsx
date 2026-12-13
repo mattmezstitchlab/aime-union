@@ -81,8 +81,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <AccountBoundary>
-          <SpacesProvider>
           <ToastProvider>
+          <SpacesProvider>
           <AccessProvider>
           {!embedded&&<><AccountNavigation />
           <SouthCapsule />
@@ -191,8 +191,8 @@ export default function App() {
             </Route>
           </Routes>
           </AccessProvider>
+          </SpacesProvider>
           </ToastProvider>
-        </SpacesProvider>
         </AccountBoundary>
       </BrowserRouter>
     </AuthProvider>
