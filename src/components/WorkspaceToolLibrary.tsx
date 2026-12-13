@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Search,Plus,ArrowRight} from 'lucide-react';
+import {useAccess} from './AccessPreferences';
 import {useSpaces} from '../contexts/SpacesContext';
 import {UNIVERSES,ENGINE_INSTRUMENTS} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
@@ -9,6 +10,7 @@ import {Button,Select} from './ui';
 import {normalizeSearch as normalize} from '../lib/searchRegistry';
 export default function WorkspaceToolLibrary({onOpen}:{onOpen:()=>void}){
  const {activeSpace:space,data,updateSpace}=useSpaces();
+ const {mode}=useAccess();
  const [query,setQuery]=useState(''),[universe,setUniverse]=useState(''),[profession,setProfession]=useState(''),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
  const selectedProfession=PROFESSIONS.find(p=>p.id===profession);
  const actualProfession=PROFESSIONS.find(p=>p.id===(space?.branding?.profession as {id?:string}|undefined)?.id);
@@ -36,6 +38,6 @@ export default function WorkspaceToolLibrary({onOpen}:{onOpen:()=>void}){
  {!visible.length&&<p role="status" className="py-3 text-sm text-muted">Aucun outil correspondant.</p>}
  <div className="divide-y divide-line">{[...visible].sort((a,b)=>Number(active.some(x=>x.id===b.id))-Number(active.some(x=>x.id===a.id))).map(t=>{const added=active.some(x=>x.id===t.id);const base=defaults.some(x=>x.id===t.id);return <div key={t.id} className="flex items-center gap-2 py-2"><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t.label}</p><p className="text-[11px] text-muted">{t.description}</p></div>{added?<><Button size="sm" variant="outline" aria-label={'Ouvrir '+t.label} onClick={()=>open(t.id)} icon={<ArrowRight size={13}/>}>Ouvrir</Button>{!base&&<button className="text-xs underline" disabled={!!busy||!owned} onClick={()=>void toggle(t.id,true)}>Retirer</button>}</>:t.id==='wedding'?<span className="text-[10px] text-muted">Mariage</span>:<Button size="sm" variant="outline" disabled={!!busy||!owned} loading={busy===t.id} onClick={()=>void toggle(t.id)} icon={<Plus size={13}/>}>Ajouter</Button>}</div>})}</div>
  <details className="border-t border-line pt-3" open={q?true:undefined}><summary className="cursor-pointer text-sm font-bold">Catalogue des univers · {grouped.length} entrées</summary><p className="mt-2 text-xs text-muted">Vues métier déclarées dans le catalogue. Leur activation indépendante dans cet espace reste à valider.</p><div className="mt-2 divide-y divide-line">{grouped.map(t=><div key={t.label+'|'+t.route} className="py-2"><p className="text-sm font-semibold">{t.label}</p><p className="text-xs text-muted">{t.universe} · Référencé</p></div>)}</div></details>
- <details className="border-t border-line pt-3"><summary className="cursor-pointer text-sm font-bold">Moteurs communs · {engine.length}</summary>{engine.map(t=><p key={t.id} className="border-b border-line py-2 text-sm">{t.label}</p>)}</details>
+ <details className="border-t border-line pt-3" open={mode==='expert'?true:undefined}><summary className="cursor-pointer text-sm font-bold">Moteurs communs · {engine.length}</summary>{engine.map(t=><p key={t.id} className="border-b border-line py-2 text-sm">{t.label}</p>)}</details>
  </div>
 }
