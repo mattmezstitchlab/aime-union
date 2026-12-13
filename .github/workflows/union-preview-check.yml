@@ -48,3 +48,4 @@ jobs:
           name: dependency-audit
           path: audit-*.json
       - run: node --experimental-strip-types scripts/test-journal.mjs
+      - run: node scripts/test-journal-drafts.mjs && node --check api/_journal-handler.js

@@ -18,11 +18,12 @@ INSERT INTO public.publications(workspace_id,title,visibility,kind) SELECT id,'a
 INSERT INTO public.publications(workspace_id,title,visibility) SELECT id,'audit-visible','public' FROM public.workspaces WHERE slug='audit-public-space';
 INSERT INTO public.media(wedding_id,user_id,file_name,mime_type,data) SELECT id,user_id,'audit-private-image','image/png','aW1hZ2U=' FROM public.weddings WHERE slug='audit-public';
 INSERT INTO public.publications(workspace_id,title,visibility,kind) SELECT id,'audit-shop','public','shop-resource' FROM public.workspaces WHERE slug='audit-public-space';
+INSERT INTO public.publications(workspace_id,title,visibility,kind) SELECT id,'audit-journal','public','journal-draft' FROM public.workspaces WHERE slug='audit-public-space';
 SET LOCAL ROLE anon;
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM public.weddings WHERE slug='audit-private') OR EXISTS(SELECT 1 FROM public.publications WHERE title='audit-publication') OR EXISTS(SELECT 1 FROM public.agenda_entries WHERE title='audit-agenda') THEN RAISE EXCEPTION 'Anonymous private-data leak'; END IF;
  IF EXISTS(SELECT 1 FROM public.media WHERE file_name='audit-private-image') THEN RAISE EXCEPTION 'Anonymous media leak'; END IF;
- IF EXISTS(SELECT 1 FROM public.publications WHERE title IN ('audit-offer','audit-shop')) OR NOT EXISTS(SELECT 1 FROM public.publications WHERE title='audit-visible') THEN RAISE EXCEPTION 'Public offer filtering failed'; END IF;
+ IF EXISTS(SELECT 1 FROM public.publications WHERE title IN ('audit-offer','audit-shop','audit-journal')) OR NOT EXISTS(SELECT 1 FROM public.publications WHERE title='audit-visible') THEN RAISE EXCEPTION 'Public offer filtering failed'; END IF;
  BEGIN
   INSERT INTO public.guests(wedding_id,user_id,name) SELECT id,'forged','forged' FROM public.weddings WHERE slug='audit-public';
   RAISE EXCEPTION 'Direct public RSVP unexpectedly permitted';

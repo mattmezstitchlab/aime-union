@@ -84,7 +84,7 @@ export default function App() {
             />
             <Route path="/mariage" element={<MariageLanding />} />
             <Route path="/journal/:kind/:id/:slug" element={<JournalArticle />} />
-            <Route path="/journal-studio" element={<ProtectedRoute><JournalStudio /></ProtectedRoute>} />
+            <Route path="/journal-studio" element={<ProtectedRoute><SpacesProvider><JournalStudio /></SpacesProvider></ProtectedRoute>} />
             <Route path="/connexion" element={<Login />} />
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
