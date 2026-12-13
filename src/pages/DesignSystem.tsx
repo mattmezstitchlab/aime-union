@@ -1,3 +1,4 @@
+import GridComposer from '../components/GridComposer';
 import SpatialAtlas from '../components/SpatialAtlas';
 import GridCompositionLab from '../components/GridCompositionLab';
 import {GridControls} from '../components/GridGuides';
@@ -11,6 +12,7 @@ export default function DesignSystem(){
  return <main className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
  <p className="index-tag">AIME® · Référentiel graphique</p><h1 className="mt-4 text-5xl font-extrabold">Un langage.<br/>Des univers.</h1><p className="mt-4 max-w-2xl text-sm text-muted">Référentiel des composants réellement utilisés. Les spécimens interactifs sont identifiés et ne manipulent aucune donnée privée.</p>
  <section className="mt-10"><h2 className="text-2xl">GRID · Composition universelle</h2><p className="mt-3 text-sm text-muted">4 colonnes sur mobile, 8 sur tablette, 12 sur ordinateur. Rythme de 8 px et cadre partagé avec les héros.</p><div className="mt-4 rounded-xl border border-line p-4"><GridControls/><div className="aime-grid-layout mt-4 border border-line" aria-label="Exemple de composition"><div className="aime-grid-span-half min-h-24 border-r border-line bg-sand p-4">Demi-largeur</div><div className="aime-grid-span-half min-h-24 bg-white p-4">Demi-largeur</div><div className="aime-grid-span-all border-t border-line p-4">Pleine largeur</div></div></div></section>
+ <GridComposer/>
  <GridCompositionLab/>
  <section className="mt-10"><SpatialAtlas/></section>
  <InstrumentShowcase/>
