@@ -3,6 +3,7 @@ import {Link,useLocation} from 'react-router-dom';
 import {Activity,CalendarDays,Music2,MessageCircle,Wallet,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,X,RefreshCw} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useSpaces} from '../contexts/SpacesContext';
+import {dayPulse,pulseDraftStart} from '../lib/pulseTime';
 import {isAccountPath} from '../lib/navigation';
 import PulseAudio,{type AudioSource} from './PulseAudio';
 import {PulseWave} from './PulseScale';
@@ -17,7 +18,7 @@ const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),
 const clock=(iso:string|null)=>iso?new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Fin non renseignée';
 export default function PulseDock(){
  const {user}=useAuth();const location=useLocation();const {prefs}=useAccess();const {data,loading,error,refresh}=useSpaces();
- const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[audio,setAudio]=useState<AudioSource|null>(null),[audioPeaks,setAudioPeaks]=useState<number[]>([]),[now,setNow]=useState(()=>new Date());
+ const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>('time'),[date,setDate]=useState(()=>dateKey(new Date())),[selected,setSelected]=useState<number|null>(null),[minute,setMinute]=useState(540),[audio,setAudio]=useState<AudioSource|null>(null),[audioPeaks,setAudioPeaks]=useState<number[]>([]),[now,setNow]=useState(()=>new Date());
  const audioRef=useRef<HTMLAudioElement>(null),trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return()=>window.clearInterval(timer)},[]);
  useEffect(()=>{const close=()=>setOpen(false);for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.addEventListener(e,close);return()=>{for(const e of [NORTH_OPEN,SOUTH_OPEN,STACK_OPEN])window.removeEventListener(e,close)}},[]);
@@ -28,11 +29,13 @@ export default function PulseDock(){
  const start=new Date(date+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);const span=+end-+start;
  const available=!!data&&!loading&&!error&&!data.agendaError&&Array.isArray(data.agenda);
  const rows=available?data!.agenda!.filter(a=>{const s=Date.parse(a.starts_at||''),e=Date.parse(a.ends_at||'');return Number.isFinite(s)&&s<+end&&(Number.isFinite(e)&&e>s?e>+start:s>=+start)}).sort((a,b)=>Date.parse(a.starts_at!)-Date.parse(b.starts_at!)):[];
- const bars=Array.from({length:96},(_,i)=>{const a=+start+i*span/96,b=a+span/96;const count=rows.filter(r=>{const s=Date.parse(r.starts_at!),e=Date.parse(r.ends_at||'');return s<b&&(Number.isFinite(e)&&e>s?e>a:s>=a)}).length;return {h:count?Math.min(48,12+count*12):2,color:count?'#8056d6':'#b7b7c1'}});
- const dockBars=mode==='music'&&audioPeaks.length?audioPeaks.map(v=>({h:Math.max(2,v*48),color:'#b69aff'})):mode==='time'&&available?bars.map(b=>({...b,color:b.h>2?'#b69aff':'#777786'})):[];
+ const pulse=dayPulse(date,rows);
+ const bars=pulse.bars.map(b=>({h:b.count?Math.min(48,12+b.count*12):b.unknown?12:2,color:b.unknown?'#a56b20':b.count?'#8056d6':'#b7b7c1'}));
+ const draftStart=pulseDraftStart(date,minute);const picked=draftStart?Date.parse(draftStart):NaN;const selectedBar=pulse.bars.find(b=>picked>=b.start&&picked<b.end);
+ const dockBars=mode==='music'&&audioPeaks.length?audioPeaks.map(v=>({h:Math.max(2,v*48),color:'#b69aff'})):mode==='time'&&available?bars.map(b=>({...b,color:b.color==='#a56b20'?'#e7b46b':b.h>2?'#b69aff':'#777786'})):[];
  const detail=rows.find(r=>r.id===selected),current=modes.find(m=>m.id===mode)!;
  const today=date===dateKey(now),position=today?Math.max(0,Math.min(100,(+now-+start)/span*100)):null;
- function changeDate(value:string){if(value){setDate(value);setSelected(null)}}
+ function changeDate(value:string){if(value){try{dayPulse(value,[]);setDate(value);setSelected(null)}catch{}}}
  function step(day:number){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+day);changeDate(dateKey(d))}
  function select(id:number){setSelected(id);if(prefs.haptic&&typeof navigator.vibrate==='function')navigator.vibrate(35)}
  function close(){setOpen(false);trigger.current?.focus()}
@@ -45,12 +48,12 @@ export default function PulseDock(){
  <div className="aime-pulse-date"><button type="button" className="aime-pulse-icon" aria-label="Jour précédent" onClick={()=>step(-1)}><ChevronLeft size={20}/></button><input aria-label="Date de la journée" type="date" value={date} onChange={e=>changeDate(e.target.value)}/><button type="button" className="aime-pulse-icon" aria-label="Jour suivant" onClick={()=>step(1)}><ChevronRight size={20}/></button></div>
  <div className="flex items-center justify-between gap-2"><button type="button" className="aime-pulse-link" onClick={()=>changeDate(dateKey(new Date()))}>Aujourd’hui</button><button type="button" className="aime-pulse-link" onClick={()=>void refresh()}><RefreshCw size={15}/>Actualiser</button></div>
  {!available?<p role="status" className="aime-pulse-empty">{loading?'Chargement de l’agenda…':'Agenda indisponible. Actualisez pour réessayer.'}</p>:<>
- {!prefs.text&&<div className="aime-pulse-chart"><div className="relative pt-6"><PulseWave bars={bars} className="h-20 w-full"/>{position!==null&&<div aria-hidden="true" className="aime-pulse-now" style={{left:position+'%'}}><span>{now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>}</div><div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-muted"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div><p className="mt-2 text-sm text-muted">Chaque barre représente un intervalle de la journée. Sa hauteur indique les rendez-vous qui se chevauchent.</p></div>}
- <div className="flex items-center justify-between gap-2"><h3 className="text-base font-bold">Agenda du jour</h3><span className="text-sm text-muted">{rows.length} rendez-vous</span></div>
+ {!prefs.text&&<div className="aime-pulse-chart"><div className="relative pt-6"><PulseWave bars={bars} className="h-20 w-full"/>{position!==null&&<div aria-hidden="true" className="aime-pulse-now" style={{left:position+'%'}}><span>{now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>}</div><div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-muted"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div><p className="mt-2 text-sm text-muted">Chaque barre représente 15 minutes. Violet : rendez-vous avec durée. Ocre : rendez-vous sans durée connue.</p></div>}
+ <div className="aime-pulse-chart"><p className="text-sm font-bold">Occupation enregistrée</p><p className="text-2xl font-bold tabular-nums">{Math.floor(pulse.occupiedMinutes/60)} h {String(pulse.occupiedMinutes%60).padStart(2,'0')}</p><p className="text-sm text-muted">Durées cumulées sans compter deux fois les chevauchements. {pulse.unknownCount>0?pulse.unknownCount+' rendez-vous sans durée connue.':'Les autres périodes ne constituent pas une disponibilité garantie.'}</p></div><div className="space-y-2"><label className="block text-sm font-bold" htmlFor="pulse-time-select">Préparer un rendez-vous à {String(Math.floor(minute/60)).padStart(2,'0')}h{String(minute%60).padStart(2,'0')}</label><input id="pulse-time-select" type="range" min={0} max={1425} step={15} value={minute} onChange={e=>setMinute(Number(e.target.value))} className="w-full accent-[#8056d6]" aria-valuetext={String(Math.floor(minute/60)).padStart(2,'0')+'h'+String(minute%60).padStart(2,'0')}/><p className="text-sm text-muted">{!draftStart?'Horaire inexistant dans ce fuseau.':selectedBar?.count?'Rendez-vous déjà enregistré sur cet intervalle.':pulse.unknownCount?'Durées inconnues : vérifiez votre disponibilité.':'Aucune occupation enregistrée sur cet intervalle.'}</p>{draftStart&&<Link className="aime-pulse-primary" to={'/agenda-personnel?new=1&start='+encodeURIComponent(draftStart)} onClick={()=>setOpen(false)}>Préparer le rendez-vous <ChevronRight size={18}/></Link>}</div><div className="flex items-center justify-between gap-2"><h3 className="text-base font-bold">Agenda du jour</h3><span className="text-sm text-muted">{rows.length} rendez-vous</span></div>
  <ul className="space-y-2">{rows.map(r=><li key={r.id}><button type="button" aria-pressed={selected===r.id} onClick={()=>select(r.id)} className="aime-pulse-event"><span className="font-semibold tabular-nums">{clock(r.starts_at)} — {clock(r.ends_at)}</span><strong>{r.title}</strong>{r.location&&<span className="text-sm text-muted">{r.location}</span>}</button></li>)}</ul>
  {!rows.length&&<p className="aime-pulse-empty">Aucun rendez-vous enregistré ce jour.</p>}
  {detail&&<div className="aime-pulse-chart"><strong>{detail.title}</strong><p className="text-sm">{detail.starts_at&&new Date(detail.starts_at).toLocaleString('fr-FR')} — {detail.ends_at?new Date(detail.ends_at).toLocaleString('fr-FR'):'Fin non renseignée'}</p>{prefs.voice&&'speechSynthesis' in window&&<button className="aime-pulse-link" onClick={()=>{const u=new SpeechSynthesisUtterance(detail.title+' '+clock(detail.starts_at));u.lang='fr-FR';window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}}>Lire ce moment</button>}</div>}
- </>}<Link className="aime-pulse-primary" to="/agenda-personnel" onClick={()=>setOpen(false)}>Ouvrir mon agenda <ChevronRight size={18}/></Link>
+ </>}<Link className="aime-pulse-primary" to={'/agenda-personnel?day='+encodeURIComponent(date)} onClick={()=>setOpen(false)}>Ouvrir mon agenda <ChevronRight size={18}/></Link>
  </div>}
  {open&&mode==='messages'&&<PulseMessages pauseMusic={()=>audioRef.current?.pause()}/>}
  {open&&mode==='budget'&&<PulseBudget wedding={location.pathname==='/studio'||location.pathname.startsWith('/studio/')}/>}

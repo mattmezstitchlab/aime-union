@@ -44,3 +44,5 @@ html[data-union-reading="essential"] [data-space-hero] :is(input,textarea,select
 html.aime-access-contrast { --color-muted:#414141; --color-ink2:#171717; --color-line:#737373; --union-focus-width:3px; }
 html.aime-access-contrast :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #b45309; outline-offset:3px; }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}html *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+[data-aime-pulse] input[type=range]{min-height:44px;cursor:pointer}

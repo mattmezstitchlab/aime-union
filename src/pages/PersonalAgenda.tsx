@@ -1,5 +1,6 @@
 import {canEditAgenda} from '../lib/agendaEdit';
-import { useState } from 'react';
+import {pulseDraftStart} from '../lib/pulseTime';
+import { useState,useEffect,useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
 import {linkedAgendaRequest} from '../lib/agendaCausal';
@@ -29,6 +30,9 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const [view,setView] = useState(params.get('view') || 'agenda');
   const [month,setMonth] = useState(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1);});
   const [draft, setDraft] = useState<Draft | null>(null);
+  const consumed=useRef('');
+  const requestedDay=params.get('day')||'';
+  const [day,setDay]=useState('');
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
   const owned = data?.workspaces || [];
@@ -41,6 +45,8 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const pad = (month.getDay()+6)%7;
   const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
+  useEffect(()=>{if(workspaceMode||loading||error||data?.agendaError)return;const key=params.toString();if(consumed.current===key)return;consumed.current=key;try{if(requestedDay&&pulseDraftStart(requestedDay,0))setDay(requestedDay);else setDay('');const value=params.get('start')||'';if(params.get('new')==='1'&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)){const minutes=Number(value.slice(11,13))*60+Number(value.slice(14,16));if(pulseDraftStart(value.slice(0,10),minutes)===value){setDraft(d=>d||{id:null,title:'',workspace:'',start:value,end:'',location:''});setView('agenda')}}}catch{}},[params,requestedDay,workspaceMode,loading,error,data?.agendaError]);
+  const shownRows=day?rows.filter(r=>{const a=Date.parse(r.starts_at||''),b=Date.parse(r.ends_at||'');const from=new Date(day+'T00:00:00'),to=new Date(from);to.setDate(to.getDate()+1);return Number.isFinite(a)&&a<+to&&(Number.isFinite(b)&&b>a?b>+from:a>=+from)}):rows;
   const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter) as IntakeRecord[];
   const requests=intakeRecords(data?.publications||[],owned.map(s=>s.id)) as IntakeRecord[];
   const linkedRequest=(row:PersonalAgendaEntry)=>linkedAgendaRequest(row,requests);
@@ -97,6 +103,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
       {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',grid:'GRID TIME',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
       <Button size="sm" variant="outline" disabled={busy||loading} onClick={()=>refresh()}>Actualiser</Button>
     </div>
+    {day&&<div className="mt-4 flex items-center justify-between gap-2 border border-line p-3 text-sm"><span>Journée : {day.split('-').reverse().join('/')}</span><Button variant="outline" size="sm" onClick={()=>setDay('')}>Toutes les dates</Button></div>}
     {issue && <p className="my-4 border border-line p-3 text-sm" role="alert">{issue}</p>}
     {draft && <Card className="my-5 p-5">
       <h2 className="mb-4 font-bold">{draft.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous privé'}</h2>
@@ -126,10 +133,10 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
             </div>})}
           </div>
           {rows.some(r=>!rowDay(r))&&<p className="mt-3 text-xs text-muted">Les rendez-vous sans date restent visibles dans Agenda.</p>}
-        </Card> : rows.length === 0 ? <Card className="p-10 text-center text-sm text-muted"><CalendarDays className="mx-auto mb-4"/>Aucun rendez-vous dans cette sélection.</Card> :
+        </Card> : shownRows.length === 0 ? <Card className="p-10 text-center text-sm text-muted"><CalendarDays className="mx-auto mb-4"/>Aucun rendez-vous dans cette sélection.</Card> :
         <Card className="px-4 sm:px-6">
           {mode==='timeline'&&<h2 className="py-5 font-bold">Chronologie · {target?.title}</h2>}
-          <div className="union-time-list">{rows.map(row=><TimeRow key={row.id}
+          <div className="union-time-list">{shownRows.map(row=><TimeRow key={row.id}
            time={localTimeLabel(row.starts_at)} end={localTimeLabel(row.ends_at)} date={localDateLabel(row.starts_at)} endDate={localDateLabel(row.ends_at)}
            title={row.title} category={(owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié'))+' · '+(row.visibility==='private'?'Privé':row.visibility)+(row.source==='intake-manual'?' · '+(linkedRequest(row)?'Demande liée':'Demande supprimée ou indisponible'):'')}
            location={row.location}
