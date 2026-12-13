@@ -107,57 +107,12 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
   const stats=profession?[{label:'Famille',value:profession.family},{label:'Prestations modèles',value:String(profession.offers.length)},{label:'Compte',value:'Unique'},{label:'Réservation',value:'Pilote privé'}]:wedding?[{label:'Boîte à outils',value:String(tools.length)},{label:'Organisation',value:'Jour J'},{label:'Mini-site',value:'12 sections'},{label:'Compte',value:'Unique'}]:[
     {label:'Univers',value:universe.label},{label:'Boîte à outils',value:String(tools.length)},{label:'Compte',value:'Unique'},{label:'État',value:'En validation'},
   ];
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.72);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   return (
     <div className="min-h-screen bg-white">
       <a className="union-skip-link" href="#union-main-content">Aller au contenu principal</a>
-      <header
-        className={`sticky inset-x-0 top-[76px] z-40 border-b transition-colors duration-300 ${
-          scrolled ? 'border-line bg-white text-ink' : 'border-white/15 text-white'
-        }`}
-      >
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
-          <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.02em]">Union</Link>
-          <nav className="hidden items-center gap-8 text-[0.66rem] font-semibold uppercase tracking-[0.18em] md:flex">
-            <a href="#outils" className="transition-opacity hover:opacity-60">
-              Outils
-            </a>
-            <a href="#minisite" className="transition-opacity hover:opacity-60">Modèle</a>
-            <a href="#atelier" className="transition-opacity hover:opacity-60">Atelier</a>
-            <a href="#journal" className="transition-opacity hover:opacity-60">Journal</a>
-            <Link to={profession?"/metiers":"/univers"} className="transition-opacity hover:opacity-60">{profession?"Métiers":"Univers"}</Link>
-            <a href="#methode" className="transition-opacity hover:opacity-60">
-              Méthode
-            </a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link
-              to={destination}
-              className="hidden text-[0.66rem] font-semibold uppercase tracking-[0.18em] transition-opacity hover:opacity-60 sm:inline"
-            >
-              Se connecter
-            </Link>
-            <Link
-              to={destination}
-              className={`border px-4 py-2.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                scrolled
-                  ? 'border-ink bg-ink text-white hover:bg-[#242422]'
-                  : 'border-white bg-white text-ink hover:bg-transparent hover:text-white'
-              }`}
-            >
-              Créer mon atelier
-            </Link>
-          </div>
-        </div>
-      </header>
+      
 
       <section id="union-main-content" tabIndex={-1} aria-label="Présentation" className="relative flex min-h-[92vh] items-end overflow-hidden">
         <img src={profession?universe.cover:universeHeroImage(universe)} alt="" className="absolute inset-0 h-full w-full object-cover" />

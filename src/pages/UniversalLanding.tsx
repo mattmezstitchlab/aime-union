@@ -50,26 +50,7 @@ export default function UniversalLanding() {
   return (
     <div className="min-h-screen bg-white">
       <a className="union-skip-link" href="#univers">Aller au contenu principal</a>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:flex-nowrap sm:gap-6 sm:px-8">
-          <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">
-            Union
-          </Link>
-          <nav aria-label="Navigation principale" className="order-3 flex w-full flex-wrap items-center gap-4 sm:order-none sm:w-auto text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
-            <a href="#atelier" className="transition-opacity hover:opacity-60">L’atelier</a>
-            <a href="#univers" className="transition-opacity hover:opacity-60">Les univers</a>
-            <Link to="/metiers" className="transition-opacity hover:opacity-60">Les métiers</Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link
-              to={user ? '/espaces' : '/connexion?next=/espaces'}
-              className="border border-ink bg-ink px-4 py-2.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#242422]"
-            >
-              {loading ? 'Mon compte' : user ? 'Mes espaces' : 'Se connecter'}
-            </Link>
-          </div>
-        </div>
-      </header>
+      
 
       <UniverseHeroCarousel universes={ordered} />
 

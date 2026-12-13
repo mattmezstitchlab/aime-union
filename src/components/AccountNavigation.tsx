@@ -3,6 +3,8 @@ import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {ArrowLeft,ArrowUpRight,CalendarDays,CalendarCheck,LayoutGrid,Menu,ShoppingBag,Activity,X,Search,House,Briefcase,LogOut} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {apiGet} from '../lib/api';
+import {relevantWorkshopTools,workshopPath} from '../lib/workshopRegistry';
+import type {SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import {catalogSearch,ownedSpaceSearch,rankSearch,type SearchItem,type SearchSpace} from '../lib/searchRegistry';
@@ -17,7 +19,12 @@ function Capsule(){
  const {user,signOut}=useAuth();const [signingOut,setSigningOut]=useState(false),[signOutError,setSignOutError]=useState('');
  async function leave(){if(signingOut)return;setSigningOut(true);setSignOutError('');try{await signOut();navigate('/connexion',{replace:true})}catch{setSignOutError('Déconnexion impossible. Réessayez.');setSigningOut(false)}}
  const [open,setOpen]=useState(false),[search,setSearch]=useState('');
- const [tab,setTab]=useState<'universe'|'profession'|'instrument'>('universe');const [family,setFamily]=useState('');
+ const [snapshot,setSnapshot]=useState<SpacesPayload|null>(null);
+ const path=location.pathname;const isHome=path==='/'||path==='/univers';const isProduct=path==='/mariage'||/^\/(univers|metiers)\/[^/]+$/.test(path);const isStudio=path==='/studio'||path.startsWith('/studio/');const isPro=path==='/pro'||path.startsWith('/pro/');
+ const profession=PROFESSIONS.find(p=>path==='/metiers/'+p.id);const universe=UNIVERSES.find(u=>path==='/univers/'+u.id||path==='/mariage'&&u.id==='mariage'||profession?.universe===u.id);
+ const pageLinks=isHome?[['L’atelier','#atelier'],['Les univers','#univers'],['Les métiers','/metiers']]:isProduct?[['Outils','#outils'],['Modèle','#minisite'],['Atelier','#atelier'],['Journal','#journal'],['Méthode','#methode']]:[];
+ const studioLinks=[['Tableau de bord','/studio'],['Éditeur du site','/studio/editeur'],['Invités & RSVP','/studio/invites'],['Plan de table','/studio/plan-de-table'],['Prestataires','/studio/prestataires'],['Programme','/studio/planning'],['Jour J','/studio/jour-j'],['Tâches','/studio/taches'],['Budget','/studio/budget'],['Idées','/studio/idees'],['Communication','/studio/communication'],['Messages','/studio/messages'],['Réglages','/studio/reglages']];
+ const [tab,setTab]=useState<'universe'|'profession'|'instrument'|'context'>(isProduct||isPro||isStudio?'context':'universe');const [family,setFamily]=useState('');
  const [owned,setOwned]=useState<SearchSpace[]>([]),[privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
  let stored:string|null=null;try{stored=safeSpace(window.localStorage.getItem('union.active-space'))}catch{/* stockage indisponible */}
@@ -33,9 +40,13 @@ function Capsule(){
  useEffect(()=>{
   if(!open||!user)return;
   let live=true;setOwned([]);setPrivateState('loading');
-  apiGet<{workspaces:SearchSpace[]}>('/api/universe').then(r=>{if(live){setOwned(Array.isArray(r.workspaces)?r.workspaces:[]);setPrivateState('ready')}}).catch(()=>{if(live)setPrivateState('error')});
+  apiGet<SpacesPayload>('/api/universe').then(r=>{if(live){setSnapshot(r);setOwned(Array.isArray(r.workspaces)?r.workspaces:[]);setPrivateState('ready')}}).catch(()=>{if(live)setPrivateState('error')});
   return()=>{live=false};
  },[open,user?.id]);
+ const active=snapshot?.workspaces.find(s=>String(s.id)===space)||snapshot?.workspaces[0];
+ const activeConfig=UNIVERSES.find(u=>u.id===active?.universe);const activeProfession=PROFESSIONS.find(p=>p.id===(active?.branding?.profession as {id?:string}|undefined)?.id);
+ const contextTitle=profession?.label||universe?.label||(isStudio?'Mariage':active?.title||'Mon atelier');
+ const contextLinks=isStudio?studioLinks:isPro?(activeConfig?.workshop||[]).filter(e=>!['/pro/mariages','/pro/demandes','/pro/jour-j'].includes(e.route)||active?.universe==='mariage').map(e=>[e.label,e.route]):pageLinks;
  const searching=!!search.trim();
  const items=[...(user?instruments:[]),...ownedSpaceSearch(owned,UNIVERSES),...catalog];
  const results=groups.map(g=>({...g,items:searching?rankSearch(items.filter(i=>i.group===g.id),search,6):[]}));
@@ -43,22 +54,24 @@ function Capsule(){
  const route=(item:SearchItem)=>contextualRoute(item.path,space);
  function choose(item:SearchItem){setOpen(false);setSearch('');navigate(route(item))}
 
- return <div ref={root} className="relative mx-auto w-full max-w-[740px]">
+ return <div ref={root} className="relative mx-auto w-full max-w-[1040px]">
   <nav aria-label="Navigation UNION" className="flex h-[56px] items-center gap-2 union-capsule rounded-[var(--union-radius-capsule)] bg-[var(--union-capsule-bg)] p-1.5 text-white shadow-sm ring-1 ring-black/10">
    <button type="button" aria-label="Revenir à la page précédente" onClick={()=>backTarget(window.history.state?.idx)==='history'?navigate(-1):navigate(user?'/espaces':'/')} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><ArrowLeft size={19}/></button>
-   <Link to="/" className="min-w-0 flex-1 truncate px-1 text-[1.05rem] font-extrabold tracking-tight sm:px-2">UNION.</Link>
+   <Link to="/" className="min-w-0 flex-1 lg:flex-none truncate px-1 text-[1.05rem] font-extrabold tracking-tight sm:px-2">UNION.</Link>
+   <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">{pageLinks.map(([label,to])=>to.startsWith("#")?<a key={to} href={to} className="whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold hover:bg-white/10">{label}</a>:<Link key={to} to={to} className="whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold hover:bg-white/10">{label}</Link>)}{(isPro||isStudio)&&<button type="button" onClick={()=>{setTab("context");setOpen(true)}} className="truncate rounded-full px-3 py-2 text-sm font-bold hover:bg-white/10">{contextTitle} ▾</button>}{!pageLinks.length&&!isPro&&!isStudio&&<><Link to="/univers" className="px-3 text-xs">Univers</Link><Link to="/metiers" className="px-3 text-xs">Métiers</Link></>}</div>
    <button type="button" aria-label="Rechercher dans UNION" aria-expanded={open} aria-controls="union-capsule-menu" onClick={()=>{setOpen(true);requestAnimationFrame(()=>field.current?.focus())}} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 hover:bg-white/10"><Search size={18}/></button>
-   <Link to={user?"/plus":"/connexion"} className="hidden h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black sm:flex">{user?"Studio ONE":"Connexion"} <ArrowUpRight size={15}/></Link>
+   <Link to={user?"/espaces":"/connexion?next=%2Fespaces"} className="hidden h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black sm:flex">{user?"Mes espaces":"Connexion"} <ArrowUpRight size={15}/></Link>
    <button ref={toggle} type="button" aria-expanded={open} aria-controls="union-capsule-menu" onClick={()=>{if(open)close();else{setOpen(true);requestAnimationFrame(()=>field.current?.focus())}}} className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 px-3 text-sm font-semibold hover:bg-white/10 sm:px-4">{open?<X size={18}/>:<Menu size={18}/>}<span>{open?'Fermer':'Menu'}</span></button>
   </nav>
   {open&&<div id="union-capsule-menu" className="absolute inset-x-0 top-[64px] max-h-[calc(100dvh-92px)] overflow-y-auto rounded-3xl border border-line bg-white p-4 text-ink shadow-xl sm:p-6">
    <label className="flex items-center gap-3 border-b border-line pb-3"><Search size={18}/><input ref={field} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Un métier, un outil, un espace…" aria-label="Rechercher dans UNION" onKeyDown={e=>{if(e.key==='Enter'&&searching){const first=results.flatMap(g=>g.items)[0];if(first){e.preventDefault();choose(first)}}}} className="min-w-0 flex-1 bg-transparent py-2 text-sm focus-visible:outline focus-visible:outline-2"/></label>
-   {!searching&&<div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-sand p-1">{([{id:"universe",label:"Univers"},{id:"profession",label:"Métiers"},{id:"instrument",label:"Atelier"}] as const).map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>setTab(t.id)} className={"rounded-lg px-2 py-3 text-xs font-bold "+(tab===t.id?"bg-ink text-white":"hover:bg-white")}>{t.label}</button>)}</div>}
+   {!searching&&<div className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-sand p-1">{([{id:"context",label:"Cette page"},{id:"universe",label:"Univers"},{id:"profession",label:"Métiers"},{id:"instrument",label:"Atelier"}] as const).map(t=><button key={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>setTab(t.id)} className={"rounded-lg px-2 py-3 text-xs font-bold "+(tab===t.id?"bg-ink text-white":"hover:bg-white")}>{t.label}</button>)}</div>}
    {searching?<div aria-label="Résultats de recherche">
     <p role="status" aria-live="polite" className="mt-4 text-xs text-muted">{count} résultat(s) affiché(s){privateState==='loading'?' · Recherche des espaces…':privateState==='error'?' · Espaces personnels indisponibles':''}</p>
     {results.map(g=>g.items.length>0&&<section key={g.id} className="mt-4"><p className="index-tag">{g.label}</p><div className="mt-1 grid gap-1 sm:grid-cols-2">{g.items.map(item=><Link key={item.id} to={route(item)} onClick={()=>{setOpen(false);setSearch('')}} className="flex min-w-0 items-center gap-2 rounded-xl px-3 py-3 hover:bg-sand focus-visible:outline focus-visible:outline-2"><div className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.label}</span><span className="block truncate text-xs text-muted">{item.detail}</span></div><ArrowUpRight size={14} className="shrink-0"/></Link>)}</div></section>)}
     {!count&&privateState!=='loading'&&<p className="py-5 text-sm text-muted">Aucun résultat. Essayez « devis », « saxophone » ou « location ».</p>}
    </div>:<>
+    {tab==="context"&&<section className="mt-4"><p className="index-tag">{contextTitle}</p><div className="mt-2 grid grid-cols-2 gap-1">{contextLinks.map(([label,to])=>to.startsWith("#")?<a key={to} href={to} onClick={close} className="rounded-lg px-3 py-3 text-sm font-semibold hover:bg-sand">{label}</a>:<Link key={to} to={to} onClick={close} className="rounded-lg px-3 py-3 text-sm font-semibold hover:bg-sand">{label}</Link>)}</div>{(isProduct||isHome)&&<Link to={profession?"/espaces?univers="+(profession.universe==="mariage"?"professionnel":profession.universe)+"&creer=1&profession="+profession.id:universe?.id==="mariage"?"/studio":universe?"/espaces?univers="+universe.id+"&creer=1":"/espaces"} onClick={close} className="mt-3 block rounded-xl bg-ink px-4 py-3 text-sm font-bold text-white">Créer mon atelier</Link>}{user&&active&&!isStudio&&<div className="mt-4 border-t border-line pt-4"><p className="text-sm font-bold">{active.title}</p><div className="mt-3 grid grid-cols-2 gap-2">{relevantWorkshopTools(active.universe,activeProfession).map(t=><Link key={t.id} to={workshopPath(t,active.id)} onClick={close} className="rounded-lg border border-line p-3 text-xs font-semibold">{t.label}</Link>)}</div><div className="mt-3 grid grid-cols-3 gap-2 text-center">{[[snapshot?.projects.filter(p=>p.workspace_id===active.id).length,"Projets"],[snapshot?.publications.filter(p=>p.workspace_id===active.id&&p.kind==="site").length,"Vitrine"],[snapshot?.agendaError?null:snapshot?.agenda?.filter(a=>a.workspace_id===active.id).length,"Agenda"]].map(([n,label])=><div key={String(label)} className="rounded-lg bg-sand p-2"><p className="text-lg font-bold">{n??"—"}</p><p className="text-xs">{label}</p></div>)}</div></div>}{!contextLinks.length&&!active&&<Link to="/espaces" onClick={close} className="mt-3 block text-sm underline">Mes espaces</Link>}</section>}
     {tab==="universe"&&<section className="mt-4"><Link to="/univers" onClick={close} className="text-sm font-bold underline">Tous les univers</Link><div className="mt-2 grid grid-cols-2 gap-1">{UNIVERSES.map(u=><Link key={u.id} to={u.id==="mariage"?"/mariage":"/univers/"+u.id} onClick={close} className="rounded-lg px-3 py-3 text-sm font-semibold hover:bg-sand">{u.label}</Link>)}</div></section>}
     {tab==="profession"&&<section className="mt-4"><Link to="/metiers" onClick={close} className="text-sm font-bold underline">Tous les métiers</Link><select aria-label="Famille de métiers" value={family} onChange={e=>setFamily(e.target.value)} className="mt-3 w-full rounded-lg border border-line p-2 text-sm"><option value="">Toutes les familles</option>{[...new Set(PROFESSIONS.map(p=>p.family))].map(f=><option key={f}>{f}</option>)}</select><div className="mt-2 grid grid-cols-2 gap-1">{PROFESSIONS.filter(p=>!family||p.family===family).map(p=><Link key={p.id} to={"/metiers/"+p.id} onClick={close} className="rounded-lg px-3 py-2 text-sm hover:bg-sand">{p.label}</Link>)}</div></section>}
     {tab==="instrument"&&<>{owned.length>0&&<section className="mt-4"><p className="index-tag">Mes espaces</p><div className="mt-2 grid gap-1 sm:grid-cols-2">{ownedSpaceSearch(owned,UNIVERSES).map(item=><Link key={item.id} to={item.path} onClick={()=>setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-sand"><LayoutGrid size={16}/><span className="min-w-0 flex-1 truncate">{item.label}</span><ArrowUpRight size={13}/></Link>)}</div></section>}
@@ -72,5 +85,6 @@ function Capsule(){
 export default function AccountNavigation(){
  const {user}=useAuth();const location=useLocation();
  if(window.self!==window.top)return null;
- return <div className="sticky top-0 z-[45] h-[76px] bg-white/95 px-3 py-2.5 backdrop-blur-md print:hidden"><Capsule key={(user?.id||'visitor')+':'+location.key}/></div>
+ const overlay=location.pathname==="/"||location.pathname==="/univers"||location.pathname==="/mariage"||/^\/(univers|metiers)\/[^/]+$/.test(location.pathname);
+ return <div className={(overlay?"fixed inset-x-0 top-0 pointer-events-none ":"sticky top-0 h-[76px] ")+"z-[45] px-3 py-2.5 print:hidden"}><div className="pointer-events-auto mx-auto max-w-[1040px]"><Capsule key={(user?.id||'visitor')+':'+location.key}/></div></div>
 }
