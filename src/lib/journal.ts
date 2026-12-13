@@ -1,3 +1,4 @@
+import {editorialSettings,editorialInstructions,QUESTIONS} from '../../api/_editorial.js';
 import {PROFESSIONS} from './professionRegistry.ts';
 import {UNIVERSES} from '../../api/_universes.js';
 export type ScopeKind='univers'|'metiers';
@@ -28,9 +29,11 @@ export function journalArticles(scope:Scope):Article[]{
 }
 export function journalPath(scope:Scope,slug:string){return '/journal/'+scope.kind+'/'+scope.id+'/'+slug;}
 export function articleText(article:Article){return [article.intro,...article.sections.flatMap(s=>[s.heading,s.text])].join('\n\n');}
-export function draftFromNotes(scope:Scope,title:string,notes:string,tone:string){
- const heading=title.trim(),subject=notes.trim();if(!heading||heading.length>160||!subject||subject.length>3000)throw Error('Indiquez un titre (160 caractères) et un sujet (3 000 caractères).');
- const style=['pratique','editorial','professionnel'].includes(tone)?tone:'pratique';
- const opening=style==='editorial'?'Une idée prend forme lorsqu’on lui donne un contexte et une direction.':style==='professionnel'?'Un contenu utile doit distinguer les objectifs, les contraintes et les résultats attendus.':'Pour avancer, commencez par identifier le besoin et les prochaines étapes.';
- return {title:heading,body:[opening,'Sujet de départ\n'+subject,'Les points à approfondir\n'+scope.topics.slice(0,4).map(x=>'– '+x+' : préciser les attentes et les informations confirmées.').join('\n'),'Passer à l’action\nIdentifiez les interlocuteurs, vérifiez les conditions et choisissez une prochaine étape réaliste.','À compléter avant publication : exemples personnels, faits vérifiés, sources et conclusion.'].join('\n\n'),prompt:'Rédige un article de blog en français, ton '+style+', pour '+scope.label+'. Titre : '+heading+'. Sujet et consignes : '+subject+'. Contexte métier : '+scope.topics.join(', ')+'. Propose une introduction, trois sections concrètes et une conclusion. N’invente aucun chiffre, témoignage, tarif, client, qualification ou événement. Signale les faits à vérifier et propose un extrait SEO. Ne publie rien.'};
+export function draftFromNotes(scope:Scope,title:string,notes:string,tone:string,options:{format?:string;length?:string;audience?:string}={}){
+ const heading=title.trim(),subject=notes.trim();if(!heading||heading.length>160||subject.length>3000)throw Error('Titre requis (160 caractères maximum), sujet facultatif (3 000 caractères).');
+ const settings=editorialSettings(options),focus=subject||heading;
+ const prompt=editorialInstructions(settings)+'\n\n'+JSON.stringify({titre:heading,sujet:focus,ton:tone,public:settings.audience,metier:scope.label,contexteMetier:scope.topics});
+ const questions=QUESTIONS[settings.format as keyof typeof QUESTIONS];
+ const body=[focus,...questions.map((q:string,n:number)=>'## Piste '+(n+1)+'\n\n'+q),'Complétez ce plan avec vos informations vérifiées.'].join('\n\n');
+ return {title:heading,body,prompt};
 }
