@@ -63,6 +63,39 @@ try{
   if(expectedPath==='/espaces') await page.getByText(account.title,{exact:true}).first().waitFor({state:'visible'});
  }
  await login(a);
+ // Exercise real authenticated navigation without injecting a session or mock data.
+ for(const [width,height] of [[320,568],[390,844],[640,360],[768,1024],[820,1180],[1024,768],[1180,820],[1280,900]]){
+  await page.setViewportSize({width,height});
+  const dock=page.getByRole('group',{name:'Commandes de mon espace',exact:true});
+  await dock.waitFor({state:'visible'});
+  assert.equal(await dock.getByRole('button').count(),3,'Only AI + ME is persistent');
+  async function fits(locator,label){
+   await locator.waitFor({state:'visible'});
+   const b=await locator.boundingBox();assert.ok(b&&b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,label+' outside viewport '+JSON.stringify(b)+' at '+width+'x'+height);
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(overflow<=2,label+' document overflow '+overflow+' at '+width+'x'+height);
+  }
+  await fits(dock,'AI + ME');
+  for(const name of ['Bibliothèque des outils','Créer ou modifier','Mes informations']){
+   await dock.getByRole('button',{name,exact:true}).click();
+   const panel=page.locator('#union-workspace-panel');await fits(panel,name);
+   assert.equal(await panel.count(),1);
+   const bottom=await dock.boundingBox(),bounds=await panel.boundingBox();assert.ok(bounds.y+bounds.height<=bottom.y+2,'Panel covers command dock');
+   if(name==='Mes informations'){
+    await panel.getByRole('button',{name:/^Mon identité/}).click();await panel.getByLabel('Nom affiché',{exact:true}).waitFor();await fits(panel,'ME identity');
+    await panel.getByRole('button',{name:'Toutes mes informations'}).click();await panel.getByRole('button',{name:/^Mon identité/}).waitFor();
+   }
+   if(name==='Bibliothèque des outils'){
+    await panel.getByRole('button',{name:/^Agenda Temps/}).click();
+    const pulse=page.locator('#aime-pulse-panel');await fits(pulse,'Agenda PULSE');
+    await pulse.getByRole('button',{name:'Fermer PULSE',exact:true}).click();
+   }else await panel.getByRole('button',{name:'Fermer le panneau',exact:true}).click();
+   await panel.waitFor({state:'detached'});
+  }
+  await page.getByRole('button',{name:'Mes espaces',exact:true}).click();await fits(page.locator('#north-spaces'),'NORTH spaces');await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await fits(page.locator('#union-capsule-menu'),'NORTH menu');await page.keyboard.press('Escape');
+  console.log('PASS authenticated responsive '+width+'x'+height+' · AI + ME, ME identity, PULSE and NORTH');
+ }
+ await page.setViewportSize({width:1280,height:900});
  const landingReads=[];const track=req=>{if(new URL(req.url()).pathname==='/api/universe'&&!new URL(req.url()).searchParams.has('action'))landingReads.push(req.url())};page.on('request',track);
  await page.goto(origin+'/');await page.locator('#atelier').waitFor({state:'visible'});await page.getByRole('region',{name:'Découvrir les univers AIME®'}).waitFor();
  assert.equal(await page.getByText(a.title,{exact:true}).count(),0);assert.equal(await page.getByText(b.title,{exact:true}).count(),0);assert.deepEqual(landingReads,[]);page.off('request',track);
