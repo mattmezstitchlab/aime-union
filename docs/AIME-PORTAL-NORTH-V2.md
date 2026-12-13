@@ -1,0 +1,2 @@
+# NORTH PORTAL V2
+Fix JSX mismatch in search results; preserve guest fallback. Persistent quick switcher for six instruments; site and relations previews reuse authenticated snapshot. Calendar respects explicit workspace/profession context. Profession edit refresh awaits server read. Browser regression verifies guest tool opens without navigation or universe API reads, then switches tool and closes. Full editors still explicit routes; relations summary global. No demo data or payment activation. All checks pending.
