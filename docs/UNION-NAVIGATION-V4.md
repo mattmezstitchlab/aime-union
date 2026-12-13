@@ -1,0 +1,2 @@
+# Navigation V4
+Global capsule on all top-level routes, including public catalog and login; embedded previews excluded. Guests do not query private workspaces. Universe and profession tabs, family filter, workshop tab, existing search. Compact context-aware workshop overview uses actual routes only, and public catalog CTAs create the appropriate space rather than opening an unrelated active space. No new business engine or payment activation.

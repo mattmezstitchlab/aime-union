@@ -120,7 +120,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
     <div className="min-h-screen bg-white">
       <a className="union-skip-link" href="#union-main-content">Aller au contenu principal</a>
       <header
-        className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
+        className={`sticky inset-x-0 top-[76px] z-40 border-b transition-colors duration-300 ${
           scrolled ? 'border-line bg-white text-ink' : 'border-white/15 text-white'
         }`}
       >
@@ -291,7 +291,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
         </div>
       </section>
 
-      <WorkshopOverview universe={wedding?'mariage':profession&&universe.id==='mariage'?'professionnel':universe.id}/>
+      <WorkshopOverview universe={wedding?'mariage':profession&&universe.id==='mariage'?'professionnel':universe.id} profession={profession}/>
 
       <JournalSection kind={profession?'metiers':'univers'} id={profession?.id||universe.id}/>
 

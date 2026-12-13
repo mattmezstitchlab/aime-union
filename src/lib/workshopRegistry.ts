@@ -7,9 +7,17 @@ export const WORKSHOP_TOOLS=[
  {id:'shop',label:'Shop',path:'/shop',description:'Tenir son registre privé de ressources, sans paiement en ligne.',image:'/images/universes/entreprise.jpg'},
  {id:'journal',label:'Journal',path:'/journal-studio',description:'Préparer et enregistrer ses articles privés.',image:'/images/universes/culture.jpg'},
  {id:'wedding',label:'Atelier mariage',path:'/studio',description:'Organiser son mariage, ses invités, son programme et son budget.',image:'/images/universes/mariage.jpg'},
+ {id:'relations',label:'Mes relations',path:'/relations',description:'Suivre les partages et les relations autorisées.',image:'/images/universes/professionnel.jpg'},
  {id:'one',label:'Studio ONE',path:'/plus',description:'Choisir une représentation native compatible de son agenda.',image:'/images/universes/artiste.jpg'}
 ] as const;
 export type WorkshopTool=typeof WORKSHOP_TOOLS[number];
 export function workshopPath(tool:WorkshopTool,spaceId?:number|null){
  return spaceId&&['time','booking','shop'].includes(tool.id)?tool.path+'?space='+spaceId:tool.path;
+}
+
+const universeTools:Record<string,string[]>={mariage:['wedding','time','one'],professionnel:['site','booking','time','relations','shop'],portefeuille:['site','booking','journal','time'],artiste:['site','booking','time','shop','journal'],association:['site','time','relations','journal','shop'],culture:['site','journal','time','booking'],territoire:['site','journal','time'],entreprise:['site','booking','shop','relations','time'],tourisme:['site','booking','shop','time'],evenement:['site','booking','time','relations','shop'],personnel:['spaces','time','one'],personnalise:['spaces','site','time','one']};
+export function relevantWorkshopTools(universe?:string,profession?:{family:string;id:string}){
+ const ids=universeTools[universe||'']||['spaces','site','time','booking','shop','journal','one'];
+ if(profession){const commerce=/Commerce|Artisanat|Immobilier/.test(profession.family);return ['site','booking','time',...(commerce?['shop']:[]),'relations'].map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);}
+ return ids.map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);
 }
