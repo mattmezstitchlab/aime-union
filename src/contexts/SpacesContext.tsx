@@ -83,10 +83,11 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
       setError(null);
       const payload = await apiGet<SpacesPayload>('/api/universe');
       setData(payload);
+      const requested = Number(new URLSearchParams(window.location.search).get('space')) || null;
       const stored = Number(window.localStorage.getItem(STORAGE_KEY)) || null;
       const all = [...(payload.workspaces || []), ...(payload.joinedWorkspaces || [])];
       const next =
-        stored && all.some((space) => space.id === stored)
+        requested && (payload.workspaces||[]).some(space=>space.id===requested) ? requested : stored && all.some((space) => space.id === stored)
           ? stored
           : all.length
             ? all[0].id

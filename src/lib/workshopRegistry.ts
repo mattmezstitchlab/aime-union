@@ -12,12 +12,12 @@ export const WORKSHOP_TOOLS=[
 ] as const;
 export type WorkshopTool=typeof WORKSHOP_TOOLS[number];
 export function workshopPath(tool:WorkshopTool,spaceId?:number|null){
- return spaceId&&['time','booking','shop'].includes(tool.id)?tool.path+'?space='+spaceId:tool.path;
+ return spaceId&&['time','booking','shop','site','relations'].includes(tool.id)?tool.path+'?space='+spaceId:tool.path;
 }
 
 const universeTools:Record<string,string[]>={mariage:['wedding','time','one'],professionnel:['site','booking','time','relations','shop'],portefeuille:['site','booking','journal','time'],artiste:['site','booking','time','shop','journal'],association:['site','time','relations','journal','shop'],culture:['site','journal','time','booking'],territoire:['site','journal','time'],entreprise:['site','booking','shop','relations','time'],tourisme:['site','booking','shop','time'],evenement:['site','booking','time','relations','shop'],personnel:['spaces','time','one'],personnalise:['spaces','site','time','one']};
 export function relevantWorkshopTools(universe?:string,profession?:{family:string;id:string}){
  const ids=universeTools[universe||'']||['spaces','site','time','booking','shop','journal','one'];
- if(profession){const commerce=/Commerce|Artisanat|Immobilier/.test(profession.family);return ['site','booking','time',...(commerce?['shop']:[]),'relations'].map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);}
+ if(profession){const commerce=/Commerce|Artisanat|Immobilier/.test(profession.family)||['loueur','fleuriste','traiteur','decorateur','lieu','transporteur','reparateur'].includes(profession.id);const editorial=/Spectacle|Mémoire|Création/.test(profession.family)||universe==='artiste';return ['site','booking','time',...(commerce?['shop']:[]),'relations',...(editorial?['journal']:[])].map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);}
  return ids.map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);
 }
