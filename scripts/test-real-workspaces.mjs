@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';imp
 const old=JSON.parse(readFileSync('scripts/fixtures/legacy-workspace-blocks.json','utf8'));
 for(const universe of UNIVERSES){
  const b=initialWorkspaceBlocks(universe.id,'Nom réel');
- assert.equal(b[0].title,'Nom réel');assert.ok(b.every(x=>!x.items||x.items.length===0));assert.ok(b.every(x=>!x.body&&!x.subtitle&&!x.email&&!x.address&&!x.profile));
+ assert.equal(b[0].title,'Nom réel');assert.ok(b.length>=6,universe.id);assert.ok(b.every(x=>!x.items||x.items.length===0));assert.ok(b.every(x=>!x.body&&!x.subtitle&&!x.email&&!x.address&&!x.profile));
  const row={kind:'site',slug:'accueil',visibility:'public',content:{blocks:old[universe.id]}},space={universe:universe.id,title:'Nom réel'};
  const projected=projectLegacySeed(row,space);
  assert.equal(projected.legacy_seed,true,universe.id);assert.deepEqual(projected.content.blocks,b);

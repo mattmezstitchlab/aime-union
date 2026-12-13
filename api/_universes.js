@@ -538,18 +538,18 @@ export const WORKSHOP = {
 /* -------------------------------------------------------------------------- */
 export // New workspaces contain structure only, never sample identities, times or offers.
 const SECTION_SHAPES={
- mariage:[['intro','Notre histoire'],['agenda','Programme'],['gallery','Galerie'],['contact','Contact']],
- professionnel:[['intro','Présentation'],['list','Prestations'],['gallery','Réalisations'],['contact','Contact']],
- portefeuille:[['intro','Parcours'],['gallery','Projets'],['list','Compétences'],['contact','Contact']],
- artiste:[['intro','Présentation'],['gallery','Œuvres'],['list','Prestations'],['agenda','Dates'],['contact','Contact']],
- association:[['intro','Présentation'],['list','Activités'],['list','Ressources'],['contact','Contact']],
- culture:[['intro','Présentation'],['agenda','Programmation'],['gallery','Galerie'],['contact','Contact']],
- territoire:[['intro','Présentation'],['gallery','Lieux'],['agenda','Événements'],['contact','Contact']],
- entreprise:[['intro','Présentation'],['list','Services'],['list','Équipe'],['contact','Contact']],
- tourisme:[['intro','Présentation'],['gallery','Lieux'],['list','Séjours'],['contact','Contact']],
- evenement:[['intro','Présentation'],['agenda','Programme'],['list','Intervenants'],['contact','Contact']],
- personnel:[['intro','Présentation'],['agenda','Organisation'],['contact','Contact']],
- personnalise:[['intro','Présentation'],['contact','Contact']]
+ mariage:[['intro','Notre histoire'],['agenda','Programme'],['gallery','Galerie'],["list","Informations pratiques et accessibilité"],["list","Hébergements et transports"],["list","Menus et régimes alimentaires"],["faq","Questions des invités"],['contact','Contact']],
+ professionnel:[['intro','Présentation'],['list','Prestations'],['gallery','Réalisations'],["list","Qualifications et garanties"],["list","Tarifs et conditions"],["list","Zone d’intervention et accessibilité"],["faq","Questions fréquentes"],['contact','Contact']],
+ portefeuille:[['intro','Parcours'],['gallery','Projets'],['list','Compétences'],["list","Études de cas et résultats"],["list","Parcours et expériences"],["list","Disponibilité et collaborations"],['contact','Contact']],
+ artiste:[['intro','Présentation'],['gallery','Œuvres'],['list','Prestations'],['agenda','Dates'],["list","Répertoire et formats"],["list","Fiche technique"],["video","Performances et vidéos"],["list","Dossier de presse"],['contact','Contact']],
+ association:[['intro','Présentation'],['list','Activités'],['list','Ressources'],["list","Gouvernance et équipe"],["list","Adhésion et bénévolat"],["list","Besoins et impact"],['contact','Contact']],
+ culture:[['intro','Présentation'],['agenda','Programmation'],['gallery','Galerie'],["list","Artistes et médiation"],["list","Tarifs et publics"],["list","Accessibilité et accès"],['contact','Contact']],
+ territoire:[['intro','Présentation'],['gallery','Lieux'],['agenda','Événements'],["list","Acteurs et services locaux"],["list","Patrimoine et itinéraires"],["list","Initiatives et contributions"],['contact','Contact']],
+ entreprise:[['intro','Présentation'],['list','Services'],['list','Équipe'],["list","Produits et offres"],["list","Références et engagements"],["list","Emplois et missions"],['contact','Contact']],
+ tourisme:[['intro','Présentation'],['gallery','Lieux'],['list','Séjours'],["list","Équipements et capacité"],["list","Tarifs et saisons"],["list","Accès et conditions de séjour"],['contact','Contact']],
+ evenement:[['intro','Présentation'],['agenda','Programme'],['list','Intervenants'],["list","Accès et accessibilité"],["list","Partenaires et inscriptions"],["faq","Informations participants"],['contact','Contact']],
+ personnel:[['intro','Présentation'],['agenda','Organisation'],["list","Projets et centres d’intérêt"],["list","Liens choisis"],['contact','Contact']],
+ personnalise:[['intro','Présentation'],["list","Informations personnalisées"],["gallery","Médias"],["faq","Questions fréquentes"],['contact','Contact']]
 };
 export function initialWorkspaceBlocks(universe,title=''){
  const shape=SECTION_SHAPES[universe];

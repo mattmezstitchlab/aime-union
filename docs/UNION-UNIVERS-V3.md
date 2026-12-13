@@ -1,0 +1,2 @@
+# Univers V3
+All twelve universe templates gain empty editorial sections adapted to their audience. No example identities or offers are seeded. Existing saved drafts are unchanged. Booking defaults to the workspace profession unless an explicit URL or local selection overrides it. Switching workspace clears the local choice and URL override. These are editorial structures, not live payments, booking availability, verified credentials or public directory entries.

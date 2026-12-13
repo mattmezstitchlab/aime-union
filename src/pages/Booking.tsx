@@ -19,7 +19,7 @@ export default function Booking(){
  const {data,loading,error,activeSpace,refresh,setActiveSpace}=useSpaces();const [params,setParams]=useSearchParams();
  const [space,setSpace]=useState(params.get('space')||'');
  const [draft,setDraft]=useState<Draft|null>(null);
- const [profession,setProfession]=useState(()=>PROFESSIONS.some(p=>p.id===params.get('profession'))?params.get('profession')!:'');
+ const [professionChoice,setProfession]=useState<{space:number|undefined;value:string}|null>(null);
  const [days,setDays]=useState(1);
  const [offerId,setOfferId]=useState<number|null>(null);
  const [date,setDate]=useState(()=>dateKey(new Date(Date.now()+86400000)));
@@ -28,6 +28,9 @@ export default function Booking(){
  const [busy,setBusy]=useState(false),[issue,setIssue]=useState(''),[notice,setNotice]=useState('');
  const owned=data?.workspaces||[];
  const target=owned.find(s=>String(s.id)===(space||String(activeSpace?.id||'')))||(!space?owned[0]:undefined);
+ const configured=(target?.branding?.profession as {id?:string}|undefined)?.id;
+ const requested=params.get('profession');
+ const profession=professionChoice?.space===target?.id&&professionChoice!==null?professionChoice.value:PROFESSIONS.find(p=>p.id===requested)?.id||PROFESSIONS.find(p=>p.id===configured)?.id||'';
  const offers=(data?.publications||[]).filter(p=>p.workspace_id===target?.id&&p.kind==='booking-offer'&&p.visibility==='private'&&p.content.version===1&&p.content.offer&&typeof p.content.offer==='object').map(p=>({id:p.id,offer:p.content.offer as Offer}));
  const selected=offers.find(p=>p.id===offerId);
  const reset=()=>{setSlots(null);setChosen(null);setIssue('');setNotice('')};
@@ -40,11 +43,11 @@ export default function Booking(){
  return <main className="mx-auto max-w-[1300px] px-5 py-10 sm:px-8">
  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4"><Link to="/espaces" className="text-sm font-bold">UNION · Mes espaces</Link><div className="flex gap-4"><Link to="/relations" className="text-sm font-semibold">Mes relations</Link><Link to="/agenda-personnel" className="text-sm font-semibold">Mon agenda →</Link></div></header>
  <div className="my-8"><p className="index-tag">Atelier privé · Planification</p><h1 className="mt-3 text-5xl font-extrabold uppercase tracking-tight sm:text-7xl">Booking.</h1><p className="mt-5 max-w-2xl text-muted">Une prestation, une durée, un créneau. Préparez vos rendez-vous à partir de votre agenda commun. Ce pilote ne réserve rien auprès de tiers.</p></div>
- <Field label="Espace de travail"><Select disabled={busy} value={target?String(target.id):''} onChange={e=>{const value=e.target.value;setSpace(value);const next=new URLSearchParams(params);if(value){next.set('space',value);setActiveSpace(Number(value))}else next.delete('space');setParams(next,{replace:true});setDraft(null);setOfferId(null);reset()}}><option value="">Choisir un espace</option>{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
+ <Field label="Espace de travail"><Select disabled={busy} value={target?String(target.id):''} onChange={e=>{const value=e.target.value;setSpace(value);setProfession(null);const next=new URLSearchParams(params);if(value){next.set('space',value);setActiveSpace(Number(value))}else next.delete('space');next.delete('profession');setParams(next,{replace:true});setDraft(null);setOfferId(null);reset()}}><option value="">Choisir un espace</option>{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
  {issue&&<p role="alert" className="my-4 border border-line p-4 text-sm">{issue}</p>}{notice&&<p role="status" className="my-4 border border-line p-4 text-sm">{notice}</p>}
  {!target?<p className="py-8 text-muted">Créez ou sélectionnez un espace dont vous êtes propriétaire.</p>:<div className="mt-10 grid items-start gap-8 lg:grid-cols-2">
  <section><div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5"><h2 className="text-2xl font-bold">01 · Mes prestations</h2><Button disabled={busy} icon={<Plus size={15}/>} onClick={()=>{setDraft(empty());reset()}}>Ajouter</Button></div>
- <div className="mt-5 border border-line p-4"><Field label="Partir d’un métier"><Select disabled={busy} value={profession} onChange={e=>setProfession(e.target.value)}><option value="">Choisir un métier</option>{[...new Set(PROFESSIONS.map(p=>p.family))].map(f=><optgroup key={f} label={f}>{PROFESSIONS.filter(p=>p.family===f).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</optgroup>)}</Select></Field><p className="mt-2 text-xs text-muted">Modèles éditoriaux : aucun prix, créneau ou professionnel réel n’est associé.</p><div className="mt-3 flex flex-wrap gap-2">{bookingTemplates(profession).map(title=><Button key={title} size="sm" variant="outline" disabled={busy||!!draft} onClick={()=>{setDraft({...empty(),title,duration:''});reset()}}>{title} +</Button>)}</div></div>
+ <div className="mt-5 border border-line p-4"><Field label="Partir d’un métier"><Select disabled={busy} value={profession} onChange={e=>setProfession({space:target?.id,value:e.target.value})}><option value="">Choisir un métier</option>{[...new Set(PROFESSIONS.map(p=>p.family))].map(f=><optgroup key={f} label={f}>{PROFESSIONS.filter(p=>p.family===f).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</optgroup>)}</Select></Field><p className="mt-2 text-xs text-muted">Modèles éditoriaux : aucun prix, créneau ou professionnel réel n’est associé.</p><div className="mt-3 flex flex-wrap gap-2">{bookingTemplates(profession).map(title=><Button key={title} size="sm" variant="outline" disabled={busy||!!draft} onClick={()=>{setDraft({...empty(),title,duration:''});reset()}}>{title} +</Button>)}</div></div>
  {draft&&<Card className="my-5 space-y-4 p-5"><h3 className="font-bold">{draft.id?'Modifier':'Nouvelle prestation'}</h3>
  <Field label="Intitulé"><Input disabled={busy} maxLength={120} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></Field>
  <Field label="Description"><Textarea disabled={busy} maxLength={2000} rows={3} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></Field>

@@ -1,10 +1,11 @@
+import {initialWorkspaceBlocks} from '../../api/_universes.js';
 import {Link} from 'react-router-dom';
 import {universeStartPath,type Universe} from '../lib/universes';
 import type {PROFESSIONS} from '../lib/professionRegistry';
 export default function VitrineTemplate({universe,profession,mode}:{universe:Universe;profession?:typeof PROFESSIONS[number];mode:string|null}){
  const embedded=mode==='desktop'||mode==='mobile'||mode==='mobile-full';
  const title=profession?.label||universe.label;
- const fields=profession?profession.fields:universe.sections.map(s=>s.label);
+ const fields=profession?profession.fields:initialWorkspaceBlocks(universe.id).filter(b=>b.type!=='hero').map(b=>b.title);
  const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id)+(profession?'&profession='+encodeURIComponent(profession.id):'');
  return <main data-union-embedded-example={embedded?mode:undefined} className={'min-h-screen bg-white '+(mode==='mobile-full'?'union-example-full':'')}>
  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-5 sm:px-8"><span className="font-extrabold tracking-tight">UNION.</span><span className="index-tag">Modèle à personnaliser</span></header>
