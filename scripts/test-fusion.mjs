@@ -24,3 +24,8 @@ const {memoryNodes}=await import('../src/lib/memoryView.ts');
 const mem=(id,workspace_id,date,visibility='private')=>({id,workspace_id,kind:'memoria-entry',visibility,content:{version:1,revision:1,entry:{title:'Récit',text:'Texte',category:'story',date}}});
 assert.deepEqual(memoryNodes([mem(1,1,''),mem(2,1,'2020-01-01'),mem(3,2,'2010-01-01'),mem(4,1,'2010-01-01','public'),mem(5,1,'2020-02-31')],1).map(n=>n.id),[2,1]);
 console.log('PASS private memory projection, chronological order and invalid dates');
+
+const {heritageArchive,heritageText}=await import('../src/lib/heritage.ts');
+const archive=heritageArchive(memoryNodes([mem(1,1,''),mem(2,1,'2020-01-01'),mem(3,2,'2010-01-01')],1),[2,3]);
+assert.equal(archive.entries.length,1);assert.deepEqual(Object.keys(archive.entries[0]),['title','category','date','text']);assert.equal(archive.entries[0].date,'2020-01-01');assert.ok(heritageText(archive).includes('Texte'));assert.throws(()=>heritageArchive([],[]));
+console.log('PASS selected heritage export and private metadata exclusion');
