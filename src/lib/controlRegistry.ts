@@ -1,5 +1,5 @@
 // Build-time evidence only. Never report live service health from this registry.
-export const EVIDENCE={application:49036985424,sql:49036985386,auth:49033427236,commit:'ec09b6e54d9447f8fa0f061ab33ab064a9d64415'} as const;
+export const EVIDENCE={application:49051559346,sql:49051032133,auth:49050755834,commit:'a2c5017a57ed606c614fb54d809a71e3113320cf'} as const;
 export type Stage='preview'|'lab'|'demo'|'planned';
 export type Module={id:string;name:string;stage:Stage;dependencies:string[];proof:'application'|'sql'|'auth'|null;summary:string;gate:string;route?:string};
 export const MODULES:Module[]=[
@@ -15,7 +15,10 @@ export const MODULES:Module[]=[
  {id:'pay',name:'PAY',stage:'lab',dependencies:['trust'],proof:'sql',summary:'Obligations, captures et remboursements synthétiques.',gate:'PSP, webhooks vérifiés, rapprochement et facturation.'},
  {id:'sync',name:'SYNC',stage:'demo',dependencies:['engine','auth'],proof:'auth',summary:'Client typé et engagements ; UI fictive.',gate:'Connecter les comptes et commandes réellement autorisés.',route:'/booking'},
  {id:'connect',name:'CONNECT',stage:'lab',dependencies:['engine','stock','pay'],proof:'sql',summary:'Confirmation et annulation multi-moteurs atomiques.',gate:'Frontière unique de commande, tests concurrents intégrés.'},
- {id:'release',name:'RELEASE',stage:'planned',dependencies:['design','booking','history','shop','sync','connect'],proof:null,summary:'Mise en production progressive.',gate:'Toutes les portes hébergées et métier doivent être validées.'}
+ {id:'relation',name:'RELATION',stage:'lab',dependencies:['trust','auth'],proof:'auth',summary:'Partage ciblé et consentement multi-comptes en recette locale ; interface démonstrative.',gate:'Transport hébergé et autorisations réelles.',route:'/relations'},
+ {id:'foundation',name:'FOUNDATION',stage:'lab',dependencies:['trust'],proof:'sql',summary:'Restauration native PostgreSQL et reproduction des politiques propriétaires.',gate:'Sauvegarde hébergée complète, Auth et Storage.'},
+ {id:'publish',name:'PUBLISH',stage:'preview',dependencies:['causality','history','foundation'],proof:'application',summary:'Projection publique explicite par version, pilote fermé.',gate:'Recette réelle et activation ciblée.',route:'/pro/mini-site'},
+ {id:'release',name:'RELEASE',stage:'planned',dependencies:['design','booking','history','shop','sync','connect','relation','publish'],proof:null,summary:'Mise en production progressive.',gate:'Toutes les portes hébergées et métier doivent être validées.'}
 ];
 export const STAGES:Record<Stage,string>={preview:'Code preview',lab:'Recette isolée',demo:'Démonstration',planned:'À construire'};
 export function dependencyClosure(id:string,modules:readonly Module[]=MODULES):string[]{

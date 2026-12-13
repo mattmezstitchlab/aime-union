@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ExternalLink, Plus } from 'lucide-react';
 import { useSpaces } from '../contexts/SpacesContext';
@@ -14,6 +14,9 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
   const { data, loading, activeSpace, setActiveSpace, createSpace, refresh } = useSpaces();
   const { toast } = useToast();
   const [params,setParams]=useSearchParams();
+  const requestedSpace=params.get('space');
+  const appliedSpace=useRef<string|null>(null);
+  useEffect(()=>{if(!requestedSpace){appliedSpace.current=null;return}if(loading||appliedSpace.current===requestedSpace)return;const found=data?.workspaces.find(s=>String(s.id)===requestedSpace);if(!found)return;appliedSpace.current=requestedSpace;setActiveSpace(found.id);},[requestedSpace,loading,data,setActiveSpace]);
   const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
   const [open, setOpen] = useState(Boolean(!compact&&requestedUniverse&&params.get('creer')==='1'));
   const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};
@@ -91,6 +94,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
       )}
 
       {loading && <p className="text-sm text-muted">Chargement…</p>}
+      {!loading&&requestedSpace&&!data?.workspaces.some(s=>String(s.id)===requestedSpace)&&<p role="status" className="mb-4 text-sm text-muted">Cet espace n’est pas disponible dans votre compte.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {spaces.map((space) => {

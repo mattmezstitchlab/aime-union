@@ -20,6 +20,7 @@ export default function Spaces() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/plus" className="border border-ink bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-widest text-white">+ Studio ONE</Link>
           <Link to="/agenda-personnel" className="border border-line px-5 py-3 text-xs font-semibold uppercase tracking-widest">Agenda personnel</Link>
+          <Link to="/relations" className="border border-line px-5 py-3 text-xs font-semibold uppercase tracking-widest">Mes relations</Link>
           <Link to="/control" className="border border-line px-5 py-3 text-xs font-semibold uppercase tracking-widest">État du système</Link>
         </div>
         </div><div className="relative hidden h-[250px] overflow-hidden border border-line bg-sand lg:block"><img src={cover} alt="" className="h-full w-full object-cover grayscale"/><span className="absolute bottom-3 left-3 bg-white px-3 py-2 text-xs font-bold uppercase tracking-widest">{activeSpace?.title||'UNION · Univers'}</span></div></section>
