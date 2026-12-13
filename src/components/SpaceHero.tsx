@@ -3,7 +3,8 @@ import {X} from 'lucide-react';
 import type {Space,SpacesPayload} from '../contexts/SpacesContext';
 import {UNIVERSES} from '../lib/universes';
 import {PROFESSIONS} from '../lib/professionRegistry';
-import {relevantWorkshopTools} from '../lib/workshopRegistry';
+import {workspaceTools} from '../lib/workshopRegistry';
+import WorkspaceToolLibrary from './WorkspaceToolLibrary';
 import WorkspaceIdentity from './WorkspaceIdentity';
 import {WORKSPACE_COMMAND} from '../lib/capsuleEvents';
 import WorkspacePanel from './WorkspacePanel';
@@ -26,15 +27,16 @@ const colors:Record<string,string>={identity:'#a5b4fc',site:'#d8b4fe',time:'#93c
 export default function SpaceHero({space,data,owned,refresh,requestedField,heroNavigation}:{space:Space;data:SpacesPayload;heroNavigation?:ReactNode;owned:boolean;refresh:()=>Promise<void>;requestedField?:string}){
  const universe=UNIVERSES.find(u=>u.id===space.universe);
  const profession=PROFESSIONS.find(p=>p.id===(space.branding?.profession as {id?:string}|undefined)?.id);
- const tools=owned?relevantWorkshopTools(space.universe,profession).filter(t=>t.id!=='spaces'):[];
+ const tools=owned?workspaceTools(space.universe,profession,space.branding):[];
  const slides=[{id:'identity',label:'Identité',description:'Votre espace de travail'},...tools];
  const [selected,setSelected]=useState('identity');
  const [visited,setVisited]=useState<string[]>(['site']);
  function select(id:string){setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);if(id==='site')requestAnimationFrame(()=>document.getElementById('workspace-minisite')?.scrollIntoView({block:'start'}));}
  const [busy,setBusy]=useState(false);
+ const [aiOpen,setAiOpen]=useState(false);
  const [meOpen,setMeOpen]=useState(Boolean(requestedField));
  const [meSpace,setMeSpace]=useState(space.id);
- useEffect(()=>{const handle=(event:Event)=>{if((event as CustomEvent).detail==='me'){setMeOpen(v=>!v);}else setMeOpen(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
+ useEffect(()=>{const handle=(event:Event)=>{const cmd=(event as CustomEvent).detail;if(cmd==='me'){setMeOpen(v=>!v);setAiOpen(false);}else if(cmd==='ai'){setAiOpen(v=>!v);setMeOpen(false);}else if(typeof cmd==='string'&&cmd.startsWith('tool:')){select(cmd.slice(5));setAiOpen(false);setMeOpen(false);}else{setMeOpen(false);setAiOpen(false);}};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[]);
  const {toast}=useToast();
  const current=slides.find(s=>s.id===selected)||slides[0];
  const catalog=space.branding?.catalogLink as {version?:number;mode?:string;universe?:string}|undefined;
@@ -52,6 +54,7 @@ export default function SpaceHero({space,data,owned,refresh,requestedField,heroN
  </>;
  return <section aria-label="Atelier de l’espace" data-space-hero className="min-w-0 bg-white">
   {owned?<ProProvider><ProMiniSite workspaceMode workspaceTools={toolbox} heroNavigation={heroNavigation}/></ProProvider>:<div className="p-5"><h2 className="text-2xl font-bold">{space.title}</h2><p className="text-sm text-muted">{universe?.label||space.universe} · Espace partagé</p>{heroNavigation}</div>}
+  {aiOpen&&<WorkspacePanel title="AI · Bibliothèque" subtitle={space.title} onClose={()=>setAiOpen(false)}><WorkspaceToolLibrary onOpen={()=>setAiOpen(false)}/></WorkspacePanel>}
   {meOpen&&<WorkspacePanel title="ME · Mes espaces" subtitle="Mes informations et mes activités" onClose={()=>setMeOpen(false)}>
     <details className="mb-4 border-b border-line pb-3"><summary className="cursor-pointer font-bold text-sm">Mon identité commune</summary><div className="mt-3"><WorkspaceIdentity identity={data.identity} refresh={refresh}/></div></details>
     <div role="group" aria-label="Espaces à modifier" className="mb-4 grid gap-2">{data.workspaces.map(s=><button type="button" key={s.id} aria-pressed={meSpace===s.id} onClick={()=>setMeSpace(s.id)} className={'rounded-md border p-3 text-left '+(meSpace===s.id?'border-ink bg-sand':'border-line')}><span className="block text-sm font-bold">{s.title}</span><span className="text-xs text-muted">{UNIVERSES.find(u=>u.id===s.universe)?.label||s.universe}</span></button>)}</div>

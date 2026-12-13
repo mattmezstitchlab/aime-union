@@ -21,3 +21,10 @@ export function relevantWorkshopTools(universe?:string,profession?:{family:strin
  if(profession){const commerce=/Commerce|Artisanat|Immobilier/.test(profession.family)||['loueur','fleuriste','traiteur','decorateur','lieu','transporteur','reparateur'].includes(profession.id);const editorial=/Spectacle|Mémoire|Création/.test(profession.family)||universe==='artiste';return ['site','booking','time',...(commerce?['shop']:[]),'relations',...(editorial?['journal']:[])].map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);}
  return ids.map(id=>WORKSHOP_TOOLS.find(t=>t.id===id)).filter((t):t is WorkshopTool=>!!t);
 }
+
+/** Owner-selected extensions share the existing native instruments. Never infer permissions. */
+export function workspaceTools(universe:string,profession:{family:string;id:string}|undefined,branding:Record<string,unknown>){
+ const defaults=relevantWorkshopTools(universe,profession).filter(t=>t.id!=='spaces');
+ const extra=Array.isArray(branding.toolLibrary)?branding.toolLibrary:[];
+ return WORKSHOP_TOOLS.filter(t=>t.id!=='spaces'&&(defaults.some(d=>d.id===t.id)||(t.id!=='wedding'&&extra.includes(t.id))));
+}

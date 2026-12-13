@@ -27,7 +27,7 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
   const [previewSpaceId, setPreviewSpaceId] = useState<number | null>(null);
   const [visualEdit, setVisualEdit] = useState(false);
   const [heroEdit,setHeroEdit]=useState(false);
-  useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(v=>!v);}else if((event as CustomEvent).detail==='me')setHeroEdit(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
+  useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(v=>!v);}else if(['me','ai'].includes((event as CustomEvent).detail))setHeroEdit(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const [savedBlocks, setSavedBlocks] = useState('');
   const [revision,setRevision]=useState(0);
