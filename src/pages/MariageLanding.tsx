@@ -1,3 +1,4 @@
+import ToolPortalLink from '../components/ToolPortalLink';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UNIVERSES, universeLandingPath, universeExamplePath, universeStartPath, universeHeroImage, type Universe } from '../lib/universes';
@@ -199,7 +200,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
               const Icon = tool.icon;
               const target=profession?(index===0?'/pro/mini-site':index===1?bookingPath:index===2?'/espaces':'/espaces?profession='+encodeURIComponent(profession.id)+'&field='+encodeURIComponent(tool.title)):wedding?weddingPaths[index]:universe.workshop?.[index]?.route;
               return (
-                <Link to={target||destination}
+                <ToolPortalLink to={target||destination}
                   key={tool.title}
                   className="group block min-w-0 border-b border-r border-line px-5 py-8 transition-colors hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
                 >
@@ -209,7 +210,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
                   </div>
                   <h3 className="mt-7 text-[1.1rem] font-bold uppercase tracking-[-0.02em]">{tool.title}</h3>
                   <p className="mt-3 max-w-sm text-[0.87rem] leading-relaxed text-muted">{tool.text}</p>
-                </Link>
+                </ToolPortalLink>
               );
             })}
           </div>
