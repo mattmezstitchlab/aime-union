@@ -37,6 +37,8 @@ jobs:
             docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < "$migration"
             echo "::endgroup::"
           done
+      - name: Test concurrent seating allocations
+        run: bash scripts/audit-db/seating-concurrency.sh ${{ job.services.postgres.id }}
       - name: Assert RLS isolation with synthetic identities
         run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/isolation.sql
       - name: Test two-provider transaction and concurrency in isolated engine lab
