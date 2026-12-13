@@ -5,6 +5,7 @@ import {useAuth} from '../contexts/AuthContext';
 import {readHeroPreference} from '../lib/heroPreference';
 import {useHeroMode,setHeroMode} from '../lib/heroMode';
 import {UNIVERSE_BENEFITS,PROFESSION_BENEFITS} from '../lib/heroCopy';
+import PulseZoom from './PulseZoom';
 import {PulseScale} from './PulseScale';
 import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
@@ -19,6 +20,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
   const preference=user?readHeroPreference(user.id):null;
   const preferredProfession=PROFESSIONS.findIndex(p=>p.id===preference?.profession);
   const preferredUniverse=universes.findIndex(u=>u.id===preference?.universe);
+  const [zoom,setZoom]=useState(false);
   const [index,setIndex]=useState(()=>preferredProfession>=0?preferredProfession:Math.max(0,preferredUniverse));
   const sharedMode=useHeroMode();
   const initialMode=preferredProfession>=0?'professions':'universes';
@@ -42,6 +44,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
     if(count)setIndex((next+count)%count);
   }
   if(!current)return null;
+  const zoomUniverse=mode==='universes'?current.id:professions.find(p=>p.id===current.id)?.universe||'';
   return <section aria-label="Découvrir les univers AIME®" aria-roledescription="carrousel"
     className="relative isolate flex min-h-[min(780px,86svh)] flex-col justify-end overflow-hidden bg-ink text-white"
     onKeyDown={e=>{if(!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLSelectElement)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));}}}>
@@ -61,7 +64,7 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       <Link to={current.path} className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">Découvrir</Link>
       </div><div className="aime-grid-span-all mt-10 sm:mt-14">
         <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index%Math.max(1,count)+1)} / {format(count)}</p>
-        <div className="mt-3"><PulseScale bare minimal precision={mode==='professions'} labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
+        <div className="mt-3"><PulseScale bare minimal precision={mode==='professions'} labels={slides.map(u=>u.label)} index={index%Math.max(1,count)} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div><button type="button" aria-expanded={zoom} onClick={()=>setZoom(v=>!v)} className="min-h-11 border border-white/40 px-3 text-xs font-bold">{zoom?'− Réduire':'＋ Explorer les instruments'}</button>{zoom&&<PulseZoom key={mode+':'+current.id} universe={zoomUniverse} profession={mode==='professions'?current.id:undefined} onClose={()=>setZoom(false)}/>}
       </div>
     </div>
   </section>;
