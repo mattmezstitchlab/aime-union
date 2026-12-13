@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/auth-lab/**'
       - 'src/lib/collectiveClient.ts'
+      - 'src/lib/relationClient.ts'
+      - 'scripts/audit-db/relation-lab.sql'
       - '.github/workflows/union-auth-lab.yml'
       - 'scripts/audit-db/engine-lab.sql'
       - 'scripts/audit-db/engine-bridge.sql'
@@ -38,7 +40,7 @@ jobs:
       - name: Load private test schemas and close collaboration access
         run: |
           set -euo pipefail
-          for script in engine-lab engine-bridge collaboration-candidate; do
+          for script in engine-lab engine-bridge collaboration-candidate relation-lab; do
             docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres < "scripts/audit-db/$script.sql"
           done
           docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c "REVOKE ALL ON public.space_permissions,public.space_invitations,public.relations FROM PUBLIC,anon,authenticated;"

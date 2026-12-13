@@ -1,6 +1,8 @@
 // Test-only HTTP adapter. No route registration in deployed application.
 import {randomBytes} from 'node:crypto';
 const positive=v=>Number.isSafeInteger(v)&&v>0;
+const date=v=>v===null||(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v);
+const shared=b=>text(b.title,160)&&typeof b.update==='string'&&b.update.length<=2000&&date(b.due);
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 export function makeCollectiveHandler({verify,commands}){
  return async function handle(req,res){
@@ -17,6 +19,24 @@ export function makeCollectiveHandler({verify,commands}){
   if(['actor','actor_id','user_id','verified_email','coordinator'].some(k=>Object.hasOwn(b,k)))return reply(400,{error:'Actor is derived from session'});
   try{
    switch(b.action){
+    case 'relation-list': return reply(200,{items:await commands.relationList(user)});
+    case 'relation-issue': {
+     if(!positive(b.workspace_id)||!positive(b.intake_id)||!text(b.email,254)||!/^\S+@\S+\.\S+$/.test(b.email)||!shared(b))return reply(400,{error:'Invalid relation'});
+     const token=randomBytes(32).toString('hex');
+     return reply(201,{id:await commands.relationIssue(user,b,token),token});
+    }
+    case 'relation-accept':
+     if(typeof b.token!=='string'||!/^[a-f0-9]{64}$/.test(b.token))return reply(400,{error:'Invalid token'});
+     return reply(200,{id:await commands.relationAccept(user,b.token)});
+    case 'relation-update':
+     if(!positive(b.id)||!positive(b.version)||!shared(b))return reply(400,{error:'Invalid update'});
+     return reply(200,{version:await commands.relationUpdate(user,b)});
+    case 'relation-ack':
+     if(!positive(b.id)||!positive(b.version))return reply(400,{error:'Invalid acknowledgment'});
+     await commands.relationAck(user,b);return reply(200,{ok:true});
+    case 'relation-revoke':
+     if(!positive(b.id)||b.confirmed!==true)return reply(400,{error:'Confirmation required'});
+     await commands.relationRevoke(user,b.id);return reply(200,{ok:true});
     case 'invite': {
      if(!positive(b.workspace_id)||!text(b.email,254)||!/^\S+@\S+\.\S+$/.test(b.email))return reply(400,{error:'Invalid invitation'});
      const token=randomBytes(32).toString('hex');

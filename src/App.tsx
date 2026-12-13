@@ -16,6 +16,7 @@ import Spaces from './pages/Spaces';
 import PlusStudio from './pages/PlusStudio';
 import PersonalAgenda from './pages/PersonalAgenda';
 import Booking from './pages/Booking';
+import Relations from './pages/Relations';
 import Shop from './pages/Shop';
 import Control from './pages/Control';
 import JournalArticle from './pages/JournalArticle';
@@ -104,6 +105,7 @@ export default function App() {
             <Route path="/legal/:doc" element={<Legal />} />
             <Route path="/plus" element={<ProtectedRoute><SpacesProvider><PlusStudio /></SpacesProvider></ProtectedRoute>} />
             <Route path="/agenda-personnel" element={<ProtectedRoute><SpacesProvider><PersonalAgenda /></SpacesProvider></ProtectedRoute>} />
+            <Route path="/relations" element={<ProtectedRoute><Relations /></ProtectedRoute>} />
             <Route path="/booking" element={<ProtectedRoute><SpacesProvider><Booking /></SpacesProvider></ProtectedRoute>} />
             <Route path="/shop" element={<ProtectedRoute><SpacesProvider><Shop /></SpacesProvider></ProtectedRoute>} />
             <Route path="/control" element={<ProtectedRoute><Control /></ProtectedRoute>} />

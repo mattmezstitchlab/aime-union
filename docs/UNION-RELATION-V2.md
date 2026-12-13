@@ -1,0 +1,2 @@
+# Relation V2
+Private SQL list projection, typed transport and authenticated loopback commands added to existing disposable Supabase Auth recipe. Tests use actual local accounts, reject wrong email, spoofed actor, outsider access, stale acknowledgments, revoke and direct table access. `/relations` is explicitly a local demo, not connected to real accounts or invitation delivery; no hosted route or migrations. No new paid service. SQL V1 and application V1 CI passed; V2 must pass fresh CI before any deployment decision.

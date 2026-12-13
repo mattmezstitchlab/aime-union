@@ -105,6 +105,13 @@ BEGIN
  PERFORM union_relation_lab.lock_source(s.workspace_id,s.intake_id,p_actor);
  UPDATE union_relation_lab.share SET status='revoked',acknowledged_version=NULL WHERE id=p_id;
 END $fn$;
+CREATE FUNCTION union_relation_lab.my_shared(p_actor text)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog AS $fn$
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',s.id,'title',s.shared_title,'update',s.shared_update,'due',s.shared_due,'status',s.status,'version',s.version,'acknowledged',coalesce(s.acknowledged_version=s.version,false),'role',CASE WHEN s.owner_id=p_actor THEN 'owner' ELSE 'recipient' END) ORDER BY s.id),'[]'::jsonb)
+ FROM union_relation_lab.share s JOIN public.workspaces w ON w.id=s.workspace_id AND w.owner_user_id=s.owner_id AND w.status='active'
+ JOIN public.publications p ON p.id=s.intake_id AND p.workspace_id=w.id AND p.kind='project-intake' AND p.visibility='private'
+ WHERE p_actor IS NOT NULL AND (s.owner_id=p_actor OR (s.status='accepted' AND s.recipient_id=p_actor))
+$fn$;
 REVOKE ALL ON ALL TABLES IN SCHEMA union_relation_lab FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA union_relation_lab FROM PUBLIC,anon,authenticated;
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA union_relation_lab FROM PUBLIC,anon,authenticated;

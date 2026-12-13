@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {createClient} from '@supabase/supabase-js';
 import {createServer} from 'node:http';
 import {makeCollectiveHandler} from './http-adapter.mjs';
+import {relationClient} from '../../src/lib/relationClient.ts';
 import {collectiveClient} from '../../src/lib/collectiveClient.ts';
 const {API_URL,ANON_KEY,SERVICE_ROLE_KEY,UNION_DB_CONTAINER}=process.env;
 if(!API_URL||!ANON_KEY||!SERVICE_ROLE_KEY||!UNION_DB_CONTAINER||!['127.0.0.1','localhost'].includes(new URL(API_URL).hostname)||UNION_DB_CONTAINER!=='supabase_db_union-auth-local')throw Error('Local-only guard');
@@ -46,9 +47,16 @@ assert.ok(offers.every(Number.isSafeInteger));
 // Actual loopback HTTP boundary with verified JWTs, no actor accepted from payload.
 function run(user,query){
  try{return value(sql(query,user.id))}
- catch(e){const message=String(e.stderr||'');const code=/Forbidden|Not a participant|Verified identity required|permission expired|no longer eligible/.test(message)?'42501':/conflict|exclusion constraint/.test(message)?'23P01':/Invalid|Eligible free offer/.test(message)?'22023':'unknown';throw Object.assign(Error('Database operation failed'),{code})}
+ catch(e){const message=String(e.stderr||'');const code=/Forbidden|Not a participant|Verified identity required|permission expired|no longer eligible/.test(message)?'42501':/conflict|exclusion constraint/i.test(message)?'23P01':/Invalid|Eligible free offer/.test(message)?'22023':'unknown';throw Object.assign(Error('Database operation failed'),{code})}
 }
+const due=v=>v===null?'NULL':q(v)+'::date';
 const commands={
+ relationList:u=>JSON.parse(run(u,'SELECT union_relation_lab.my_shared('+q(u.id)+')')),
+ relationIssue:(u,b,token)=>Number(run(u,'SELECT union_relation_lab.issue('+[q(u.id),b.workspace_id,b.intake_id,q(b.email),q(token),"now()+interval '1 day'",q(b.title),q(b.update),due(b.due)].join(',')+')')),
+ relationAccept:(u,token)=>Number(run(u,'SELECT union_relation_lab.accept('+[q(u.id),q(u.email),q(token)].join(',')+')')),
+ relationUpdate:(u,b)=>Number(run(u,'SELECT union_relation_lab.update_shared('+[q(u.id),b.id,b.version,q(b.title),q(b.update),due(b.due)].join(',')+')')),
+ relationAck:(u,b)=>run(u,'SELECT union_relation_lab.acknowledge('+[q(u.id),b.id,b.version].join(',')+') IS NULL'),
+ relationRevoke:(u,id)=>run(u,'SELECT union_relation_lab.revoke('+[q(u.id),id].join(',')+') IS NULL'),
  invite:(u,w,email,token)=>Number(run(u,"SELECT union_collab_candidate.issue_invitation("+[q(u.id),w,q(email),q(token),"now()+interval '1 day'"].join(',')+")")),
  acceptInvite:(u,token)=>Number(run(u,"SELECT union_collab_candidate.accept_invitation("+[q(u.id),q(u.email),q(token)].join(',')+")")),
  request:(u,b)=>Number(run(u,"SELECT union_engine_lab.request_account("+[b.workspace_id,q(b.key),q(b.title),q(b.start)+'::timestamptz',q(b.end)+'::timestamptz','ARRAY['+b.providers.join(',')+']'].join(',')+")")),
@@ -111,5 +119,30 @@ try{
  const version=current.version;
  assert.equal(await clientFor(owner).cancel(cid,version),'cancelled');
  for(const account of [a,b]){assert.deepEqual((await call(account,{action:'agenda'},200)).entries,[]);assert.equal((await clientFor(account).commitments())[0].status,'cancelled');}
+ const intake=Number(value(sql("INSERT INTO public.publications(workspace_id,kind,title,visibility,content) VALUES("+workspaces[0]+",'project-intake','PRIVATE SOURCE','private','{}') RETURNING id")));
+ const rel=account=>relationClient(async body=>{const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+account.token},body:JSON.stringify(body)});if(!response.ok)throw Error('HTTP '+response.status);return response.json()});
+ const shareInput={workspace_id:workspaces[0],intake_id:intake,email:other.email,title:'Shared project',update:'Send proposal',due:'2027-06-01'};
+ await call(a,{action:'relation-issue',...shareInput},403);
+ await call(owner,{action:'relation-issue',...shareInput,actor:users[0].id},400);
+ const issued=await rel(owner).issue(shareInput);
+ assert.deepEqual(await rel(other).list(),[]);
+ await call(a,{action:'relation-accept',token:issued.token},403);
+ assert.equal(await rel(other).accept(issued.token),issued.id);
+ assert.equal(await rel(other).accept(issued.token),issued.id);
+ const shared=(await rel(other).list())[0];
+ assert.equal(shared.role,'recipient');assert.equal(shared.title,'Shared project');assert.ok(!JSON.stringify(shared).includes('PRIVATE SOURCE'));
+ assert.deepEqual(await rel(a).list(),[]);
+ await call(other,{action:'relation-update',id:issued.id,version:1,title:'Forbidden',update:'',due:null},403);
+ await rel(other).ack(issued.id,1);
+ assert.equal((await rel(owner).list())[0].acknowledged,true);
+ assert.equal(await rel(owner).update({id:issued.id,version:1,title:'Shared project',update:'Updated proposal',due:'2027-06-02'}),2);
+ assert.equal((await rel(other).list())[0].due,'2027-06-02');
+ assert.equal((await rel(other).list())[0].acknowledged,false);
+ await call(other,{action:'relation-ack',id:issued.id,version:1},409);
+ await rel(owner).revoke(issued.id);
+ assert.deepEqual(await rel(other).list(),[]);
+ assert.ok((await other.client.schema('union_relation_lab').from('share').select('id')).error);
+ assert.equal((await other.client.from('publications').select('id').eq('id',intake)).data?.length,0);
+ console.log('PASS: targeted relation, real Auth email consent, limited projection, revision, revoke');
  console.log('PASS: loopback HTTP, real Auth JWT, actor spoof denial, private invitation, atomic booking, personal agenda, cancellation');
 }finally{await new Promise(resolve=>server.close(resolve))}
