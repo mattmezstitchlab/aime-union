@@ -1,0 +1,2 @@
+# FUSION V2
+Select private owner-scoped booking offers or private agenda entries with actual start/end. Fixed price cents converted to euros, free=0, quote=blank. Appointment supplies duration only. Source selection copies values; explicit reload resets simulation. No implicit live overwrite, no writes, no external distance. Booking button opens scoped NORTH portal. V1 build and MEMORY three recipes passed; V2 CI pending. No archive reinspection or migration performed in this step.

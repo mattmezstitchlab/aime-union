@@ -86,3 +86,5 @@ jobs:
       - run: node --experimental-strip-types scripts/test-portal-memory.mjs
 
       - run: node --experimental-strip-types scripts/test-fusion.mjs
+
+      - run: node --experimental-strip-types scripts/test-fusion-sources.mjs
