@@ -149,10 +149,11 @@ try{
  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Se déconnecter',exact:true}).click();await page.waitForURL(origin+'/connexion');
  await login(b, '/relations');await page.goto(origin+'/relations');await page.getByText('Version 1 · Lecture confirmée',{exact:true}).waitFor();
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Révoquer',exact:true}).click();await page.getByText('Partagé par vous · Révoquée',{exact:true}).waitFor();
- const after=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});
+ const fresh=await outsider.auth.signInWithPassword({email:a.email,password:a.password});assert.equal(fresh.error,null);
+ const after=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+fresh.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});
  assert.equal(after.status,200);assert.deepEqual((await after.json()).items,[]);
  env.UNION_RELATION_PILOT_ENABLED='false';
- const closed=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+session.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});assert.equal(closed.status,503);
+ const closed=await fetch(origin+'/api/universe',{method:'POST',headers:{authorization:'Bearer '+fresh.data.session.access_token,'content-type':'application/json'},body:JSON.stringify({action:'relation-list'})});assert.equal(closed.status,503);
  console.log('PASS actual relation UI, verified recipient, private projection, direct RPC denial, acknowledgement, revocation and kill switch');
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium sign-in, session reload, global sign-out, account switch, private search and workspace isolation');
