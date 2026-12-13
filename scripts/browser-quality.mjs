@@ -31,8 +31,8 @@ try{
    await visit('/metiers');await page.getByRole('textbox',{name:'Rechercher un métier'}).fill('saxophoniste');await page.getByRole('link',{name:/Musicien \/ saxophoniste/}).waitFor();await overflow();
    await visit('/metiers/musicien/exemple');await overflow();await page.screenshot({path:'quality-browser/metier-'+width+'.png'});
   });
-  await check(width+'px universe and wedding demo',async()=>{await visit('/univers/artiste/exemple');await overflow();await visit('/site/demonstration');await overflow();await page.screenshot({path:'quality-browser/mariage-'+width+'.png'})});
-  await check(width+'px protected routes redirect',async()=>{for(const path of ['/espaces','/booking','/relations','/journal-studio','/design-system']){await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.waitForURL(origin+'/connexion');assert.equal(errors.length,0,errors.join('; '));}await overflow()});
+  await check(width+'px universe and wedding templates',async()=>{await visit('/univers/artiste/exemple');await overflow();await visit('/univers/mariage/exemple');await overflow();await page.screenshot({path:'quality-browser/mariage-'+width+'.png'})});
+  await check(width+'px protected routes redirect',async()=>{for(const path of ['/espaces','/booking','/relations','/journal-studio','/design-system']){await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.waitForURL(origin+'/connexion');assert.equal(errors.length,0,errors.join('; '));await page.getByRole('button',{name:'Se connecter',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Se connecter',exact:true}).isEnabled(),false);assert.equal(await page.getByText('Mode démonstration',{exact:true}).count(),0);}await overflow()});
   await context.close();
  }
 }finally{await browser?.close();server.kill();await mkdir('quality-browser',{recursive:true});await (await import('node:fs/promises')).writeFile('quality-browser/results.json',JSON.stringify(results,null,2))}

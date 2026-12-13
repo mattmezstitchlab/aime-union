@@ -7,7 +7,7 @@ type Mode='desktop'|'mobile'|'mobile-full';
 
 // Only paths generated from the existing public example registry are accepted.
 // The actual examples are rendered inside their own responsive viewport, not recreated.
-const allowedPath=(path:string)=>path==='/site/demonstration'||/^\/univers\/[a-z]+\/exemple$/.test(path)||/^\/metiers\/[a-z]+(?:-[a-z]+)*\/exemple$/.test(path);
+const allowedPath=(path:string)=>/^\/univers\/[a-z]+\/exemple$/.test(path)||/^\/metiers\/[a-z]+(?:-[a-z]+)*\/exemple$/.test(path);
 
 function DeviceViewport({device,path,title,full=false}:{device:Device;path:string;title:string;full?:boolean}){
  const host=useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export default function UniverseDevicePreview({examplePath,title}:{examplePath:s
      <div className="union-monitor-chin"><span/></div>
     </div>
     <div className="union-monitor-neck"/><div className="union-monitor-foot"/>
-    <p className="union-device-caption">Explorez le site dans l’écran.</p>
+    <p className="union-device-caption">Structure de votre future vitrine.</p>
    </figure>
    <figure className="union-device-mobile">
     <figcaption className="union-device-label"><Smartphone size={15}/> Mobile</figcaption>
@@ -78,7 +78,7 @@ export default function UniverseDevicePreview({examplePath,title}:{examplePath:s
     <p className="union-device-caption">Même site, format mobile.</p>
    </figure>
   </div>
-  <div className="union-device-bottom"><p>Exemple interactif · aucune donnée transmise.</p>
+  <div className="union-device-bottom"><p>Modèle de création · renseignez vos propres informations dans votre espace.</p>
     <button type="button" aria-expanded={full} aria-controls="union-mobile-full" onClick={()=>setFull(v=>!v)}>{full?'Replier la page mobile':'Voir la page mobile en entier'} {full?<ArrowUp size={14}/>:<ArrowDown size={14}/>}</button>
   </div>
   {full&&<div id="union-mobile-full" className="union-mobile-full"><p className="union-device-label">Version mobile · page entière</p><div className="union-mobile-sheet"><DeviceViewport device="mobile" path={examplePath} title={title} full/></div></div>}

@@ -62,7 +62,7 @@ export function universeStatusLabel(status: string) {
 
 /** Public product page, shared by every entry point. */
 export function universeLandingPath(id:string) { return id==='mariage'?'/mariage':'/univers/'+encodeURIComponent(id); }
-export function universeExamplePath(id:string) { return id==='mariage'?'/site/demonstration':universeLandingPath(id)+'/exemple'; }
+export function universeExamplePath(id:string) { return '/univers/'+encodeURIComponent(id)+'/exemple'; }
 export function universeStartPath(id:string) { return id==='mariage'?'/studio':'/espaces?univers='+encodeURIComponent(id)+'&creer=1'; }
 
 /** Shared hero photograph for the public product page and home carousel. */

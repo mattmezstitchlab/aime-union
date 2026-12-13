@@ -89,7 +89,7 @@ export default function StudioLayout() {
       <Field label="Ville (facultative)"><Input value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></Field>
       {createError && <p role="alert" className="text-sm">{createError}</p>}
       <Button type="submit" loading={creating}>Créer mon atelier privé</Button>
-      <Link to="/site/demonstration" className="ml-4 text-sm underline">Voir un exemple</Link>
+      <Link to="/mariage" className="ml-4 text-sm underline">Informations sur l’atelier</Link>
     </form>
   </main>;
 

@@ -75,16 +75,16 @@ export default function UniversalLanding() {
         <div className="mx-auto max-w-[1500px]">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <p className="index-tag mb-3">[MINI-SITE] · APERÇU INTERACTIF</p>
+              <p className="index-tag mb-3">[MINI-SITE] · MODÈLE RESPONSIVE</p>
               <h2 id="landing-minisite-heading" className="text-[2.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.05em] sm:text-[3.6rem]">
                 Un même site.<br />Deux formats.
               </h2>
             </div>
             <Link to={universeExamplePath('mariage')} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
-              Explorer le mini-site de démonstration <ArrowRight size={15} aria-hidden="true" />
+              Découvrir le modèle de vitrine <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-          <UniverseDevicePreview examplePath={universeExamplePath('mariage')} title="Camille & Étienne" />
+          <UniverseDevicePreview examplePath={universeExamplePath('mariage')} title="Votre mini-site" />
         </div>
       </section>
 

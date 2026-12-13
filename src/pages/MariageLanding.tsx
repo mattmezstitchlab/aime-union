@@ -129,7 +129,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
             <a href="#outils" className="transition-opacity hover:opacity-60">
               Outils
             </a>
-            <a href="#minisite" className="transition-opacity hover:opacity-60">Exemple</a>
+            <a href="#minisite" className="transition-opacity hover:opacity-60">Modèle</a>
             <a href="#journal" className="transition-opacity hover:opacity-60">Journal</a>
             <Link to={profession?"/metiers":"/univers"} className="transition-opacity hover:opacity-60">{profession?"Métiers":"Univers"}</Link>
             <a href="#methode" className="transition-opacity hover:opacity-60">
@@ -204,7 +204,7 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
               href="#minisite"
               className="inline-flex items-center gap-2.5 border border-white/60 px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/10"
             >
-              Voir un exemple
+              Voir le modèle
             </a>
           </motion.div>
 
@@ -269,18 +269,18 @@ export function UniverseProductLanding({universe,profession}:{universe:Universe;
             </div>
             <div className="lg:col-span-5 lg:pt-3">
               <p className="max-w-md text-[0.98rem] leading-relaxed text-muted">
-                {profession?'Explorez un modèle de vitrine métier sur ordinateur et sur mobile. Les exemples sont fictifs, les images illustrent la famille d’activité.':wedding?'Retrouvez le mini-site complet de Camille & Étienne, sur ordinateur et sur mobile. Explorez leur histoire, les photos, le programme et la réponse à l’invitation.':'Explorez le site complet de cet univers, directement sur ordinateur et sur mobile. Les deux aperçus utilisent le même contenu.'}
+                Découvrez la structure du modèle sur ordinateur et sur mobile. Les informations sont à renseigner dans votre propre espace, sans données personnelles préremplies.
               </p>
             </div>
           </div>
-          <UniverseDevicePreview key={profession?.id||universe.id} examplePath={example} title={wedding?'Camille & Étienne':label}/>
+          <UniverseDevicePreview key={profession?.id||universe.id} examplePath={example} title={wedding?'Votre mariage':label}/>
           {profession&&<div className="mt-8 text-center"><Link to={example} className="text-sm font-semibold underline">Ouvrir le modèle de vitrine en pleine page</Link></div>}
           <div className="mx-auto mt-12 max-w-3xl">
             <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
               {(profession?profession.offers:wedding?[
                 'Directions artistiques, palettes et typographies réglables',
                 'Photos et galeries personnalisables',
-                'RSVP interactif en exemple, sans envoi',
+                'Réponses des invités après activation de la publication',
                 'Compte à rebours et programme',
               ]:(universe.collections||[]).map(c=>'Collection · '+c)).map(item=><li key={item} className="flex items-start gap-3 border-b border-line py-4 text-[0.92rem]"><Check size={15} className="mt-0.5 shrink-0"/>{item}</li>)}
             </ul>
