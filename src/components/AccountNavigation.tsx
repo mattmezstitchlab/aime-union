@@ -42,7 +42,7 @@ function Capsule(){
  const pageLinks=isHome?[['L’atelier','#atelier'],['Les univers','#univers'],['Les métiers','/metiers']]:isProduct?[['Outils','#outils'],['Modèle','#minisite'],['Atelier','#atelier'],['Journal','#journal'],['Méthode','#methode']]:[];
  const studioLinks=[['Tableau de bord','/studio'],['Éditeur du site','/studio/editeur'],['Invités & RSVP','/studio/invites'],['Plan de table','/studio/plan-de-table'],['Prestataires','/studio/prestataires'],['Programme','/studio/planning'],['Jour J','/studio/jour-j'],['Tâches','/studio/taches'],['Budget','/studio/budget'],['Idées','/studio/idees'],['Communication','/studio/communication'],['Messages','/studio/messages'],['Réglages','/studio/reglages']];
  const [tab,setTab]=useState<'universe'|'profession'|'instrument'|'context'|'agenda'>(isProduct||isPro||isStudio||isHome?'context':'universe');const [family,setFamily]=useState('');
- const [owned,setOwned]=useState<SearchSpace[]>([]),[privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
+ const [privateState,setPrivateState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  const root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),field=useRef<HTMLInputElement>(null);
  let stored:string|null=null;try{stored=safeSpace(window.localStorage.getItem('union.active-space'))}catch{/* stockage indisponible */}
  const space=safeSpace(new URLSearchParams(location.search).get('space'))||stored;
@@ -54,15 +54,15 @@ function Capsule(){
   document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
   return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside)};
  },[open,spacesOpen]);
- async function refreshNorth(){const seq=++syncSeq.current;try{const fresh=await apiGet<SpacesPayload>('/api/universe');if(seq===syncSeq.current){setSnapshot(fresh);setOwned([...(fresh.workspaces||[]),...(fresh.joinedWorkspaces||[])]);setPrivateState('ready');setSyncedAt(Date.now());setSyncIssue('')}}catch(e){if(seq===syncSeq.current){setSyncIssue('Actualisation impossible. Vérifiez la connexion.');setPrivateState('error')}throw e}}
+ async function refreshNorth(){const seq=++syncSeq.current;try{const fresh=await apiGet<SpacesPayload>('/api/universe');if(seq===syncSeq.current){setSnapshot(fresh);setPrivateState('ready');setSyncedAt(Date.now());setSyncIssue('')}}catch(e){if(seq===syncSeq.current){setSyncIssue('Actualisation impossible. Vérifiez la connexion.');setPrivateState('error')}throw e}}
  useEffect(()=>{
   if(!user)return;
   setPrivateState('loading');void refreshNorth().catch(()=>{});
   const changed=()=>{void refreshNorth().catch(()=>{})};
   window.addEventListener(DATA_CHANGED,changed);
   return()=>{syncSeq.current++;window.removeEventListener(DATA_CHANGED,changed)};
- },[open,spacesOpen,user?.id,location.pathname,location.search]);
- const allSpaces=[...(snapshot?.workspaces||[]),...(snapshot?.joinedWorkspaces||[])];const active=allSpaces.find(s=>String(s.id)===space)||allSpaces[0];
+ },[user?.id]);
+ const allSpaces=[...(snapshot?.workspaces||[]),...(snapshot?.joinedWorkspaces||[])];const owned:SearchSpace[]=allSpaces;const active=allSpaces.find(s=>String(s.id)===space)||allSpaces[0];
  function goSpace(id?:number){if(busyRef.current)return;if(id&&path==='/espaces'&&id===active?.id){setSpacesOpen(false);setOpen(false);setPortal(null);setSearch('');return}if(document.querySelector('[data-workspace-dirty="true"]')&&!window.confirm('Quitter ce brouillon sans enregistrer ?'))return;setSpacesOpen(false);setOpen(false);setPortal(null);setSearch('');navigate(id?'/espaces?space='+id:'/espaces?creer=1');}
  const activeConfig=UNIVERSES.find(u=>u.id===active?.universe);const activeProfession=PROFESSIONS.find(p=>p.id===(active?.branding?.profession as {id?:string}|undefined)?.id);
  const localContext=(isStudio||isPro)?liveContext:null;

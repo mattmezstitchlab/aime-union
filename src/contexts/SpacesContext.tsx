@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {useLocation} from 'react-router-dom';
 import {rememberHeroPreference} from '../lib/heroPreference';
 import {DATA_CHANGED} from '../lib/capsuleEvents';
@@ -81,12 +81,15 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
+  const refreshSeq=useRef(0);
 
   const refresh = useCallback(async () => {
+    const seq=++refreshSeq.current;
     if(!accountId){setData(null);setActiveId(null);setError(null);setLoading(authLoading);return;}
     try {
       setError(null);
       const payload = await apiGet<SpacesPayload>('/api/universe');
+      if(seq!==refreshSeq.current)return;
       setData(payload);
       const requested = Number(new URLSearchParams(window.location.search).get('space')) || null;
       const stored = Number(window.localStorage.getItem(STORAGE_KEY)) || null;
@@ -101,15 +104,17 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
       if (next) window.localStorage.setItem(STORAGE_KEY, String(next));
       else window.localStorage.removeItem(STORAGE_KEY);
     } catch (err) {
+      if(seq!==refreshSeq.current)return;
       setData(null);setActiveId(null);
       setError(err instanceof Error ? err.message : 'Chargement impossible.');
     } finally {
-      setLoading(false);
+      if(seq===refreshSeq.current)setLoading(false);
     }
   }, [accountId,authLoading]);
 
   useEffect(() => {
-    refresh();
+    void refresh();
+    return ()=>{refreshSeq.current++};
   }, [refresh]);
 
   useEffect(()=>{const changed=()=>{void refresh()};window.addEventListener(DATA_CHANGED,changed);return()=>window.removeEventListener(DATA_CHANGED,changed)},[refresh]);
