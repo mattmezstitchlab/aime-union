@@ -61,3 +61,5 @@ jobs:
         run: |
           docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/relation-lab.sql
           docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/relation-test.sql
+      - name: Rehearse native backup and restore with hosted owner-only policy parity
+        run: bash scripts/audit-db/foundation-restore.sh ${{ job.services.postgres.id }}
