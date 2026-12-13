@@ -5,6 +5,7 @@ import {TimeRow} from './TimeRow';
 import IdentityCard from './IdentityCard';
 import type {CausalContext} from '../lib/causalTypes';
 import {resolveHero} from '../../api/_causality.js';
+import {videoDestination} from '../lib/safeNavigation';
 
 import type {UniversalBlock} from '../lib/blockTypes';
 export type {UniversalBlock} from '../lib/blockTypes';
@@ -268,8 +269,8 @@ export default function UniversalSite({
             return <section key={index} className="bg-sand px-5 py-12 sm:px-8 sm:py-16"><div className="mx-auto grid max-w-[1500px] gap-8 lg:grid-cols-12"><div className="lg:col-span-5"><SectionHead index={key} title={block.title||'Questions'} font={branding?.font}/>{block.body&&<p className="mt-4 text-sm text-muted">{block.body}</p>}</div><div className="lg:col-span-7">{(block.items||[]).map((item,i)=><details key={i} className="border-t border-line py-5 last:border-b"><summary className="cursor-pointer font-semibold">{item.title}</summary><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">{item.body}</p></details>)}</div></div></section>;
 
           case 'video': {
-            const url = block.url || '';
-            const embed = /youtube\.com|youtu\.be|vimeo\.com/.test(url);
+            const destination = videoDestination(block.url);
+            const embed = destination?.embed;
             return (
               <section key={index} className="px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mx-auto max-w-[1500px]">
@@ -277,18 +278,20 @@ export default function UniversalSite({
                   {embed ? (
                     <div className="mt-8 aspect-video w-full overflow-hidden bg-night">
                       <iframe
-                        src={url}
+                        src={embed}
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
                         title={block.title || 'Vidéo'}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                         className="h-full w-full border-0"
                       />
                     </div>
-                  ) : url ? (
+                  ) : destination ? (
                     <a
-                      href={url}
+                      href={destination.link}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="mt-6 inline-block border border-line px-5 py-3 text-[0.72rem] font-semibold uppercase tracking-[0.16em] transition-colors hover:border-ink"
                     >
                       Voir la vidéo

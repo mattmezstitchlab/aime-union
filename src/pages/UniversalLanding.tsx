@@ -50,11 +50,11 @@ export default function UniversalLanding() {
     <div className="min-h-screen bg-white">
       <a className="union-skip-link" href="#univers">Aller au contenu principal</a>
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:flex-nowrap sm:gap-6 sm:px-8">
           <Link to="/" className="text-[1rem] font-extrabold uppercase tracking-[-0.03em]">
             Union
           </Link>
-          <nav aria-label="Navigation principale" className="flex flex-wrap items-center gap-4 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
+          <nav aria-label="Navigation principale" className="order-3 flex w-full flex-wrap items-center gap-4 sm:order-none sm:w-auto text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
             <a href="#univers" className="transition-opacity hover:opacity-60">Les univers</a>
             <Link to="/metiers" className="transition-opacity hover:opacity-60">Les métiers</Link>
           </nav>

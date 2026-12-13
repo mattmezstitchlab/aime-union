@@ -42,7 +42,7 @@ jobs:
         run: |
           npm audit --omit=dev --json > audit-runtime.json || true
           npm audit --json > audit-all.json || true
-          node -e "for(const f of ['audit-runtime.json','audit-all.json']){const a=require('./'+f);console.log(f,JSON.stringify(a.metadata?.vulnerabilities||a.error||'unavailable'))}"
+          node scripts/report-dependency-audit.mjs audit-runtime.json audit-all.json
       - uses: actions/upload-artifact@v4
         with:
           name: dependency-audit
@@ -60,3 +60,4 @@ jobs:
       - run: node --experimental-strip-types scripts/test-editor-structure.mjs
       - run: node scripts/test-component-registry.mjs
       - run: node scripts/test-design-system.mjs
+      - run: node --experimental-strip-types scripts/test-safe-navigation.mjs

@@ -1,0 +1,39 @@
+// Chromium smoke on local built assets, no real accounts or external calls.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+const toolDir=process.env.UNION_BROWSER_TOOLS;
+if(!toolDir)throw Error('Isolated Playwright directory required');
+const {chromium}=await import(pathToFileURL(join(toolDir,'node_modules/playwright/index.mjs')).href);
+const origin='http://127.0.0.1:4173',server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort'],{stdio:'inherit'});
+let browser;const failures=[],results=[];
+async function check(label,fn){try{await fn();results.push({label,ok:true});console.log('PASS '+label)}catch(e){results.push({label,ok:false,error:String(e.message).slice(0,400)});failures.push(label);console.log('FAIL '+label+': '+e.message)}}
+try{
+ let ready=false;for(let i=0;i<60;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,500))}assert.ok(ready,'Local Vite server did not start');
+ await mkdir('quality-browser',{recursive:true});browser=await chromium.launch({headless:true});
+ for(const width of [390,768,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+  await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  async function visit(path){errors.length=0;await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.locator('#root').waitFor({state:'visible'});await page.locator('h1').first().waitFor({state:'visible'});await page.evaluate(()=>document.fonts.ready);assert.equal(errors.length,0,errors.join('; '));}
+  async function overflow(){const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(dims.actual<=dims.width+2,'Horizontal overflow '+JSON.stringify(dims))}
+  await check(width+'px landing, keyboard and device previews',async()=>{
+   await visit('/');await page.getByRole('link',{name:'Aller au contenu principal'}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>location.hash),'#univers');
+   await page.getByRole('button',{name:'Afficher Artiste',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Afficher Artiste',exact:true}).getAttribute('aria-current'),'true');
+   await page.locator('#minisite').scrollIntoViewIfNeeded();
+   const iframe=page.locator('#minisite iframe').first();await iframe.waitFor({state:'visible'});await iframe.contentFrame().locator('[data-union-embedded-example="desktop"]').waitFor({state:'attached'});
+   await page.getByRole('button',{name:'Voir la page mobile en entier'}).click();await page.locator('#union-mobile-full iframe').waitFor({state:'visible'});await page.locator('#union-mobile-full iframe').contentFrame().locator('[data-union-embedded-example="mobile-full"]').waitFor({state:'attached'});
+   await page.getByRole('button',{name:'Replier la page mobile'}).click();await overflow();assert.equal(errors.length,0,errors.join('; '));await page.screenshot({path:'quality-browser/landing-'+width+'.png'});
+  });
+  await check(width+'px profession search and example',async()=>{
+   await visit('/metiers');await page.getByRole('textbox',{name:'Rechercher un métier'}).fill('saxophoniste');await page.getByRole('link',{name:/Musicien \/ saxophoniste/}).waitFor();await overflow();
+   await visit('/metiers/musicien/exemple');await overflow();await page.screenshot({path:'quality-browser/metier-'+width+'.png'});
+  });
+  await check(width+'px universe and wedding demo',async()=>{await visit('/univers/artiste/exemple');await overflow();await visit('/site/demonstration');await overflow();await page.screenshot({path:'quality-browser/mariage-'+width+'.png'})});
+  await check(width+'px protected routes redirect',async()=>{for(const path of ['/espaces','/booking','/relations','/journal-studio','/design-system']){await page.goto(origin+path,{waitUntil:'domcontentloaded'});await page.waitForURL(origin+'/connexion');assert.equal(errors.length,0,errors.join('; '));}await overflow()});
+  await context.close();
+ }
+}finally{await browser?.close();server.kill();await mkdir('quality-browser',{recursive:true});await (await import('node:fs/promises')).writeFile('quality-browser/results.json',JSON.stringify(results,null,2))}
+assert.equal(failures.length,0,failures.join('; '));console.log('PASS Chromium public smoke: 3 viewport widths; not an authenticated or hosted browser recipe.');
