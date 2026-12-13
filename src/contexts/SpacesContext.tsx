@@ -27,6 +27,7 @@ export interface PersonalAgendaEntry {
   location: string | null;
   visibility: string;
   source: string;
+  source_id?: number | null;
 }
 export interface SpacesPayload {
   agenda?: PersonalAgendaEntry[];

@@ -5,6 +5,7 @@ import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
 import {handleJournal} from './_journal-handler.js';
 import {handleIntake} from './_intake-handler.js';
+import {validateIntake} from './_intake.js';
 import {publicPilot,handlePublishPilot} from './_publish-pilot-handler.js';
 import { validateSiteBindings } from './_causality.js';
 import {nextDraftContent,restoreDraftContent} from './_draft-history.js';
@@ -622,18 +623,20 @@ export default async function handler(req, res) {
         if (!['create', 'update', 'delete'].includes(operation)) throw new HttpError(400, 'Opération inconnue.');
         const id = Number(body.id);
         const ownedEntry = () => db.from('agenda_entries')
-          .select('id').eq('id', id).eq('subject_user_id', user.id)
-          .eq('source', 'manual').eq('visibility', 'private').is('project_id', null).limit(1);
+          .select('id,source,source_id,workspace_id').eq('id', id).eq('subject_user_id', user.id)
+          .in('source', ['manual','intake-manual']).eq('visibility', 'private').is('project_id', null).limit(1);
+        let previous=null;
         if (operation !== 'create') {
           if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, 'Identifiant invalide.');
           const { data: existing, error } = await ownedEntry();
           if (error) throw error;
           if (!existing?.length) throw new HttpError(404, 'Événement introuvable ou non modifiable.');
+          previous=existing[0];
         }
         if (operation === 'delete') {
           if (body.confirmed !== true) throw new HttpError(400, 'Confirmation requise.');
           const { data, error } = await db.from('agenda_entries').delete()
-            .eq('id', id).eq('subject_user_id', user.id).eq('source', 'manual').eq('visibility', 'private')
+            .eq('id', id).eq('subject_user_id', user.id).in('source', ['manual','intake-manual']).eq('visibility', 'private')
             .is('project_id', null).select('id');
           if (error) throw error;
           if (!data?.length) throw new HttpError(404, 'Événement introuvable.');
@@ -651,21 +654,32 @@ export default async function handler(req, res) {
           const access = await resolveAccess(db, workspaceId, user, identity, relations);
           if (access.workspace.owner_user_id !== user.id) throw new HttpError(403, 'Choisissez un espace dont vous êtes propriétaire.');
         }
+        let source=previous?.source||'manual', sourceId=previous?.source_id??null;
+        if(previous?.source==='intake-manual'&&previous.workspace_id!==workspaceId)throw new HttpError(400,'Le rendez-vous reste dans l’espace de sa demande.');
+        if(body.intake_id!=null){
+          if(operation!=='create'||!Number.isSafeInteger(body.intake_id)||body.intake_id<1||workspaceId===null)throw new HttpError(400,'Lien de demande invalide.');
+          const ref=await db.from('publications').select('content').eq('id',body.intake_id).eq('workspace_id',workspaceId).eq('kind','project-intake').eq('visibility','private').maybeSingle();
+          if(ref.error)throw ref.error;if(!ref.data)throw new HttpError(404,'Demande privée introuvable dans cet espace.');
+          let request;try{request=validateIntake(ref.data.content?.intake)}catch{throw new HttpError(400,'Demande invalide.');}
+          if(request.status==='closed')throw new HttpError(409,'Réouvrez la demande avant de planifier un rendez-vous.');
+          source='intake-manual';sourceId=body.intake_id;
+        }
         const payload = {
           title, location: location || null, workspace_id: workspaceId,
           starts_at: new Date(start).toISOString(), ends_at: end === null ? null : new Date(end).toISOString(),
-          visibility: 'private', source: 'manual', project_id: null,
+          visibility: 'private', source, source_id:sourceId, project_id: null,
         };
         const result = operation === 'create'
           ? await db.from('agenda_entries').insert({ ...payload, subject_user_id: user.id }).select().single()
           : await db.from('agenda_entries').update(payload).eq('id', id).eq('subject_user_id', user.id)
-              .eq('source', 'manual').eq('visibility', 'private').is('project_id', null).select().single();
+              .in('source', ['manual','intake-manual']).eq('visibility', 'private').is('project_id', null).select().single();
         if (result.error) throw result.error;
         return res.status(operation === 'create' ? 201 : 200).json(result.data);
       }
 
       /* -------------------------------- agenda ------------------------------- */
       if (action === 'agenda') {
+        if(body.source==='intake-manual')throw new HttpError(400,'Utilisez la commande agenda-personal pour relier une demande.');
         const workspaceId = body.workspace_id ? Number(body.workspace_id) : null;
         if (workspaceId) {
           const access = await resolveAccess(db, workspaceId, user, identity, relations);

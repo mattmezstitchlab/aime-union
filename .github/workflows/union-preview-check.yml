@@ -68,3 +68,4 @@ jobs:
       - run: node scripts/test-real-workspaces.mjs
       - run: node scripts/test-active-reality.mjs
       - run: node scripts/test-private-profile.mjs
+      - run: node scripts/test-intake-agenda.mjs

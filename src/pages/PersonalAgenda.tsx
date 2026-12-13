@@ -5,7 +5,7 @@ import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
 import { useSpaces, type PersonalAgendaEntry } from '../contexts/SpacesContext';
 import type {IntakeRecord} from '../lib/intakeTypes';
-import {intakeDeadlines} from '../../api/_intake.js';
+import {intakeDeadlines,intakeRecords} from '../../api/_intake.js';
 import { apiSend } from '../lib/api';
 import { Button, Card, Field, Input, Select, Spinner, ErrorState, useToast } from '../components/ui';
 
@@ -39,7 +39,9 @@ export default function PersonalAgenda() {
   const rows = (data?.agenda || []).filter(row => filter === 'all' || (filter === 'personal' ? row.workspace_id == null : String(row.workspace_id) === filter)).slice()
     .sort((a,b)=>(a.starts_at || '9999').localeCompare(b.starts_at || '9999'));
   const deadlines=intakeDeadlines(data?.publications||[],owned.map(s=>s.id),filter) as IntakeRecord[];
-  const editable = (row: PersonalAgendaEntry) => row.source === 'manual' && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
+  const requests=intakeRecords(data?.publications||[],owned.map(s=>s.id)) as IntakeRecord[];
+  const linkedRequest=(row:PersonalAgendaEntry)=>row.source==='intake-manual'?requests.find(r=>r.id===row.source_id&&r.workspace_id===row.workspace_id):undefined;
+  const editable = (row: PersonalAgendaEntry) => ['manual','intake-manual'].includes(row.source) && row.visibility === 'private' && row.project_id == null && (row.workspace_id == null || owned.some(x => x.id === row.workspace_id));
   const openNew = () => {
     setIssue('');
     setDraft({id:null,title:'',workspace:filter === 'personal' ? '' : filter !== 'all' ? filter : owned.some(x => x.id === activeSpace?.id) ? String(activeSpace?.id) : '',start:'',end:'',location:''});
@@ -97,7 +99,7 @@ export default function PersonalAgenda() {
       <h2 className="mb-4 font-bold">{draft.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous privé'}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Titre"><Input disabled={busy} maxLength={200} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></Field>
-        <Field label="Espace"><Select disabled={busy} value={draft.workspace} onChange={e=>setDraft({...draft,workspace:e.target.value})}><option value="">Personnel</option>{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
+        <Field label="Espace"><Select disabled={busy||rows.some(r=>r.id===draft.id&&r.source==='intake-manual')} value={draft.workspace} onChange={e=>setDraft({...draft,workspace:e.target.value})}><option value="">Personnel</option>{owned.map(s=><option key={s.id} value={String(s.id)}>{s.title}</option>)}</Select></Field>
         <Field label="Début"><Input disabled={busy} type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></Field>
         <Field label="Fin (facultative)"><Input disabled={busy} type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></Field>
         <Field label="Lieu (facultatif)"><Input disabled={busy} maxLength={300} value={draft.location} onChange={e=>setDraft({...draft,location:e.target.value})}/></Field>
@@ -126,9 +128,9 @@ export default function PersonalAgenda() {
           {mode==='timeline'&&<h2 className="py-5 font-bold">Chronologie · {target?.title}</h2>}
           <div className="union-time-list">{rows.map(row=><TimeRow key={row.id}
            time={localTimeLabel(row.starts_at)} end={localTimeLabel(row.ends_at)} date={localDateLabel(row.starts_at)} endDate={localDateLabel(row.ends_at)}
-           title={row.title} category={(owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié'))+' · '+(row.visibility==='private'?'Privé':row.visibility)}
+           title={row.title} category={(owned.find(x=>x.id===row.workspace_id)?.title || (row.workspace_id == null ? 'Personnel' : 'Espace lié'))+' · '+(row.visibility==='private'?'Privé':row.visibility)+(row.source==='intake-manual'?' · '+(linkedRequest(row)?'Demande liée':'Demande supprimée ou indisponible'):'')}
            location={row.location}
-           actions={mode==='agenda'&&editable(row)?<><Button disabled={busy} size="sm" variant="outline" onClick={()=>{setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''})}}>Modifier</Button><Button disabled={busy} size="sm" variant="outline" onClick={()=>remove(row)}>Supprimer</Button></>:undefined}/>)}</div>
+           actions={mode==='agenda'&&editable(row)?<>{linkedRequest(row)&&<Link className="text-xs font-semibold underline" to={'/booking?space='+row.workspace_id+'#suivi'}>Voir la demande</Link>}<Button disabled={busy} size="sm" variant="outline" onClick={()=>{setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''})}}>Modifier</Button><Button disabled={busy} size="sm" variant="outline" onClick={()=>remove(row)}>Supprimer</Button></>:undefined}/>)}</div>
         </Card>}
     </div>
   </main>;
