@@ -10,7 +10,7 @@ assert.throws(()=>proposedMeeting(end,start,[],now));
 console.log('PASS meeting candidate overlap and conservative incomplete agenda handling');
 
 const {readMeetingPacket,meetingReply}=await import('../src/lib/meetingProposal.ts');
-const packet={version:1,type:'union-meeting',target:'atelier',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',start,end,topics:['Musique'],note:''};
+const packet={version:1,type:'union-meeting',target:'atelier',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',start:new Date(start).toISOString(),end:new Date(end).toISOString(),topics:['Musique'],note:''};
 const parsed=readMeetingPacket(JSON.stringify(packet),'atelier',now);
 assert.deepEqual(parsed,packet);
 assert.throws(()=>readMeetingPacket(JSON.stringify(packet),'other',now));

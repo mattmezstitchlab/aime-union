@@ -6,6 +6,7 @@ export const WORKSHOP_TOOLS=[
  {id:'booking',label:'Booking',path:'/booking',description:'Gérer ses prestations, demandes et créneaux indicatifs.',image:'/images/universes/professionnel.jpg'},
  {id:'shop',label:'Shop',path:'/shop',description:'Tenir son registre privé de ressources, sans paiement en ligne.',image:'/images/universes/entreprise.jpg'},
  {id:'journal',label:'Journal',path:'/journal-studio',description:'Préparer et enregistrer ses articles privés.',image:'/images/universes/culture.jpg'},
+ {id:'memoria',label:'MEMORIA',path:'/espaces',description:'Conserver ses récits, savoir-faire et souvenirs privés.',image:'/images/universes/culture.jpg'},
  {id:'wedding',label:'Atelier mariage',path:'/studio',description:'Organiser son mariage, ses invités, son programme et son budget.',image:'/images/universes/mariage.jpg'},
  {id:'relations',label:'Mes relations',path:'/relations',description:'Suivre les partages et les relations autorisées.',image:'/images/universes/professionnel.jpg'},
  {id:'one',label:'Studio ONE',path:'/plus',description:'Choisir une représentation native compatible de son agenda.',image:'/images/universes/artiste.jpg'}
@@ -26,5 +27,5 @@ export function relevantWorkshopTools(universe?:string,profession?:{family:strin
 export function workspaceTools(universe:string,profession:{family:string;id:string}|undefined,branding:Record<string,unknown>){
  const defaults=relevantWorkshopTools(universe,profession).filter(t=>t.id!=='spaces');
  const extra=Array.isArray(branding.toolLibrary)?branding.toolLibrary:[];
- return WORKSHOP_TOOLS.filter(t=>t.id!=='spaces'&&(defaults.some(d=>d.id===t.id)||(t.id!=='wedding'&&extra.includes(t.id))));
+ return WORKSHOP_TOOLS.filter(t=>t.id!=='spaces'&&(t.id==='memoria'||defaults.some(d=>d.id===t.id)||(t.id!=='wedding'&&extra.includes(t.id))));
 }

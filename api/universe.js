@@ -4,6 +4,7 @@ import {respondAuthConfig} from './_auth-config.js';
 import {projectLegacySeed} from './_legacy-vitrine.js';
 import { handleBooking } from './_booking-handler.js';
 import {handleShop} from './_shop-handler.js';
+import {handleMemoria} from './_memoria.js';
 import {handleJournal} from './_journal-handler.js';
 import {handleIntake} from './_intake-handler.js';
 import {handleRelationPilot} from './_relation-pilot.js';
@@ -121,6 +122,7 @@ export default async function handler(req, res) {
     const { user, db } = await requireUser(req);
     if(req.method==='POST' && await handleBooking({req,db,user,body,res}))return;
     if(req.method==='POST' && await handleShop({db,user,body,res}))return;
+    if(req.method==='POST' && await handleMemoria({db,user,body,res}))return;
     if(req.method==='POST' && await handleJournal({db,user,body,res}))return;
     if(req.method==='POST' && await handleIntake({db,user,body,res}))return;
     if(req.method==='POST' && await handlePublishPilot({req,db,user,body,res}))return;
@@ -162,7 +164,7 @@ export default async function handler(req, res) {
 
       const allWorkspaceIds = [...myIds, ...joinedIds];
       const myPublications = (publications.data || []).filter((publication) =>
-        allWorkspaceIds.includes(publication.workspace_id)&& (!['journal-draft','project-intake'].includes(publication.kind)||myIds.includes(publication.workspace_id)),
+        allWorkspaceIds.includes(publication.workspace_id)&& (!['journal-draft','project-intake','memoria-entry'].includes(publication.kind)||myIds.includes(publication.workspace_id)),
       ).map(publication=>projectLegacySeed(publication,myWorkspaces.find(space=>space.id===publication.workspace_id)));
       const myProjects = (projects.data || []).filter((project) =>
         allWorkspaceIds.includes(project.workspace_id),
@@ -555,7 +557,7 @@ export default async function handler(req, res) {
 
       /* ----------------------------- publications ---------------------------- */
       if (action === 'publication') {
-        if(['booking-offer','shop-resource','journal-draft','project-intake'].includes(body.kind))throw new HttpError(400,'Utilisez le catalogue Booking privé.');
+        if(['booking-offer','shop-resource','journal-draft','project-intake','memoria-entry'].includes(body.kind))throw new HttpError(400,'Utilisez le catalogue Booking privé.');
         if(body.content && Object.hasOwn(body.content,'public_snapshot'))throw new HttpError(400,'Utilisez la commande de publication pilote.');
         if(body.content && Object.hasOwn(body.content,'draft_history'))throw new HttpError(400,'Utilisez la commande de versionnement privée.');
         const workspaceId = Number(body.workspace_id);
@@ -585,7 +587,7 @@ export default async function handler(req, res) {
           if(existing.error)throw existing.error;
           if(existing.data?.content && Object.hasOwn(existing.data.content,'public_snapshot'))throw new HttpError(409,'Utilisez le brouillon versionné et la commande de retrait.');
           if(existing.data?.content && Object.hasOwn(existing.data.content,'draft_history'))throw new HttpError(409,'Ce brouillon utilise le versionnement privé.');
-          if(['booking-offer','shop-resource','journal-draft','project-intake'].includes(existing.data?.kind))throw new HttpError(403,'Utilisez le catalogue Booking privé.');
+          if(['booking-offer','shop-resource','journal-draft','project-intake','memoria-entry'].includes(existing.data?.kind))throw new HttpError(403,'Utilisez le catalogue Booking privé.');
           const { data, error } = await db
             .from('publications')
             .update(payload)
@@ -800,7 +802,7 @@ export default async function handler(req, res) {
       if (body.resource === 'publication') {
         const { data: rows } = await db.from('publications').select('*').eq('id', id).limit(1);
         const publication = rows && rows[0];
-        if(['shop-resource','journal-draft','project-intake'].includes(publication?.kind))throw new HttpError(400,'Utilisez le registre SHOP privé.');
+        if(['shop-resource','journal-draft','project-intake','memoria-entry'].includes(publication?.kind))throw new HttpError(400,'Utilisez le registre SHOP privé.');
         if (!publication) throw new HttpError(404, 'Publication introuvable.');
         const access = await resolveAccess(db, publication.workspace_id, user, identity, relations);
         if (scopeLevel(access.level) < scopeLevel('manage')) {
