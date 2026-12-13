@@ -213,7 +213,7 @@ export default function ProMiniSite() {
             </div>
           </div>
           {visualEdit?<div className="p-3 sm:p-5"><EditorWorkspace disabled={saving||!owned}
-            structure={<BlockStructure blocks={blocks} selected={selectedIndex} onSelect={setSelectedIndex} onChange={setBlocks}/>}
+            structure={<BlockStructure universe={activeSpace.universe} blocks={blocks} selected={selectedIndex} onSelect={setSelectedIndex} onChange={setBlocks}/>}
             canvas={<div className="overflow-hidden border border-line"><UniversalSite
             privateMedia
             causalContext={causalContext}

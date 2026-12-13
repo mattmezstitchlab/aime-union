@@ -3,26 +3,11 @@ import {useState,type ReactNode} from 'react';
 import PrivateMediaImage from './PrivateMediaImage';
 import {TimeRow} from './TimeRow';
 import IdentityCard from './IdentityCard';
-import type {VitrineProfile} from '../lib/vitrineProfiles';
-import type {CausalBindings,CausalContext} from '../lib/causalTypes';
+import type {CausalContext} from '../lib/causalTypes';
 import {resolveHero} from '../../api/_causality.js';
 
-export interface UniversalBlock {
-  type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video' | 'faq';
-  layout?: 'editorial' | 'cards' | 'timeline';
-  profile?: VitrineProfile;
-  bindings?: CausalBindings;
-  eyebrow?: string;
-  title?: string;
-  body?: string;
-  subtitle?: string;
-  image?: string;
-  cta?: string;
-  items?: { title: string; meta?: string; body?: string; image?: string }[];
-  email?: string;
-  address?: string;
-  url?: string;
-}
+import type {UniversalBlock} from '../lib/blockTypes';
+export type {UniversalBlock} from '../lib/blockTypes';
 
 interface Props {
   afterContent?: ReactNode;

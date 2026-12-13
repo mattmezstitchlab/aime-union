@@ -1,12 +1,13 @@
 import {resolveHero,validateSiteBindings} from './_causality.js';
 import {readDraftHistory} from './_draft-history.js';
+import {COMPONENTS} from './_components.js';
 export const SNAPSHOT_KEY='public_snapshot';
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const cleanText=(v,max=4000)=>{if(v===undefined||v===null)return '';if(typeof v!=='string'||v.length>max)throw Error('Texte invalide ou trop long.');return v};
 const validSlug=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,159}$/.test(v);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const id=v=>Number.isSafeInteger(v)&&v>0;
-const allowed=new Set(['hero','intro','gallery','text','list','agenda','contact','faq']);
+const allowed=new Set(COMPONENTS.filter(c=>c.pilot).map(c=>c.id));
 const asset=v=>{if(!v)return undefined;if(typeof v!=='string'||!/^\/images\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(v))throw Error('Le pilote accepte uniquement les images publiques intégrées. Retirez les médias privés ou externes.');return v};
 const fields=(src,keys)=>Object.fromEntries(keys.filter(k=>src[k]!=null).map(k=>[k,cleanText(src[k])]));
 export function pilotConfig(env={}){

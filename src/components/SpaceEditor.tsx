@@ -4,38 +4,14 @@ import { uploadFile } from '../lib/api';
 import PrivateMediaImage from './PrivateMediaImage';
 import MediaLibraryPicker from './MediaLibraryPicker';
 import { Button, Field, Input, Select, Textarea, useToast } from './ui';
-import type {VitrineProfile} from '../lib/vitrineProfiles';
-import type {CausalBindings,CausalContext,CausalField} from '../lib/causalTypes';
+import type {CausalContext,CausalField} from '../lib/causalTypes';
+import type {UniversalBlock} from '../lib/blockTypes';
+import {COMPONENTS,emptyComponent} from '../../api/_components.js';
 import {resolveBinding} from '../../api/_causality.js';
 import {moveBlock,removeBlock} from '../lib/editorStructure';
 
-export interface SpaceBlock {
-  type: 'hero' | 'intro' | 'gallery' | 'text' | 'list' | 'agenda' | 'contact' | 'video';
-  profile?: VitrineProfile;
-  bindings?: CausalBindings;
-  eyebrow?: string;
-  title?: string;
-  subtitle?: string;
-  body?: string;
-  image?: string;
-  cta?: string;
-  items?: { title: string; meta?: string; body?: string; image?: string }[];
-  email?: string;
-  address?: string;
-  url?: string;
-}
-
-export const BLOCK_TYPES = [
-  { id: 'hero', label: 'Couverture' },
-  { id: 'intro', label: 'Présentation' },
-  { id: 'text', label: 'Texte' },
-  { id: 'list', label: 'Liste (prestations, projets…)' },
-  { id: 'gallery', label: 'Galerie' },
-  { id: 'agenda', label: 'Agenda' },
-  { id: 'video', label: 'Vidéo' },
-  { id: 'contact', label: 'Contact' },
-];
-
+export type SpaceBlock=UniversalBlock;
+export const BLOCK_TYPES=COMPONENTS;
 interface Props {
   blocks: SpaceBlock[];
   causalContext?: CausalContext;
@@ -45,13 +21,7 @@ interface Props {
   propertiesOnly?: boolean;
 }
 
-export function emptyBlock(type: SpaceBlock['type']): SpaceBlock {
-  if (type === 'hero') return { type, eyebrow: '', title: '', subtitle: '', cta: 'Découvrir' };
-  if (type === 'list' || type === 'gallery' || type === 'agenda') return { type, title: '', items: [] };
-  if (type === 'video') return { type, title: '', body: '', url: '' };
-  if (type === 'contact') return { type, title: 'Contact', email: '', address: '' };
-  return { type, title: '', body: '' };
-}
+export function emptyBlock(type:SpaceBlock['type']):SpaceBlock{return emptyComponent(type) as SpaceBlock;}
 
 /**
  * Éditeur visuel de vitrine — aucun JSON demandé à l’utilisateur.
@@ -201,7 +171,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                 </>
               )}
 
-              {(block.type === 'list' || block.type === 'agenda' || block.type === 'gallery') && (
+              {(block.type === 'list' || block.type === 'agenda' || block.type === 'gallery' || block.type === 'faq') && (
                 <>
                   <Field label="Titre">
                     <Input value={block.title || ''} onChange={(e) => update(index, { title: e.target.value })} />
@@ -216,7 +186,8 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                             items[itemIndex] = { ...items[itemIndex], title: e.target.value };
                             update(index, { items });
                           }}
-                          placeholder="Intitulé"
+                          aria-label={block.type==='faq'?'Question':'Intitulé'}
+                          placeholder={block.type==='faq'?'Question':'Intitulé'}
                         />
                         {block.type === 'gallery' && (
                           <div className="space-y-2">
@@ -228,7 +199,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                             }} />
                           </div>
                         )}
-                        {block.type !== 'gallery' && (
+                        {block.type !== 'gallery' && block.type !== 'faq' && (
                           <Input
                             value={item.meta || ''}
                             onChange={(e) => {
@@ -239,6 +210,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                             placeholder={block.type === 'agenda' ? 'Date' : 'Précision (durée, lieu…)'}
                           />
                         )}
+                        {(block.type==='list'||block.type==='agenda'||block.type==='faq')&&<Textarea aria-label={block.type==='faq'?'Réponse':'Description'} rows={3} value={item.body||''} onChange={e=>{const items=[...(block.items||[])];items[itemIndex]={...items[itemIndex],body:e.target.value};update(index,{items})}} placeholder={block.type==='faq'?'Réponse':'Description facultative'}/>}
                         <div className="flex justify-end">
                           <button
                             onClick={() =>
@@ -258,7 +230,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                       onClick={() => update(index, { items: [...(block.items || []), { title: '' }] })}
                       icon={<Plus size={13} />}
                     >
-                      Ajouter un élément
+                      {block.type==='faq'?'Ajouter une question':'Ajouter un élément'}
                     </Button>
                   </div>
                 </>
@@ -295,7 +267,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                 </>
               )}
 
-              {block.type !== 'contact' && block.type !== 'video' && (
+              {block.type !== 'contact' && block.type !== 'video' && block.type !== 'faq' && (
                 <div className="space-y-2">
                   <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink2">
                     Image
@@ -337,7 +309,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                 </span>
                 <Select
                   value={block.type}
-                  onChange={(e) => update(index, { type: e.target.value as SpaceBlock['type'] })}
+                  onChange={(e) => {const type=e.target.value as SpaceBlock['type'];if(type===block.type)return;if(block.bindings&&type!=='hero'&&!window.confirm('Changer le type et retirer les liens de cette couverture ?'))return;const next={...block,type};if(type!=='hero'){delete next.bindings;delete next.profile}onChange(blocks.map((b,i)=>i===index?next:b))}}
                 >
                   {BLOCK_TYPES.map((type) => (
                     <option key={type.id} value={type.id}>

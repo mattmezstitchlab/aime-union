@@ -1,3 +1,4 @@
+import {COMPONENTS} from './_components.js';
 /**
  * Catalogue des univers — source de vérité serveur.
  *
@@ -370,15 +371,7 @@ export const PERMISSION_SCOPES = [
   { id: 'manage', label: 'Administrer' },
 ];
 
-export const UNIVERSAL_BLOCKS = [
-  { key: 'hero', label: 'Couverture' },
-  { key: 'intro', label: 'Présentation' },
-  { key: 'gallery', label: 'Galerie' },
-  { key: 'text', label: 'Texte' },
-  { key: 'list', label: 'Liste' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'contact', label: 'Contact' },
-];
+export const UNIVERSAL_BLOCKS = COMPONENTS.map(({id,label})=>({key:id,label}));
 
 /* -------------------------------------------------------------------------- */
 /*  Atelier privé par univers (un seul moteur, des jeux d'instruments)         */
@@ -563,9 +556,9 @@ export const BLOCKS = {
     { type: 'contact', title: 'Candidatures privées', email: '', address: '' },
   ],
   artiste: [
-    { type: 'hero', eyebrow: 'Artiste', title: 'Œuvres, dates, commandes.', subtitle: 'Un atelier ouvert sur les的作品 et les rendez-vous.', cta: 'Voir les dates' },
+    { type: 'hero', eyebrow: 'Artiste', title: 'Œuvres, dates, commandes.', subtitle: 'Un atelier ouvert sur les œuvres et les rendez-vous.', cta: 'Voir les dates' },
     { type: 'gallery', title: 'Œuvres récentes', items: [] },
-    { type: 'list', title: 'Prestations', items: [{ title: 'Commande-private', meta: 'Sur demande' }, { title: 'Résidence', meta: 'Printemps' }] },
+    { type: 'list', title: 'Prestations', items: [{ title: 'Commande privée', meta: 'Sur demande' }, { title: 'Résidence', meta: 'Printemps' }] },
     { type: 'contact', title: 'Écrire', email: '', address: '' },
   ],
   association: [

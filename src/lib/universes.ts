@@ -54,15 +54,7 @@ export function getUniverse(id?: string | null): Universe {
   return (getUniverseRaw(id) as unknown as Universe) || UNIVERSES[UNIVERSES.length - 1];
 }
 
-export const UNIVERSAL_BLOCK_TYPES = [
-  { key: 'hero', label: 'Couverture' },
-  { key: 'intro', label: 'Présentation' },
-  { key: 'gallery', label: 'Galerie' },
-  { key: 'text', label: 'Texte' },
-  { key: 'list', label: 'Liste' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'contact', label: 'Contact' },
-];
+export const UNIVERSAL_BLOCK_TYPES = UNIVERSAL_BLOCKS;
 
 export function universeStatusLabel(status: string) {
   return status === 'operational' ? 'Opérationnel' : 'En préparation';
