@@ -29,7 +29,7 @@ export default function ProMiniSite({workspaceMode=false,workspaceTools,heroNavi
   const [heroEdit,setHeroEdit]=useState(false);
   useEffect(()=>{if(!workspaceMode)return;const handle=(event:Event)=>{if((event as CustomEvent).detail==='edit'){setHeroEdit(true);}else if(['me','ai','create'].includes((event as CustomEvent).detail))setHeroEdit(false);};window.addEventListener(WORKSPACE_COMMAND,handle);return()=>window.removeEventListener(WORKSPACE_COMMAND,handle)},[workspaceMode]);
   useEffect(()=>{if(!workspaceMode)return;const close=()=>setHeroEdit(false);window.addEventListener(NORTH_OPEN,close);return()=>window.removeEventListener(NORTH_OPEN,close)},[workspaceMode]);
-  useEffect(()=>{if(!workspaceMode||!heroEdit)return;window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:'create'}));return()=>window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))},[workspaceMode,heroEdit]);
+  useEffect(()=>{if(!workspaceMode||!heroEdit)return;window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:'create'}));return()=>{window.dispatchEvent(new CustomEvent(WORKSPACE_PANEL_STATE,{detail:null}))}},[workspaceMode,heroEdit]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const [savedBlocks, setSavedBlocks] = useState('');
   const [revision,setRevision]=useState(0);

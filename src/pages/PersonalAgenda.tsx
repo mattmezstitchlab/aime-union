@@ -4,6 +4,7 @@ import { useState,useEffect,useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
 import {linkedAgendaRequest} from '../lib/agendaCausal';
+import LiveConductor from '../components/LiveConductor';
 import GridTime from '../components/GridTime';
 import {TimeRow} from '../components/TimeRow';
 import {localDateLabel,localTimeLabel} from '../lib/timePresentation';
@@ -37,7 +38,7 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
   const [issue, setIssue] = useState('');
   const owned = data?.workspaces || [];
   const target = owned.find(s=>String(s.id)===filter);
-  const allowedViews = ['agenda','grid',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
+  const allowedViews = ['agenda','grid','live',...(target?.instruments?.includes('one-view:calendar@1.1.0')?['calendar']:[]),...(target?.instruments?.includes('one-view:timeline@1.0.0')?['timeline']:[])];
   const mode = allowedViews.includes(view)?view:'agenda';
   const dateKey = (d:Date)=> d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const rowDay = (r:PersonalAgendaEntry)=>r.starts_at&&Number.isFinite(Date.parse(r.starts_at))?dateKey(new Date(r.starts_at)):'';
@@ -100,12 +101,12 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
       </Select>
     </Field>
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',grid:'GRID TIME',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
+      {allowedViews.map(v=><Button key={v} size="sm" variant={mode===v?'primary':'outline'} onClick={()=>setView(v)}>{({agenda:'Agenda',grid:'GRID TIME',live:'LIVE · Jour J',calendar:'Calendrier',timeline:'Timeline'} as Record<string,string>)[v]}</Button>)}
       <Button size="sm" variant="outline" disabled={busy||loading} onClick={()=>refresh()}>Actualiser</Button>
     </div>
     {day&&<div className="mt-4 flex items-center justify-between gap-2 border border-line p-3 text-sm"><span>Journée : {day.split('-').reverse().join('/')}</span><Button variant="outline" size="sm" onClick={()=>setDay('')}>Toutes les dates</Button></div>}
     {issue && <p className="my-4 border border-line p-3 text-sm" role="alert">{issue}</p>}
-    {draft && <Card className="my-5 p-5">
+    {draft && <div id="union-agenda-draft"><Card className="my-5 p-5">
       <h2 className="mb-4 font-bold">{draft.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous privé'}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Titre"><Input disabled={busy} maxLength={200} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></Field>
@@ -115,11 +116,11 @@ export default function PersonalAgenda({workspaceMode=false}:{workspaceMode?:boo
         <Field label="Lieu (facultatif)"><Input disabled={busy} maxLength={300} value={draft.location} onChange={e=>setDraft({...draft,location:e.target.value})}/></Field>
       </div>
       <div className="mt-4 flex gap-2"><Button loading={busy} onClick={save}>Enregistrer</Button><Button disabled={busy} variant="outline" onClick={()=>{setDraft(null);setIssue('')}}>Annuler</Button></div>
-    </Card>}
+    </Card></div>}
     {!loading&&!error&&<section className="mt-6 border border-line p-5"><h2 className="text-xl font-bold">Échéances de suivi</h2><p className="mt-2 text-xs text-muted">Issues des demandes Booking, en lecture directe. Elles ne bloquent pas les créneaux.</p>{deadlines.length?<div className="mt-4 divide-y divide-line">{deadlines.map(d=><div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold">{d.due.split('-').reverse().join('/')} · {owned.find(s=>s.id===d.workspace_id)?.title}</p><p className="font-bold">{d.nextAction}</p><p className="text-sm text-muted">{d.title}</p></div><Link className="text-sm font-semibold underline" to={'/booking?space='+d.workspace_id+'#suivi'}>Ouvrir la demande</Link></div>)}</div>:<p className="mt-3 text-sm text-muted">Aucune échéance de suivi dans cette sélection.</p>}</section>}
     <div className="mt-6">
       {loading ? <Spinner /> : error || data?.agendaError ? <ErrorState message={error || data?.agendaError || 'Lecture impossible.'} onRetry={refresh}/> :
-        mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
+        mode==='live' ? <LiveConductor rows={rows} initialDay={day} onEdit={row=>{if(!editable(row))return;setIssue('');setDraft({id:row.id,title:row.title,workspace:row.workspace_id==null?'':String(row.workspace_id),start:local(row.starts_at),end:local(row.ends_at),location:row.location||''});requestAnimationFrame(()=>document.getElementById('union-agenda-draft')?.scrollIntoView({block:'start'}))}} canEdit={editable}/> : mode==='grid' ? <GridTime rows={rows} deadlines={deadlines} requests={requests} spaces={owned}/> : mode==='calendar' ? <Card className="p-4">
           <div className="flex items-center justify-between gap-2 pb-4">
             <Button size="sm" variant="outline" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</Button>
             <h2 className="font-bold capitalize">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(month)}</h2>
