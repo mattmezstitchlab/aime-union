@@ -1,3 +1,5 @@
+import {PROFESSIONS} from '../lib/professionRegistry';
+import ProfessionDetails from './ProfessionDetails';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ExternalLink, Plus } from 'lucide-react';
@@ -20,7 +22,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
   const requestedUniverse=UNIVERSES.find(u=>u.id===params.get('univers')&&u.id!=='mariage')?.id;
   const [open, setOpen] = useState(Boolean(!compact&&requestedUniverse&&params.get('creer')==='1'));
   const closeCreator=()=>{setOpen(false);if(params.has('creer')){const next=new URLSearchParams(params);next.delete('creer');setParams(next,{replace:true});}};
-  const [form, setForm] = useState({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
+  const [form, setForm] = useState({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '', profession: params.get('profession')||'' });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -37,6 +39,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
         title: form.title,
         universe: form.universe,
         organization_id: form.organization_id || null,
+        profession: form.profession || null,
       });
       closeCreator();
       setForm({ title: '', universe: requestedUniverse || 'portefeuille', organization_id: '' });
@@ -121,6 +124,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
               <p className="mt-4 flex-1 border-t border-line pt-4 text-[0.78rem] text-muted">
                 {space.instruments.length} instruments · {Object.keys(space.vocabulary || {}).length} termes
               </p>
+              {owned&&<ProfessionDetails key={space.id} space={space} refresh={refresh}/>}
               {owned&&universe&&<div className="mt-3 border-t border-line pt-3 space-y-2"><p className="text-xs font-semibold">Vocabulaire · {linked?'Lié au catalogue':'Personnalisé'}</p><p className="text-xs text-muted">{linked?'Les termes locaux restent prioritaires.':'Lier les nouveaux termes sans effacer les réglages existants.'}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,linked?'unlink':'link')}>{linked?'Figer les termes':'Lier au catalogue'}</Button>{linked&&<Button size="sm" variant="outline" disabled={catalogBusy!==null} onClick={()=>changeCatalog(space.id,'reset')}>Hériter de tous les termes</Button>}</div></div>}
               <div className="mt-4 flex flex-wrap gap-2">
                 {space.id !== activeSpace?.id && (
@@ -167,7 +171,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
             />
           </Field>
           <Field label="Univers">
-            <Select value={form.universe} onChange={(e) => setForm({ ...form, universe: e.target.value })}>
+            <Select value={form.universe} onChange={(e) => setForm({ ...form, universe: e.target.value, profession:'' })}>
               {UNIVERSES.map((universe) => (
                 <option key={universe.id} value={universe.id}>
                   {universe.label}
@@ -176,6 +180,7 @@ export default function MySpaces({ compact = false }: { compact?: boolean }) {
               ))}
             </Select>
           </Field>
+          <Field label="Métier (facultatif)"><Select value={form.profession} onChange={e=>setForm({...form,profession:e.target.value})}><option value="">Aucun métier</option>{PROFESSIONS.filter(p=>(p.universe==="mariage"?"professionnel":p.universe)===form.universe).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</Select></Field>
           <Field label="Organisation">
             <Select
               value={form.organization_id}

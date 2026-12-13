@@ -1,3 +1,4 @@
+import {professionBlocks} from '../../../api/_profession-config.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Eye, Palette, Pencil, Save, X } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
@@ -61,7 +62,7 @@ export default function ProMiniSite() {
     if (!activeSpace || loadedSpace === activeSpace.id) return;
     const content = (vitrine?.content || {}) as { blocks?: SpaceBlock[];draft_history?:{revision:number;previous:{revision:number;saved_at:string;blocks:SpaceBlock[]}[]} };
     setRevision(content.draft_history?.revision||0);setHistory(content.draft_history?.previous||[]);
-    const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : initialWorkspaceBlocks(activeSpace.universe,activeSpace.title) as SpaceBlock[];
+    const initial: SpaceBlock[] = content.blocks && content.blocks.length ? content.blocks : professionBlocks(initialWorkspaceBlocks(activeSpace.universe,activeSpace.title),activeSpace.branding,activeSpace.universe) as SpaceBlock[];
     setBlocks(initial);
     setSavedBlocks(JSON.stringify(initial));
     setSelectedIndex(0);

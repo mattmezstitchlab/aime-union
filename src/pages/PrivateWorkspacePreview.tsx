@@ -1,3 +1,4 @@
+import {professionBlocks} from '../../api/_profession-config.js';
 import { Link, useParams } from 'react-router-dom';
 import { useSpaces } from '../contexts/SpacesContext';
 import UniversalSite, { type UniversalBlock } from '../components/UniversalSite';
@@ -15,7 +16,7 @@ export default function PrivateWorkspacePreview() {
 
   const publication = data?.publications.find((item) => item.workspace_id === space.id && item.kind === 'site');
   const content = publication?.content as { blocks?: UniversalBlock[] } | undefined;
-  const blocks = Array.isArray(content?.blocks) && content.blocks.length ? content.blocks : initialWorkspaceBlocks(space.universe,space.title) as UniversalBlock[];
+  const blocks = Array.isArray(content?.blocks) && content.blocks.length ? content.blocks : professionBlocks(initialWorkspaceBlocks(space.universe,space.title),space.branding,space.universe) as UniversalBlock[];
   return (
     <div>
       <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">

@@ -94,7 +94,7 @@ export default function Landing() {
 
 export function UniverseProductLanding({universe,profession}:{universe:Universe;profession?:typeof PROFESSIONS[number]}) {
   const wedding=!profession&&universe.id==='mariage';
-  const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id);
+  const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id)+(profession?'&profession='+encodeURIComponent(profession.id):'');
   const example=profession?'/metiers/'+profession.id+'/exemple':universeExamplePath(universe.id);
   const label=profession?.label||universe.label;
   const bookingPath=profession?'/booking?profession='+encodeURIComponent(profession.id):'/booking';

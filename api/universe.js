@@ -1,3 +1,4 @@
+import {professionConfig} from './_profession-config.js';
 import { HttpError, requireUser } from './_permissions.js';
 import {respondAuthConfig} from './_auth-config.js';
 import {projectLegacySeed} from './_legacy-vitrine.js';
@@ -290,6 +291,7 @@ export default async function handler(req, res) {
 
         if (!id) {
           if(!UNIVERSES.some(u=>u.id===universe))throw new HttpError(400,'Univers inconnu.');
+          let profession;try{if(body.profession)profession=professionConfig(body.profession,universe)}catch(e){throw new HttpError(400,e.message)}
           const title = String(body.title || '').trim();
           if(!title||title.length>160)throw new HttpError(400,'Nom de l’espace requis (160 caractères maximum).');
           if (body.organization_id && !(await ownsOrganization(db, user.id, Number(body.organization_id), identity.id))) {
@@ -315,7 +317,7 @@ export default async function handler(req, res) {
               universe,
               activity_id: body.activity_id ? Number(body.activity_id) : null,
               status: 'active',
-              branding: { accent: config.accent },
+              branding: { accent: config.accent, ...(profession?{profession}:{}) },
               vocabulary: config.vocabulary || {},
               instruments: config.instruments || [],
               published: false,
@@ -372,6 +374,13 @@ export default async function handler(req, res) {
         return res.status(200).json(data[0]);
       }
 
+      if(action==='profession-details'){
+        const access=await resolveAccess(db,Number(body.workspace_id),user,identity,relations);const space=access.workspace;
+        if(space.owner_user_id!==user.id)throw new HttpError(403,'Espace non détenu.');
+        let profession;try{profession=professionConfig(space.branding?.profession?.id,space.universe,body.values)}catch(e){throw new HttpError(400,e.message)}
+        const {data,error}=await db.from('workspaces').update({branding:{...space.branding,profession}}).eq('id',space.id).eq('owner_user_id',user.id).eq('branding',JSON.stringify(space.branding||{})).select('id');
+        if(error)throw error;if(!data?.length)throw new HttpError(409,'L’espace a changé. Actualisez.');return res.status(200).json({ok:true});
+      }
       /* Owner-only opt-in catalog vocabulary. CAS protects concurrent settings. */
       if (action === 'catalog-link') {
         const id=Number(body.workspace_id);

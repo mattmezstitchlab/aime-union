@@ -5,7 +5,7 @@ export default function VitrineTemplate({universe,profession,mode}:{universe:Uni
  const embedded=mode==='desktop'||mode==='mobile'||mode==='mobile-full';
  const title=profession?.label||universe.label;
  const fields=profession?profession.fields:universe.sections.map(s=>s.label);
- const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id);
+ const destination=universeStartPath(profession&&universe.id==='mariage'?'professionnel':universe.id)+(profession?'&profession='+encodeURIComponent(profession.id):'');
  return <main data-union-embedded-example={embedded?mode:undefined} className={'min-h-screen bg-white '+(mode==='mobile-full'?'union-example-full':'')}>
  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-5 sm:px-8"><span className="font-extrabold tracking-tight">UNION.</span><span className="index-tag">Modèle à personnaliser</span></header>
  <section className="relative flex min-h-[480px] items-end overflow-hidden bg-ink px-5 py-10 text-white sm:px-10"><img src={universe.cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55"/><div className="relative max-w-3xl"><p className="mb-4 text-xs font-semibold uppercase tracking-widest">{title}</p><h1 className="text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold uppercase leading-none tracking-tight">{universe.id==='mariage'&&!profession?'Votre mariage.':'Votre vitrine.'}</h1><p className="mt-5 max-w-lg text-sm text-white/90">Votre identité, vos contenus, vos informations. Composez votre page dans UNION.</p><Link to={destination} target={embedded?'_top':undefined} className="mt-6 inline-block bg-white px-5 py-3 text-xs font-bold uppercase text-ink">Créer mon espace</Link></div></section>
