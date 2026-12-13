@@ -1,0 +1,2 @@
+# Public/private boundary
+Homepage and /univers are editorial, identical in content whether signed in or not. No owned-space grid or active workspace details in the page body. No SpacesProvider mounted for these two public routes. Personal access remains in authenticated capsule controls and /espaces. Universe and profession landings use generic workshop previews. This change is presentation/data minimization, not a new authorization boundary.

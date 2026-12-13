@@ -83,12 +83,10 @@ export default function App() {
             <Route
               path="/"
               element={
-                <SpacesProvider>
-                  <UniversalLanding />
-                </SpacesProvider>
+                <UniversalLanding />
               }
             />
-            <Route path="/univers" element={<SpacesProvider><UniversalLanding /></SpacesProvider>} />
+            <Route path="/univers" element={<UniversalLanding />} />
             <Route path="/univers/:id/exemple" element={<UniverseExample />} />
             <Route
               path="/univers/:id"

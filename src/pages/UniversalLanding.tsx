@@ -4,10 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import AimeUniverseDeck from '../components/AimeUniverseDeck';
 import UniverseHeroCarousel from '../components/UniverseHeroCarousel';
 import UniverseDevicePreview from '../components/UniverseDevicePreview';
-import { useSpaces } from '../contexts/SpacesContext';
-import { useAuth } from '../contexts/AuthContext';
 import { UNIVERSES, universeLandingPath, universeExamplePath } from '../lib/universes';
-import MySpaces from '../components/MySpaces';
 import WorkshopOverview from '../components/WorkshopOverview';
 
 const ORDER = [
@@ -26,8 +23,6 @@ const ORDER = [
 ];
 
 export default function UniversalLanding() {
-  const { data,activeSpace } = useSpaces();
-  const { user, loading } = useAuth();
 
   const universes = useMemo(
     () =>
@@ -72,17 +67,10 @@ export default function UniversalLanding() {
         </div>
       </section>
 
-      <WorkshopOverview space={user?activeSpace:null}/>
+      <WorkshopOverview/>
 
       <AimeUniverseDeck cards={ordered}/>
 
-      {user && data && (
-        <section className="border-t border-line px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-[1500px]">
-            <MySpaces compact />
-          </div>
-        </section>
-      )}
 
       <footer className="border-t border-line px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
