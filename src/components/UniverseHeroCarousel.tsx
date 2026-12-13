@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {readHeroPreference} from '../lib/heroPreference';
 import {PulseScale} from './PulseScale';
@@ -9,7 +8,7 @@ import {PROFESSIONS} from '../lib/professionRegistry';
 import { universeHeroImage, universeLandingPath, type Universe } from '../lib/universes';
 
 type HeroUniverse=Pick<Universe,'id'|'label'|'cover'|'signature'>;
-const SLIDE_DURATION=7000;
+
 const format=(n:number)=>String(n).padStart(2,'0');
 
 /** One carousel, driven by the existing universe catalogue. No private data. */
@@ -23,22 +22,10 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
   const professions=PROFESSIONS;
   const slides=mode==='universes'?universes.map(u=>({...u,path:universeLandingPath(u.id)})):professions.map(p=>({id:p.id,label:p.label,signature:p.family,cover:universes.find(u=>u.id===p.universe)?.cover||universes[0]?.cover||'',path:'/metiers/'+p.id}));
   const reduceMotion=useReducedMotion();
-  const [playing,setPlaying]=useState(false);
-  const [visible,setVisible]=useState(()=>!document.hidden);
+
   const count=slides.length;
   const current=slides[index%Math.max(1,count)];
 
-  useEffect(()=>{
-    const update=()=>setVisible(!document.hidden);
-    document.addEventListener('visibilitychange',update);
-    return ()=>document.removeEventListener('visibilitychange',update);
-  },[]);
-  useEffect(()=>{if(reduceMotion)setPlaying(false);},[reduceMotion]);
-  useEffect(()=>{
-    if(!playing||!visible||count<2)return;
-    const timer=window.setTimeout(()=>setIndex(i=>(i+1)%count),SLIDE_DURATION);
-    return ()=>window.clearTimeout(timer);
-  },[playing,visible,index,count]);
   // Preload only the next image; do not download all twelve at once.
   useEffect(()=>{
     if(mode!=='universes'||count<2)return;
@@ -46,14 +33,11 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
     image.src=universeHeroImage(universes[(index+1)%count]);
   },[universes,index,count,mode]);
   function select(next:number){
-    setPlaying(false);
     if(count)setIndex((next+count)%count);
   }
   if(!current)return null;
   return <section aria-label="Découvrir les univers AIME®" aria-roledescription="carrousel"
     className="relative isolate flex min-h-[min(780px,86svh)] flex-col justify-end overflow-hidden bg-ink text-white"
-    onMouseEnter={()=>setPlaying(false)}
-    onFocusCapture={e=>{if(!(e.target instanceof HTMLElement)||e.target.dataset.rotationControl!=='true')setPlaying(false);}}
     onKeyDown={e=>{if(!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLSelectElement)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));}}}>
     <div className="absolute inset-0 -z-10" aria-hidden="true">
       <AnimatePresence initial={false}>
@@ -69,24 +53,19 @@ export default function UniverseHeroCarousel({universes}:{universes:HeroUniverse
       <h1 className="max-w-[13ch] text-[clamp(2.8rem,8vw,7rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.055em]">Tout commence par un lien.</h1>
       <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-white/90">Une identité. Plusieurs espaces. Plusieurs activités. Chaque univers est indépendant, chaque partage est choisi — et votre compte unique vous suit partout.</p>
       <Link to="/espaces" className="mt-8 inline-flex items-center gap-3 bg-white px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/85">
-        Commencer mon espace <ArrowRight size={14}/>
+        Commencer mon espace 
       </Link>
       <div className="mt-10 border-t border-white/35 pt-6 sm:mt-14">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div aria-live={playing?'off':'polite'} aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index+1)+' sur '+format(count)}>
+          <div aria-live="polite" aria-atomic="true" role="group" aria-roledescription="diapositive" aria-label={format(index+1)+' sur '+format(count)}>
             <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">{mode==='universes'?'Univers':'Métier'} {format(index+1)} / {format(count)}</p>
-            <Link to={current.path} className="mt-2 inline-flex items-center gap-3 text-2xl font-extrabold uppercase tracking-tight hover:underline sm:text-4xl">{current.label}<ArrowUpRight size={23}/></Link>
+            <Link to={current.path} className="mt-2 inline-flex items-center gap-3 text-2xl font-extrabold uppercase tracking-tight hover:underline sm:text-4xl">{current.label}</Link>
             <p className="mt-1 text-sm text-white/90">{current.signature}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label={mode==='universes'?'Univers précédent':'Métier précédent'} onClick={()=>select(index-1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowLeft size={18}/></button>
-            <button type="button" data-rotation-control="true" aria-label={playing?'Mettre en pause le carrousel':'Lancer le carrousel'} onClick={()=>setPlaying(p=>!p)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white">{playing?<Pause size={17}/>:<Play size={17}/>}</button>
-            <button type="button" aria-label={mode==='universes'?'Univers suivant':'Métier suivant'} onClick={()=>select(index+1)} className="grid h-11 w-11 place-items-center border border-white/45 hover:bg-white/15 focus-visible:outline focus-visible:outline-white"><ArrowRight size={18}/></button>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <div className="flex rounded-full border border-white/50 p-1" role="group" aria-label="Échelle PULSE">
-          {(['universes','professions'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setPlaying(false);setIndex(m==='universes'?Math.max(0,preferredUniverse):Math.max(0,preferredProfession));setMode(m)}} className={'min-h-11 rounded-full px-4 text-xs font-bold '+(mode===m?'bg-white text-ink':'text-white')}>{m==='universes'?'Univers':'Métiers'}</button>)}</div>
+          {(['universes','professions'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setIndex(m==='universes'?Math.max(0,preferredUniverse):Math.max(0,preferredProfession));setMode(m)}} className={'min-h-11 rounded-full px-4 text-xs font-bold '+(mode===m?'bg-white text-ink':'text-white')}>{m==='universes'?'Univers':'Métiers'}</button>)}</div>
           <span className="ml-auto text-xs font-semibold tracking-widest">PULSE · SPACE</span>
         </div>
         <div className="mt-3"><PulseScale bare labels={slides.map(u=>u.label)} index={index} onChange={select} label={mode==='universes'?'Choisir un univers':'Choisir un métier'}/></div>
