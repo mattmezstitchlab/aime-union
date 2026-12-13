@@ -8,3 +8,5 @@ console.log('PASS actual time union, unknown durations and local slot validation
 
 // UNION LIVE: chronological projection of real agenda rows, not an independent event store.
 {const {liveDay}=await import('../src/lib/liveDay.ts');const rows=[{id:1,starts_at:'2027-01-01T10:00:00',ends_at:'2027-01-01T12:00:00'},{id:2,starts_at:'2027-01-01T11:00:00',ends_at:'2027-01-01T13:00:00'},{id:3,starts_at:'2027-01-01T09:00:00',ends_at:null}];const result=liveDay('2027-01-01',rows,+new Date('2027-01-01T11:30:00'));if(result.length!==3||result.filter(r=>r.status==='current').length!==2||result.filter(r=>r.overlap).length!==2||result[0].status!=='unknown')throw Error('LIVE projection regression');}
+
+{const {teamEntry}=await import('../api/_live-team.js');assert.deepEqual(teamEntry({person:' A ',role:'Accueil',status:'planned'}),{person:'A',role:'Accueil',instructions:'',status:'planned'});assert.throws(()=>teamEntry({person:'',role:'Accueil',status:'planned'}));assert.throws(()=>teamEntry({person:'A',role:'Accueil',status:'accepted'}));console.log('PASS TEAM validation');}

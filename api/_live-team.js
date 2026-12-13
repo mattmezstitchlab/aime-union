@@ -1,0 +1,28 @@
+import {HttpError} from './_permissions.js';
+export function teamEntry(raw){
+ if(!raw||typeof raw!=='object')throw new HttpError(400,'Responsabilité invalide.');
+ const field=(key,max,required=false)=>{const v=raw[key]??'';if(typeof v!=='string'||v.length>max||(required&&!v.trim()))throw new HttpError(400,'Champ invalide : '+key);return v.trim()};
+ if(!['planned','confirmed','done'].includes(raw.status))throw new HttpError(400,'État invalide.');
+ return {person:field('person',120,true),role:field('role',120,true),instructions:field('instructions',2000),status:raw.status};
+}
+export async function handleLiveTeam({db,user,body,res}){
+ if(body.action!=='live-team')return false;
+ res.setHeader('Cache-Control','private, no-store');
+ if(!user?.id||user.is_anonymous===true)throw new HttpError(403,'Compte requis.');
+ const wid=body.workspace_id,aid=body.agenda_id,id=body.id??null,revision=body.expected_revision;
+ if(!Number.isSafeInteger(wid)||wid<1||!Number.isSafeInteger(aid)||aid<1||(id!==null&&(!Number.isSafeInteger(id)||id<1))||!Number.isSafeInteger(revision)||revision<0)throw new HttpError(400,'Identifiant ou version invalide.');
+ const owner=await db.from('workspaces').select('id').eq('id',wid).eq('owner_user_id',user.id).maybeSingle();
+ if(owner.error)throw owner.error;if(!owner.data)throw new HttpError(404,'Espace non détenu.');
+ const moment=await db.from('agenda_entries').select('id').eq('id',aid).eq('workspace_id',wid).eq('subject_user_id',user.id).eq('visibility','private').maybeSingle();
+ if(moment.error)throw moment.error;if(!moment.data)throw new HttpError(404,'Moment privé introuvable.');
+ const scoped=q=>q.eq('id',id).eq('workspace_id',wid).eq('kind','live-team').eq('visibility','private').eq('content->>agenda_id',String(aid)).eq('content->>revision',String(revision));
+ if(body.operation==='delete'){
+ if(id===null||body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
+ const r=await scoped(db.from('publications').delete()).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new HttpError(409,'Responsabilité modifiée ou introuvable.');res.status(200).json({ok:true});return true;
+ }
+ if(body.operation!=='save'||(id===null&&revision!==0))throw new HttpError(400,'Commande invalide.');
+ const entry=teamEntry(body.entry),content={version:1,agenda_id:aid,revision:revision+1,entry};
+ const payload={workspace_id:wid,project_id:null,kind:'live-team',title:entry.role,summary:'',content,visibility:'private',published_at:null};
+ const r=id===null?await db.from('publications').insert(payload).select('id,content').single():await scoped(db.from('publications').update(payload)).select('id,content').maybeSingle();
+ if(r.error)throw r.error;if(!r.data)throw new HttpError(409,'Responsabilité modifiée ou introuvable.');res.status(id===null?201:200).json(r.data);return true;
+}
