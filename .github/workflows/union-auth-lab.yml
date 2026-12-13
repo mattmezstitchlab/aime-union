@@ -4,6 +4,11 @@ on:
     branches: [union-auth-preview]
     paths:
       - 'scripts/auth-lab/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/contexts/AuthContext.tsx'
+      - 'src/lib/api.ts'
+      - 'src/App.tsx'
       - 'api/_publish-pilot*.js'
       - 'api/universe.js'
       - 'api/_draft-history.js'

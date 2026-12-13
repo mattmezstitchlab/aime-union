@@ -19,15 +19,19 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Produce a compatible candidate only (no force, no install scripts)
+      - name: Produce explicit Wrangler 4 candidate (no force, no install scripts)
         run: |
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund wrangler@4.173.1
           set +e
           npm audit fix --package-lock-only --ignore-scripts --no-fund > candidate-fix.log 2>&1
           rc=$?
           set -e
           cat candidate-fix.log
           test "$rc" -le 1
-          git diff -- package.json package-lock.json > candidate-dependencies.patch
+          git diff --full-index -- package.json package-lock.json > candidate-dependencies.patch
+          git hash-object package.json package-lock.json > candidate-blobs.txt
+          cp package.json candidate-package.json
+          cp package-lock.json candidate-lock.json
           npm ci
       - name: Audit candidate
         run: |
@@ -44,6 +48,14 @@ jobs:
           node --experimental-strip-types scripts/test-safe-navigation.mjs
           node scripts/test-booking.mjs
           node scripts/test-publish-pilot.mjs
+      - name: Validate Cloudflare Pages Functions bundle without deploy
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CI: 'true'
+        run: |
+          ./node_modules/.bin/wrangler --version
+          ./node_modules/.bin/wrangler pages functions build functions --outdir="$RUNNER_TEMP/union-functions-build" --compatibility-date=2026-12-01 --compatibility-flags=nodejs_compat
+          test -s "$RUNNER_TEMP/union-functions-build/index.js"
       - name: Reject unresolved high and critical candidate findings
         run: node scripts/check-dependency-candidate.mjs candidate-runtime.json candidate-all.json
       - uses: actions/upload-artifact@v4
@@ -55,3 +67,6 @@ jobs:
             candidate-dependencies.patch
             candidate-runtime.json
             candidate-all.json
+            candidate-blobs.txt
+            candidate-package.json
+            candidate-lock.json
