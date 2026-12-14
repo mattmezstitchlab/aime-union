@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const r=p=>readFileSync(p,'utf8');
+assert.match(r('api/team.js'),/\['invite-provider','invite-spouse'\].*HttpError\(503/);
+assert.match(r('api/provider.js'),/\['accept-invite','decline-invite'\].*HttpError\(503/);
+assert.doesNotMatch(r('api/team.js'),/invite_token:\s*inviteToken/);
+assert.doesNotMatch(r('api/provider.js'),/\.eq\('invite_token'/);
+assert.match(r('api/provider.js'),/action==='create-profile'/);
+assert.doesNotMatch(r('src/pages/Join.tsx'),/acceptInvite|declineInvite/);
+assert.doesNotMatch(r('src/pages/studio/Providers.tsx'),/invite-provider|invite\.url|Domaine de la Verrerie/);
+assert.doesNotMatch(r('src/pages/studio/Settings.tsx'),/invite-spouse|Camille & Étienne/);
+console.log('PASS legacy invitation routes closed and private profile creation available');

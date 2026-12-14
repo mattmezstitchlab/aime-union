@@ -1,0 +1,2 @@
+# CURSOR and public instrument showcase
+Independent Canvas 2D implementation inspired by the supplied visual reference, not copied from Framer. Static default, explicit opt-in, reduced-motion respected, draw only on pointer movement or resize, no telemetry. Shared instrument registry drives landing and Design System, no private API reads. Public specimens are explanatory and not actual account data. CAUSAL global graph remains incomplete. Browser and accessibility validation pending.

@@ -1,0 +1,97 @@
+name: UNION — recette Auth réelle locale
+on:
+  push:
+    branches: [union-auth-preview]
+    paths:
+      - 'scripts/auth-lab/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/contexts/AuthContext.tsx'
+      - 'src/pages/Login.tsx'
+      - 'src/lib/supabase.ts'
+      - 'src/main.tsx'
+      - 'src/components/AccountNavigation.tsx'
+      - 'api/_auth-config.js'
+      - 'functions/api/**'
+      - 'src/lib/api.ts'
+      - 'src/App.tsx'
+      - 'api/_publish-pilot*.js'
+      - 'api/_relation-pilot.js'
+      - 'scripts/audit-db/relation-rpc-candidate.sql'
+      - 'src/pages/Relations.tsx'
+      - 'src/components/BookingIntake.tsx'
+      - 'api/universe.js'
+      - 'api/_draft-history.js'
+      - 'scripts/audit-db/hosted-owner-parity.sql'
+      - 'src/lib/collectiveClient.ts'
+      - 'src/lib/relationClient.ts'
+      - 'scripts/audit-db/relation-lab.sql'
+      - '.github/workflows/union-auth-lab.yml'
+      - 'scripts/audit-db/engine-lab.sql'
+      - 'scripts/audit-db/engine-bridge.sql'
+      - 'scripts/audit-db/collaboration-candidate.sql'
+      - 'supabase/migrations/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auth-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build without hosted variables and install isolated browser tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/union-empty-env"
+          UNION_ENV_DIR="$RUNNER_TEMP/union-empty-env" npm run build
+          npm install --prefix "$RUNNER_TEMP/union-browser-tools" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$RUNNER_TEMP/union-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+      - name: Initialise disposable Supabase
+        run: |
+          supabase --version
+          supabase init --help
+          supabase init
+          sed -i 's/^project_id = .*/project_id = "union-auth-local"/' supabase/config.toml
+          supabase start --help
+          supabase start
+      - name: Load private test schemas and close collaboration access
+        run: |
+          set -euo pipefail
+          for script in engine-lab engine-bridge collaboration-candidate relation-lab; do
+            docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres < "scripts/audit-db/$script.sql"
+          done
+          docker exec -i supabase_db_union-auth-local psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c "REVOKE ALL ON public.space_permissions,public.space_invitations,public.relations FROM PUBLIC,anon,authenticated;"
+      - name: Three-account real Auth acceptance test
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Local generated keys only; never print them or persist them in artifacts.
+          supabase status --help
+          envfile="$(mktemp)"
+          chmod 600 "$envfile"
+          trap 'rm -f "$envfile"' EXIT
+          supabase status -o env > "$envfile"
+          set -a
+          source "$envfile"
+          set +a
+          export UNION_DB_CONTAINER=supabase_db_union-auth-local
+          node --experimental-strip-types scripts/auth-lab/three-accounts.mjs
+          # The lab-only collective trigger is not installed on the hosted owner-only schema.
+          # Retain the already completed collective tests; remove only the lab trigger before parity.
+          docker exec -i "$UNION_DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c 'DROP TRIGGER bridge_manual_guard ON public.agenda_entries;'
+          # Apply hosted policy metadata, preserving actual Supabase auth.jwt().
+          tail -n +6 scripts/audit-db/hosted-owner-parity.sql | docker exec -i "$UNION_DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres
+          docker exec -i "$UNION_DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d postgres < scripts/audit-db/relation-rpc-candidate.sql
+          node scripts/auth-lab/publish-e2e.mjs
+          UNION_BROWSER_TOOLS="$RUNNER_TEMP/union-browser-tools" node scripts/auth-lab/browser-login.mjs
+      - name: Stop disposable environment
+        if: always()
+        run: supabase stop --no-backup

@@ -37,7 +37,6 @@ export default function Providers() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [invite, setInvite] = useState<{ url: string; token: string } | null>(null);
 
   const load = useCallback(async () => {
     if (!wedding) return;
@@ -62,14 +61,6 @@ export default function Providers() {
     return map;
   }, [data?.members]);
 
-  const openInvite = () => {
-    setEditing(null);
-    setForm(EMPTY_FORM);
-    setError(null);
-    setInvite(null);
-    setOpen(true);
-  };
-
   const openEdit = (mission: ProviderMission) => {
     const member = memberName.get(mission.member_id);
     setEditing(mission);
@@ -92,9 +83,8 @@ export default function Providers() {
   };
 
   const submit = async () => {
-    if (!wedding) return;
-    if (!form.name.trim()) return setError('Indiquez le nom du professionnel.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return setError('Adresse e-mail invalide.');
+    if (!wedding||!editing) return;
+    if (!form.mission_title.trim()) return setError('Indiquez le titre de la mission.');
     setSaving(true);
     try {
       if (editing) {
@@ -114,27 +104,6 @@ export default function Providers() {
         });
         toast('Mission mise à jour.');
         setOpen(false);
-      } else {
-        const result = await apiSend<{ invite: { url: string; token: string } }>('/api/team', 'POST', {
-          action: 'invite-provider',
-          wedding_id: wedding.id,
-          email: form.email.trim(),
-          name: form.name.trim(),
-          company: form.company.trim(),
-          phone: form.phone.trim(),
-          category: form.category,
-          mission: {
-            title: form.mission_title || `Prestation — ${form.name.trim()}`,
-            description: form.mission_description,
-            location: form.mission_location,
-            starts_at: form.mission_starts_at,
-            ends_at: form.mission_ends_at,
-            fee: Number(form.mission_fee) || 0,
-            schedule_item_id: form.schedule_item_id || null,
-          },
-        });
-        setInvite({ url: result.invite.url, token: result.invite.token });
-        toast('Invitation créée — partagez le lien.');
       }
       await load();
     } catch (err) {
@@ -174,16 +143,7 @@ export default function Providers() {
     }
   };
 
-  const copy = async (text: string) => {
-    const url = text.startsWith('http') ? text : `${window.location.origin}${text}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast('Lien copié.');
-    } catch {
-      toast('Copie impossible dans ce navigateur.', 'error');
-    }
-  };
-
+  if (!loading && !data) return <Card className="p-5"><p role="alert">Impossible de charger l’équipe.</p><Button variant="outline" className="mt-3" onClick={load}>Réessayer</Button></Card>;
   if (loading || !data) {
     return <p className="py-16 text-center text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted">Chargement…</p>;
   }
@@ -194,12 +154,9 @@ export default function Providers() {
     <div className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-[0.9rem] leading-relaxed text-muted">
-          L’équipe de votre mariage : les deux mariés, les prestataires invités, leurs missions et leurs
-          états. Les invitations sont des liens sécurisés, révocables et limités à ce mariage.
+          Consultez les membres et missions enregistrés. Les nouvelles invitations sont indisponibles jusqu’à validation de la collaboration.
         </p>
-        <Button size="sm" onClick={openInvite} icon={<Plus size={14} />}>
-          Inviter un prestataire
-        </Button>
+        <span className="text-xs text-muted">Invitations non activées</span>
       </div>
 
       <section className="grid border-t border-line sm:grid-cols-2 xl:grid-cols-4">
@@ -255,15 +212,6 @@ export default function Providers() {
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex justify-end gap-1">
-                      {member.role === 'provider' && member.status === 'invited' && member.invite_token && (
-                        <button
-                          onClick={() => copy(`/rejoindre?token=${member.invite_token}`)}
-                          className="grid h-8 w-8 place-items-center rounded-none text-muted hover:bg-sand hover:text-ink"
-                          title="Copier le lien d'invitation"
-                        >
-                          <Copy size={14} />
-                        </button>
-                      )}
                       {member.role === 'provider' && member.status !== 'revoked' && (
                         <button
                           onClick={() => revoke(member)}
@@ -291,8 +239,7 @@ export default function Providers() {
             <Users size={24} className="mb-4 text-clay" />
             <p className="text-[1.15rem] font-bold uppercase tracking-[-0.02em]">Aucun prestataire invité</p>
             <p className="mt-2 max-w-sm text-sm text-muted">
-              Invitez vos prestataires : ils retrouvent leurs missions, horaires et documents dans leur
-              espace.
+              Les nouvelles invitations sont fermées. Vous pouvez préparer vos demandes dans Booking.
             </p>
           </div>
         ) : (
@@ -356,28 +303,8 @@ export default function Providers() {
         )}
       </Card>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier la mission' : 'Inviter un prestataire'}>
-        {invite && !editing ? (
-          <div className="space-y-5">
-            <p className="text-[0.9rem] leading-relaxed text-muted">
-              L’invitation est un lien sécurisé, révocable et limité à votre mariage. Partagez-le par
-              e-mail, SMS ou messagerie : le professionnel l’accepte depuis son compte UNION PRO.
-            </p>
-            <div className="border border-line bg-ivory px-4 py-3">
-              <code className="break-all text-[0.78rem]">
-                {`${window.location.origin}${invite.url}`}
-              </code>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => copy(invite.url)} icon={<Copy size={14} />}>
-                Copier le lien
-              </Button>
-              <Button variant="outline" onClick={() => setInvite(null)}>
-                Inviter quelqu’un d’autre
-              </Button>
-            </div>
-          </div>
-        ) : (
+      <Modal open={open} onClose={() => setOpen(false)} title="Modifier la mission">
+        {editing && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nom du professionnel" error={error}>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Léa Martin" />
@@ -424,7 +351,7 @@ export default function Providers() {
               />
             </Field>
             <Field label="Lieu">
-              <Input value={form.mission_location} onChange={(e) => setForm({ ...form, mission_location: e.target.value })} placeholder="Domaine de la Verrerie" />
+              <Input value={form.mission_location} onChange={(e) => setForm({ ...form, mission_location: e.target.value })} placeholder="Lieu réel de la mission" />
             </Field>
             <Field label="Moment lié">
               <Select
@@ -449,14 +376,14 @@ export default function Providers() {
               <Input type="number" value={form.mission_fee} onChange={(e) => setForm({ ...form, mission_fee: e.target.value })} />
             </Field>
             <div className="flex items-center gap-2 self-end pb-1 text-[0.74rem] text-muted sm:col-span-2">
-              <Mail size={13} /> L’envoi d’e-mail automatique n’est pas branché : partagez le lien manuellement.
+              <Mail size={13} /> Modifications privées ; aucun envoi automatique.
             </div>
             <div className="flex justify-end gap-2 sm:col-span-2">
               <Button variant="ghost" onClick={() => setOpen(false)}>
                 Annuler
               </Button>
               <Button onClick={submit} loading={saving}>
-                {editing ? 'Enregistrer' : 'Créer l’invitation'}
+                Enregistrer
               </Button>
             </div>
           </div>

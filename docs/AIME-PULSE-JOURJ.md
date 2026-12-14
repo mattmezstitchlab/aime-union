@@ -1,0 +1,2 @@
+# Hero and wedding conductor
+Hero navigation is manual via PULSE, keyboard and existing numbered universe shortcuts. Removed arrow icons and previous/next/rotation buttons from hero only; links remain. JourJConductor now has an ordinal moment scale and optional selected-moment view, preserving existing mission filters, permission-scoped data and full schedule list. Decorative wave indicates selection, not elapsed time or music. No backend changes. Tests pending.

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { occupied, placementError, seats } from '../../../api/_seating.js';
+import { useState } from 'react';
 import { GripVertical, Plus, Trash2, Users } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../../components/ui';
@@ -6,6 +7,8 @@ import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../.
 export default function Tables() {
   const { bundle, createResource, updateResource, deleteResource } = useStudio();
   const { toast } = useToast();
+  const [query,setQuery]=useState('');
+  const [view,setView]=useState<'tables'|'check'>('tables');
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', capacity: 10, shape: 'Ronde', notes: '' });
   const [dragging, setDragging] = useState<number | null>(null);
@@ -19,7 +22,7 @@ export default function Tables() {
   const placed = guests.filter((guest) => guest.table_id);
   const unplaced = guests.filter((guest) => !guest.table_id);
 
-  const guestsOfTable = useMemo(() => {
+  const guestsOfTable = (() => {
     const map = new Map<number, typeof guests>();
     placed.forEach((guest) => {
       const list = map.get(guest.table_id as number) || [];
@@ -27,20 +30,23 @@ export default function Tables() {
       map.set(guest.table_id as number, list);
     });
     return map;
-  }, [guests]);
+  })();
 
   const assign = async (guestId: number, tableId: number | null) => {
+    const guest=guests.find(g=>g.id===guestId);if(!guest||saving)return;
+    const problem=placementError(guests,tables,guest,tableId);if(problem){toast(problem,'error');return;}
+    setSaving(true);
     try {
       await updateResource('guests', guestId, { table_id: tableId });
       toast(tableId ? 'Convive installé à table.' : 'Convive retiré des tables.');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Mise à jour impossible.', 'error');
-    }
+    }finally{setSaving(false)}
   };
 
   const addTable = async () => {
-    if (!form.name.trim()) {
-      setError('Donnez un nom à la table.');
+    if (!form.name.trim()||!Number.isInteger(form.capacity)||form.capacity<1||form.capacity>500) {
+      setError('Indiquez un nom et une capacité de 1 à 500.');
       return;
     }
     setSaving(true);
@@ -75,10 +81,10 @@ export default function Tables() {
             <strong className="text-ink">{tables.length}</strong> tables
           </span>
           <span>
-            <strong className="text-ink">{placed.length}</strong> convives placés
+            <strong className="text-ink">{placed.reduce((n,g)=>n+seats(g),0)}</strong> places occupées
           </span>
           <span>
-            <strong className="text-ink">{unplaced.length}</strong> à placer
+            <strong className="text-ink">{unplaced.reduce((n,g)=>n+seats(g),0)}</strong> places à affecter
           </span>
           <span>
             capacité totale <strong className="text-ink">{totalCapacity}</strong>
@@ -89,7 +95,10 @@ export default function Tables() {
         </Button>
       </div>
 
+      <div className="flex flex-wrap gap-2"><Button variant={view==='tables'?'primary':'outline'} onClick={()=>setView('tables')}>Tables</Button><Button variant={view==='check'?'primary':'outline'} onClick={()=>setView('check')}>Vérifier</Button></div>
+      {view==='check'&&<Card className="space-y-3 p-5"><h2 className="font-bold">Contrôle des capacités</h2>{tables.map(t=><p key={t.id} className="text-sm">{t.name} · {occupied(guests,t.id)}/{t.capacity} places · {occupied(guests,t.id)>t.capacity?'Surcapacité : '+(occupied(guests,t.id)-t.capacity):t.capacity-occupied(guests,t.id)+' libres'}</p>)}<p className="text-sm">Les invitations affectées réservent leurs places, quel que soit le statut RSVP.</p></Card>}
       <Card className="border-dashed p-5">
+        <Input aria-label="Rechercher un invité sans table" placeholder="Rechercher un invité" value={query} onChange={e=>setQuery(e.target.value)}/>
         <p className="mb-3 text-[0.68rem] uppercase tracking-[0.18em] text-muted">
           Sans table · glissez un convive pour l’installer
         </p>
@@ -104,18 +113,17 @@ export default function Tables() {
           {unplaced.length === 0 ? (
             <p className="text-sm text-muted">Tous les invités sont placés. </p>
           ) : (
-            unplaced.map((guest) => (
-              <button
-                key={guest.id}
+            unplaced.filter(g=>g.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map((guest) => (
+              <div key={guest.id} className="space-y-1"><button
                 draggable
                 onDragStart={() => setDragging(guest.id)}
                 onDragEnd={() => setDragging(null)}
                 className="flex cursor-grab items-center gap-2 rounded-none border border-line bg-white px-3 py-2 text-[0.82rem] transition-colors hover:border-clay"
               >
                 <GripVertical size={13} className="text-muted" />
-                {guest.name}
+                {guest.name} · {seats(guest)} place(s)
                 {guest.is_vip && <Badge tone="clay">VIP</Badge>}
-              </button>
+              </button><Select aria-label={'Affecter '+guest.name} value="" disabled={saving} onChange={e=>{if(e.target.value)void assign(guest.id,Number(e.target.value))}}><option value="">Choisir une table</option>{tables.map(t=><option key={t.id} value={t.id} disabled={!!placementError(guests,tables,guest,t.id)}>{t.name} · {t.capacity-occupied(guests,t.id)} libres</option>)}</Select></div>
             ))
           )}
         </div>
@@ -124,7 +132,8 @@ export default function Tables() {
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {tables.map((table) => {
           const members = guestsOfTable.get(table.id) || [];
-          const fill = table.capacity ? Math.round((members.length / table.capacity) * 100) : 0;
+          const used=occupied(guests,table.id);
+          const fill = table.capacity ? Math.round((used / table.capacity) * 100) : 0;
           return (
             <Card
               key={table.id}
@@ -145,7 +154,7 @@ export default function Tables() {
                 <div>
                   <h3 className="font-display text-[1.35rem]">{table.name}</h3>
                   <p className="mt-0.5 text-[0.78rem] text-muted">
-                    {table.shape || 'Ronde'} · {members.length}/{table.capacity} places
+                    {table.shape || 'Ronde'} · {used}/{table.capacity} places
                   </p>
                 </div>
                 <button
@@ -177,7 +186,7 @@ export default function Tables() {
                       <GripVertical size={12} className="text-muted" />
                       {guest.name}
                     </span>
-                    <span className="shrink-0 text-[0.7rem] text-muted">{guest.party_size}</span>
+                    <span className="shrink-0 text-[0.7rem] text-muted">{guest.party_size}</span><button type="button" className="min-h-11 underline text-xs" disabled={saving} onClick={()=>void assign(guest.id,null)}>Retirer</button>
                   </li>
                 ))}
                 {members.length === 0 && (
@@ -219,7 +228,7 @@ export default function Tables() {
           <Field label="Capacité">
             <Input
               type="number"
-              min={1}
+              min={1} max={500}
               value={form.capacity}
               onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })}
             />

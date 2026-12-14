@@ -46,15 +46,16 @@ export function Button({
   ...props
 }: ButtonProps) {
   const sizes = {
-    sm: 'h-9 px-3.5 text-[0.66rem] tracking-[0.14em]',
-    md: 'h-11 px-5 text-[0.72rem] tracking-[0.14em]',
-    lg: 'h-13 px-7 py-3.5 text-[0.76rem] tracking-[0.14em]',
+    sm: 'h-[var(--union-control-sm)] px-3.5 text-[0.66rem] tracking-[0.14em]',
+    md: 'h-[var(--union-control-md)] px-5 text-[0.72rem] tracking-[0.14em]',
+    lg: 'h-[var(--union-control-lg)] px-7 py-3.5 text-[0.76rem] tracking-[0.14em]',
   };
   return (
     <button
       {...props}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2.5 rounded-none font-semibold uppercase transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${variants[variant]} ${className}`}
+      aria-busy={loading||undefined}
+      className={`union-control inline-flex items-center justify-center gap-2.5 rounded-[var(--union-radius-control)] font-semibold uppercase transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${variants[variant]} ${className}`}
     >
       {loading ? <Loader2 size={14} className="animate-spin" /> : icon}
       {children}
@@ -106,7 +107,7 @@ export function SectionTitle({
 /* ---------------------------------- Inputs --------------------------------- */
 
 const fieldBase =
-  'w-full rounded-none border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-ink focus:outline-none';
+  'union-control w-full min-h-[var(--union-control-md)] rounded-[var(--union-radius-control)] border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted transition-colors focus:border-ink disabled:opacity-50';
 
 export function Field({
   label,

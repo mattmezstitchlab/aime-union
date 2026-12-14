@@ -1,3 +1,4 @@
+import {COMPONENTS,emptyComponent} from './_components.js';
 /**
  * Catalogue des univers — source de vérité serveur.
  *
@@ -370,15 +371,7 @@ export const PERMISSION_SCOPES = [
   { id: 'manage', label: 'Administrer' },
 ];
 
-export const UNIVERSAL_BLOCKS = [
-  { key: 'hero', label: 'Couverture' },
-  { key: 'intro', label: 'Présentation' },
-  { key: 'gallery', label: 'Galerie' },
-  { key: 'text', label: 'Texte' },
-  { key: 'list', label: 'Liste' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'contact', label: 'Contact' },
-];
+export const UNIVERSAL_BLOCKS = COMPONENTS.map(({id,label})=>({key:id,label}));
 
 /* -------------------------------------------------------------------------- */
 /*  Atelier privé par univers (un seul moteur, des jeux d'instruments)         */
@@ -543,79 +536,27 @@ export const WORKSHOP = {
 /* -------------------------------------------------------------------------- */
 /*  Modèle de vitrine publique par univers (blocs génériques, éditables)        */
 /* -------------------------------------------------------------------------- */
-export const BLOCKS = {
-  mariage: [
-    { type: 'hero', eyebrow: 'Nous nous marions', title: 'Camille & Étienne', subtitle: '19 juin 2027 · Domaine de la Verrerie', cta: 'Confirmer ma présence' },
-    { type: 'intro', title: 'Un oui, entourés de vous.', body: 'Notre histoire, notre programme, les informations pratiques : tout est ici.' },
-    { type: 'list', title: 'Le déroulé', items: [{ title: 'Cérémonie', meta: '15 h 30' }, { title: 'Cocktail', meta: '17 h 00' }, { title: 'Dîner', meta: '20 h 00' }] },
-    { type: 'contact', title: 'Une question ?', email: '', address: '' },
-  ],
-  professionnel: [
-    { type: 'hero', eyebrow: 'Atelier professionnel', title: 'Votre métier, vos espaces.', subtitle: 'Clients, missions, agenda et vitrine dans un seul atelier.', cta: 'Voir les prestations' },
-    { type: 'intro', title: 'Une méthode, pas un catalogue.', body: 'Chaque projet est un espace : ses clients, ses missions, ses documents, ses règles.' },
-    { type: 'list', title: 'Prestations', items: [{ title: 'Prestation sur mesure', meta: 'Sur devis' }, { title: 'Accompagnement', meta: 'Au long cours' }] },
-    { type: 'contact', title: 'Écrire au studio', email: '', address: '' },
-  ],
-  portefeuille: [
-    { type: 'hero', eyebrow: 'Portfolio', title: 'Projets, études de cas, parcours.', subtitle: 'Une vitrine construite comme un dossier.', cta: 'Parcourir les projets' },
-    { type: 'intro', title: 'Ce que je sais faire.', body: 'Chaque projet est présenté avec son contexte, sa méthode et son résultat.' },
-    { type: 'gallery', title: 'Sélection', items: [] },
-    { type: 'contact', title: 'Candidatures privées', email: '', address: '' },
-  ],
-  artiste: [
-    { type: 'hero', eyebrow: 'Artiste', title: 'Œuvres, dates, commandes.', subtitle: 'Un atelier ouvert sur les的作品 et les rendez-vous.', cta: 'Voir les dates' },
-    { type: 'gallery', title: 'Œuvres récentes', items: [] },
-    { type: 'list', title: 'Prestations', items: [{ title: 'Commande-private', meta: 'Sur demande' }, { title: 'Résidence', meta: 'Printemps' }] },
-    { type: 'contact', title: 'Écrire', email: '', address: '' },
-  ],
-  association: [
-    { type: 'hero', eyebrow: 'Association', title: 'Une structure, des membres, des actions.', subtitle: 'Gouvernance, bénévolat, ressources et documents.', cta: 'Rejoindre' },
-    { type: 'intro', title: 'Ce que nous faisons.', body: 'Nos activités, nos besoins, nos ressources — partagés avec celles et ceux qui nous rejoignent.' },
-    { type: 'list', title: 'Activités', items: [{ title: 'Ateliers', meta: 'Trimestriel' }, { title: 'Sorties', meta: 'Ouvert' }] },
-    { type: 'contact', title: 'Nous écrire', email: '', address: '' },
-  ],
-  culture: [
-    { type: 'hero', eyebrow: 'Culture', title: 'Programmation, artistes, lieux.', subtitle: 'Une saison, des rendez-vous, des publics.', cta: 'Voir la saison' },
-    { type: 'list', title: 'Programmation', items: [{ title: 'Exposition', meta: 'Mars' }, { title: 'Résidence', meta: 'Juin' }] },
-    { type: 'agenda', title: 'Prochains rendez-vous', items: [] },
-    { type: 'contact', title: 'Médiation & presse', email: '', address: '' },
-  ],
-  territoire: [
-    { type: 'hero', eyebrow: 'Territoire', title: 'Un territoire, des acteurs, des rendez-vous.', subtitle: 'Lieux, patrimoine, commerces et événements.', cta: 'Explorer' },
-    { type: 'intro', title: 'Ce qui fait le territoire.', body: 'Un inventaire vivant, tenu par ceux qui le font vivre.' },
-    { type: 'gallery', title: 'Lieux', items: [] },
-    { type: 'contact', title: 'Nous rejoindre', email: '', address: '' },
-  ],
-  entreprise: [
-    { type: 'hero', eyebrow: 'Entreprise', title: 'L’atelier de l’entreprise.', subtitle: 'Équipe, clients, projets, services.', cta: 'Nos services' },
-    { type: 'intro', title: 'Notre manière de travailler.', body: 'Des espaces par équipe, des documents partagés, des règles claires.' },
-    { type: 'list', title: 'Services', items: [{ title: 'Accompagnement', meta: 'B2B' }, { title: 'Formation', meta: 'Sur site' }] },
-    { type: 'contact', title: 'Nous contacter', email: '', address: '' },
-  ],
-  tourisme: [
-    { type: 'hero', eyebrow: 'Tourisme', title: 'Dormir, parcourir, découvrir.', subtitle: 'Hébergements, itinéraires, activités et demandes.', cta: 'Préparer le séjour' },
-    { type: 'intro', title: 'Le séjour, mode d’emploi.', body: 'Des adresses vérifiées, des itinéraires qui tiennent, des activités qui existent vraiment.' },
-    { type: 'list', title: 'Séjours', items: [{ title: 'Week-end au lac', meta: '2 nuits' }, { title: 'Route des métiers', meta: '5 jours' }] },
-    { type: 'contact', title: 'Réserver', email: '', address: '' },
-  ],
-  evenement: [
-    { type: 'hero', eyebrow: 'Événement', title: 'Participants, programme, logistique.', subtitle: 'Un conducteur, une équipe, des inscriptions.', cta: 'S’inscrire' },
-    { type: 'list', title: 'Programme', items: [{ title: 'Accueil', meta: '18 h 00' }, { title: 'Table ronde', meta: '19 h 00' }] },
-    { type: 'agenda', title: 'Prochaines sessions', items: [] },
-    { type: 'contact', title: 'Inscriptions', email: '', address: '' },
-  ],
-  personnel: [
-    { type: 'hero', eyebrow: 'Personnel', title: 'Les personnes, leurs rôles, leurs engagements.', subtitle: 'Organisation quotidienne, projets, objectifs.', cta: 'L’espace équipe' },
-    { type: 'intro', title: 'Chacun son rôle, un même horizon.', body: 'Un espace confidentiel : ni les données privées, ni les horaires non partagés ne sortent d’ici.' },
-    { type: 'agenda', title: 'Organisation de la semaine', items: [] },
-    { type: 'contact', title: 'Équipe', email: '', address: '' },
-  ],
-  personnalise: [
-    { type: 'hero', eyebrow: 'Espace libre', title: 'Votre atelier, vos instruments.', subtitle: 'Commencez vide, activez ce qui vous sert.', cta: 'Composer' },
-    { type: 'intro', title: 'Un espace vierge.', body: 'Ajoutez vos sections, vos couleurs, votre vocabulaire : rien n’est imposé.' },
-    { type: 'contact', title: 'Contact', email: '', address: '' },
-  ],
+export // New workspaces contain structure only, never sample identities, times or offers.
+const SECTION_SHAPES={
+ mariage:[['intro','Notre histoire'],['agenda','Programme'],['gallery','Galerie'],["list","Informations pratiques et accessibilité"],["list","Hébergements et transports"],["list","Menus et régimes alimentaires"],["faq","Questions des invités"],['contact','Contact']],
+ professionnel:[['intro','Présentation'],['list','Prestations'],['gallery','Réalisations'],["list","Qualifications et garanties"],["list","Tarifs et conditions"],["list","Zone d’intervention et accessibilité"],["faq","Questions fréquentes"],['contact','Contact']],
+ portefeuille:[['intro','Parcours'],['gallery','Projets'],['list','Compétences'],["list","Études de cas et résultats"],["list","Parcours et expériences"],["list","Disponibilité et collaborations"],['contact','Contact']],
+ artiste:[['intro','Présentation'],['gallery','Œuvres'],['list','Prestations'],['agenda','Dates'],["list","Répertoire et formats"],["list","Fiche technique"],["video","Performances et vidéos"],["list","Dossier de presse"],['contact','Contact']],
+ association:[['intro','Présentation'],['list','Activités'],['list','Ressources'],["list","Gouvernance et équipe"],["list","Adhésion et bénévolat"],["list","Besoins et impact"],['contact','Contact']],
+ culture:[['intro','Présentation'],['agenda','Programmation'],['gallery','Galerie'],["list","Artistes et médiation"],["list","Tarifs et publics"],["list","Accessibilité et accès"],['contact','Contact']],
+ territoire:[['intro','Présentation'],['gallery','Lieux'],['agenda','Événements'],["list","Acteurs et services locaux"],["list","Patrimoine et itinéraires"],["list","Initiatives et contributions"],['contact','Contact']],
+ entreprise:[['intro','Présentation'],['list','Services'],['list','Équipe'],["list","Produits et offres"],["list","Références et engagements"],["list","Emplois et missions"],['contact','Contact']],
+ tourisme:[['intro','Présentation'],['gallery','Lieux'],['list','Séjours'],["list","Équipements et capacité"],["list","Tarifs et saisons"],["list","Accès et conditions de séjour"],['contact','Contact']],
+ evenement:[['intro','Présentation'],['agenda','Programme'],['list','Intervenants'],["list","Accès et accessibilité"],["list","Partenaires et inscriptions"],["faq","Informations participants"],['contact','Contact']],
+ personnel:[['intro','Présentation'],['agenda','Organisation'],["list","Projets et centres d’intérêt"],["list","Liens choisis"],['contact','Contact']],
+ personnalise:[['intro','Présentation'],["list","Informations personnalisées"],["gallery","Médias"],["faq","Questions fréquentes"],['contact','Contact']]
 };
+export function initialWorkspaceBlocks(universe,title=''){
+ const shape=SECTION_SHAPES[universe];
+ if(!Object.hasOwn(SECTION_SHAPES,universe)||!shape)throw Error('Univers inconnu.');
+ return [{type:'hero',title,eyebrow:'',subtitle:'',cta:''},...shape.map(([type,label])=>({...emptyComponent(type),title:label}))];
+}
+
 
 /* -------------------------------------------------------------------------- */
 /*  Collections, paramètres et permissions par univers                          */
@@ -660,7 +601,7 @@ export const DEFAULT_PERMISSIONS = {
 /* --- fusion dans le catalogue --------------------------------------------- */
 UNIVERSES.forEach((universe) => {
   universe.workshop = WORKSHOP[universe.id] || WORKSHOP.personnalise;
-  universe.blocks = BLOCKS[universe.id] || BLOCKS.personnalise;
+  universe.blocks = initialWorkspaceBlocks(universe.id);
   universe.collections = COLLECTIONS[universe.id] || COLLECTIONS.personnalise;
   universe.parameters = PARAMETERS[universe.id] || PARAMETERS.personnalise;
   universe.permissions = DEFAULT_PERMISSIONS;

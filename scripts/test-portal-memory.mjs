@@ -1,0 +1,1 @@
+import assert from 'node:assert/strict';import {rememberPortal} from '../src/lib/portalMemory.ts';const a={path:'/booking?space=1'},b={path:'/booking?space=2'};assert.deepEqual(rememberPortal([a,b],a),[b,a]);assert.deepEqual(rememberPortal([a],b,1),[b]);console.log('PASS portal memory context separation and bounds');

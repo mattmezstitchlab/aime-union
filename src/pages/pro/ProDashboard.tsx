@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, CalendarClock, CheckCircle2, Mail } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
@@ -14,11 +13,11 @@ export default function ProDashboard() {
   const confirmed = data.missions.filter((mission) => mission.status === 'confirmed');
   const needsAction = data.missions.filter((mission) => mission.status === 'invited');
 
-  const weddingById = useMemo(() => {
+  const weddingById = (() => {
     const map = new Map<number, (typeof data.weddings)[number]>();
     data.weddings.forEach((wedding) => map.set(wedding.id, wedding));
     return map;
-  }, [data.weddings]);
+  })();
 
   return (
     <div className="space-y-8">
@@ -113,7 +112,7 @@ export default function ProDashboard() {
         </h2>
         {data.weddings.length === 0 ? (
           <p className="text-[0.88rem] text-muted">
-            Aucun mariage pour le moment. Les invitations des mariés arrivent dans « Demandes ».
+            Aucun mariage associé à ce compte. Les invitations ne sont pas encore activées.
           </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

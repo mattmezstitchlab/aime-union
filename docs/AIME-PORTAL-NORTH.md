@@ -1,0 +1,2 @@
+# NORTH PORTAL V1
+Intercepts unmodified clicks for agenda, booking, shop, spaces and valid profession field links. Uses existing NORTH snapshot API after authentication, reuses CapsuleAgenda and owner-only ProfessionDetails. Booking/shop/space listings are read-only and full tools remain available via explicit links. Guest panel requests login without fetching private data. Other routes still navigate; no iframe or duplicate backend. Browser and type checks pending.

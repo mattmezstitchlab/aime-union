@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {publicAuthConfig,serverAuthConfig,respondAuthConfig} from '../api/_auth-config.js';
+const url='https://test.supabase.co',key='sb_publishable_test';
+const legacy=role=>'e30.'+Buffer.from(JSON.stringify({role})).toString('base64url')+'.sig';
+assert.deepEqual(publicAuthConfig(url,key),{url,key});assert.ok(publicAuthConfig('http://127.0.0.1:54321',legacy('anon')));
+for(const k of ['sb_secret_test',legacy('service_role'),'','bad'])assert.equal(publicAuthConfig(url,k),null);
+for(const u of ['http://example.org','https://user@a.example','https://a.example/path','https://a.example?secret=1'])assert.equal(publicAuthConfig(u,key),null);
+assert.deepEqual(serverAuthConfig({NEXT_PUBLIC_SUPABASE_URL:url,NEXT_PUBLIC_SUPABASE_ANON_KEY:key,SUPABASE_SERVICE_ROLE_KEY:'SECRET'}),{url,key});
+const res={setHeader(k,v){this.cache=v},status(code){this.code=code;return this},json(body){this.body=body}};
+respondAuthConfig(res,{NEXT_PUBLIC_SUPABASE_URL:url,NEXT_PUBLIC_SUPABASE_ANON_KEY:'sb_secret_test'});assert.equal(res.code,503);assert.ok(!JSON.stringify(res.body).includes('secret_test'));
+respondAuthConfig(res,{NEXT_PUBLIC_SUPABASE_URL:url,NEXT_PUBLIC_SUPABASE_ANON_KEY:key});assert.equal(res.code,200);assert.equal(res.cache,'no-store');
+const read=p=>readFileSync(p,'utf8');
+assert.doesNotMatch(read('src/pages/Login.tsx'),/Mode démonstration|useDemo|demo@example\.com|backend === false/);
+assert.match(read('src/main.tsx'),/await initializeSupabase\(\)/);
+console.log('PASS runtime public auth configuration and real login boundary');
+
+assert.doesNotMatch(read('src/pages/Booking.tsx'),/CollectiveBookingDemo|commitmentExamples|mode="demo"/);
+assert.doesNotMatch(read('src/pages/Relations.tsx'),/initial:SharedRelation|setRole\(|setItem\(/);
+assert.doesNotMatch(read('src/pages/PlusStudio.tsx'),/demoUrl|&demo=1/);
+assert.doesNotMatch(read('src/pages/PublicSite.tsx'),/DEMO_PUBLIC_BUNDLE|WeddingExampleInteractions/);
+assert.match(read('src/components/VitrineTemplate.tsx'),/Aucun nom, rendez-vous, prix ou client n’est prérempli/);
+console.log('PASS active user routes have no simulated projects or accounts');

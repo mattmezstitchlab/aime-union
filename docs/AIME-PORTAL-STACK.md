@@ -1,0 +1,2 @@
+# PORTAL STACK V1
+Pin an active NORTH instrument then open a second. Two visible mounted panels share snapshot; responsive columns on desktop, vertical on small screens. No duplicate mount per exact portal path. Unpin without clearing MEMORY. Track concurrent save busy flags per path. Pin is temporary and ignored if evicted from memory. No drag, resize, third panel or cross-page persistence. Guest browser test opens two login notices without navigating. FUSION V2 build passed; latest CI pending.

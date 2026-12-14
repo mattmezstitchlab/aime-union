@@ -1,0 +1,103 @@
+/* Scoped navigation surfaces: keep native data-entry forms light. */
+.union-mega{background:#0d0d0d!important;color:#f5f5f5!important;border-color:#303030!important;border-radius:26px!important;box-shadow:0 12px 40px #0003}
+.union-mega-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.union-mega-tile{min-width:0;min-height:156px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;text-align:left;background:#171717;color:#f5f5f5;border:1px solid #2d2d2d;border-radius:16px;padding:16px;overflow-wrap:anywhere}
+.union-mega-tile:hover{border-color:#777;background:#202020}
+.union-mega-icon{display:grid;place-items:center;min-width:44px;height:44px;background:#0d0d0d;border:1px solid #303030;border-radius:8px;color:#fff}
+.union-mega-copy{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;margin-top:auto}
+.union-mega-copy strong{font-size:19px;font-weight:600;line-height:1.3}
+.union-mega-copy>span{font-size:14px;line-height:1.5;color:#b8b8b8}
+.union-mega-compact{min-height:128px}
+.union-mega .text-muted{color:#b8b8b8!important}
+.union-mega .index-tag{color:#b8b8b8}
+.union-mega .bg-sand{background:#171717!important;color:#eee!important}
+.union-mega .border-line{border-color:#353535!important}
+.union-mega :is(input,select,textarea){background:#171717;color:#fff;border-color:#444}
+.union-mega :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.union-mega :is(a,button):not(.union-mega-tile):hover{background-color:#292929}
+.union-mega button[aria-pressed=true],.union-mega button[aria-current=page]{background:#eee!important;color:#111!important}
+.union-mega-tile button{min-height:44px;background:#eee;color:#111;border-color:#aaa}
+.union-mega-tile button:hover{background:#fff!important;color:#111}
+.union-workspace-panel{top:auto!important;max-height:calc(100dvh - 160px);height:auto}
+.union-workspace-panel>header{flex:none}
+.union-workspace-panel.union-mega>header button{background:#171717;color:#fff}
+.union-workspace-panel.union-panel-form{width:min(calc(100vw - 24px),560px)}
+@media(max-width:900px){.union-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.union-mega-grid{grid-template-columns:1fr;gap:8px}.union-mega-tile{min-height:100px;padding:12px;gap:10px}.union-mega-copy strong{font-size:17px}.union-mega{border-radius:18px!important}}
+
+/* Whole tiles are actionable; no secondary discovery or open button. */
+.union-mega-tool{position:relative;display:flex;flex-direction:column;min-width:0}
+.union-mega-tool>.union-mega-tile{width:100%;flex:1}
+.union-mega-tool>.union-mega-tile:disabled{opacity:.55;cursor:not-allowed}
+.union-mega-status{font-size:12px!important;font-weight:600;color:#ddd!important}
+.union-mega-remove{align-self:flex-end;font-size:12px;min-height:44px;padding:4px 12px;color:#b8b8b8;text-decoration:underline}
+.union-panel-form{color-scheme:dark;--color-ink:#f5f5f5;--color-muted:#b8b8b8;--color-line:#353535;--color-sand:#171717}
+.union-panel-form details{background:#171717;border-color:#353535}
+.union-panel-form .bg-white{background:#171717!important;color:#f5f5f5!important}
+.union-panel-form .text-ink{color:#f5f5f5!important}
+.union-panel-form button:not([type=submit]){border-color:#555}
+.union-panel-form input::placeholder,.union-panel-form textarea::placeholder{color:#a9a9a9}
+
+/* Same card language across AI, creation and ME. */
+.union-panel-form{width:min(calc(100vw - 24px),760px)!important}
+.union-me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.union-me-grid .union-mega-tile{position:relative;padding-right:32px}
+.union-me-chevron{position:absolute;right:12px;top:18px;color:#b8b8b8}
+.union-me-back{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#eee;border-radius:8px;padding:8px 12px;border:1px solid #444}
+.union-panel-form :is(input,textarea,select):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:540px){.union-me-grid{grid-template-columns:1fr}}
+
+.union-mega-tool>.union-tool-star{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-height:44px;width:44px;border:1px solid #444;border-radius:10px;background:#171717;color:#ddd}
+.union-mega-tool>.union-tool-star[aria-pressed=true]{color:#111!important;background:#eee!important}
+.union-mega-tool:has(>.union-tool-star)>.union-mega-tile{padding-right:56px}
+
+.union-resume-tool{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:64px;padding:12px 16px;border:1px solid #444;border-radius:14px;background:#1a1a1a;color:#fff}.union-resume-tool>span{flex:1;min-width:0}.union-resume-tool>svg{flex:none}.union-resume-tool:hover{border-color:#aaa}
+
+/* Flat editing surface: hierarchy through space, not nested frames. */
+.union-workspace-panel.union-editor-flat{color-scheme:dark;--color-muted:#b8b8b8;--color-ink:#f5f5f5;--color-line:#292929}
+.union-editor-flat>header{border:0!important;padding:20px 24px 12px}
+.union-editor-flat>div{padding:16px 24px 24px;scrollbar-color:#454545 #0d0d0d;scrollbar-width:thin}
+.union-editor-flat>div :is(div,section,fieldset,article,details,label,ul,li).border-line{border:0!important;box-shadow:none!important}
+.union-editor-flat>div :is(div,section,fieldset,article).border{border:0!important;background:transparent!important;box-shadow:none!important}
+.union-editor-flat>div fieldset{margin:0;padding:0;min-width:0;border:0}
+.union-editor-flat>div :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){background:#202020!important;color:#f5f5f5!important;border:1px solid transparent!important;border-radius:8px!important;min-height:44px;padding:12px 14px;font-size:14px;box-shadow:none!important}
+.union-editor-flat>div :is(input,textarea,select):focus-visible{outline:2px solid #bcbcbc;outline-offset:2px}
+.union-editor-flat>div :is(input,textarea)::placeholder{color:#a6a6a6}
+.union-editor-flat>div :is(label,.text-muted,.index-tag){color:#c6c6c6!important}
+.union-editor-flat>div details{background:transparent!important}
+.union-editor-flat>div summary{min-height:44px;display:list-item;padding:12px 0}
+.union-editor-flat>footer{background:#0d0d0d!important;border-top:1px solid #292929!important;padding:14px 24px 20px}
+.union-editor-flat>footer button{background:#f5f5f5!important;color:#111!important;border:0!important;border-radius:10px!important;min-height:48px}
+.union-editor-flat>footer button:hover:not(:disabled){background:#ddd!important}
+.union-editor-flat>footer button:disabled{opacity:.5}
+@media(max-width:540px){.union-editor-flat>header,.union-editor-flat>div,.union-editor-flat>footer{padding-left:16px;padding-right:16px}}
+
+.union-editor-flat .union-editor-item{padding:0 0 24px!important;margin-bottom:12px;}
+.union-editor-flat .union-editor-item+.union-editor-item{padding-top:12px!important}
+.union-editor-flat .text-ink2{color:#c6c6c6!important}
+
+/* UNION surface system: separate by spacing; reserve borders for controls and geometry. */
+.union-mega-tile,.union-mega-icon,.union-tool-star,.union-resume-tool{border-color:transparent!important;box-shadow:none}
+.union-mega-tile:hover{background:#242424}
+.union-mega-icon{background:transparent}
+.union-mega .union-me-back{border-color:transparent;background:#202020}
+.union-mega .union-me-back[aria-pressed=true]{background:#eee!important;color:#111!important}
+.union-mega .union-market-search{border:0;background:#202020;border-radius:10px}
+.union-mega .union-market-search input{background:transparent!important}
+.union-panel-form :is(div,section,fieldset,article,details).border-line{border:0!important;box-shadow:none}
+.union-panel-form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){border-color:transparent!important;background:#222!important;color:#f5f5f5!important;border-radius:8px;min-height:44px}
+.union-panel-form .text-ink2{color:#c6c6c6!important}
+.union-workspace-panel>header{border-bottom:0!important}
+.union-workspace-panel>footer{background:#0d0d0d!important;color:#fff;border-top:1px solid #292929!important}
+.union-workspace-panel>footer .union-control{background:#f5f5f5;color:#111;border-color:transparent}
+.union-live-surface{--union-live-gap:16px;--union-live-fill:#f5f5f5}
+.union-live-surface .union-live-summary{border:0!important;background:var(--union-live-fill);border-radius:12px}
+.union-live-surface .union-live-list{border:0!important}
+.union-live-surface .union-live-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.union-live-surface .union-live-tabs button{border-color:transparent;min-height:44px;border-radius:9px;text-transform:none;letter-spacing:0;font-size:13px}
+.union-live-surface .union-live-tabs button[aria-pressed=false]{background:var(--union-live-fill);color:#171717}
+.union-live-surface .union-live-tabs button[aria-pressed=true]{background:#171717;color:#fff}
+.union-live-surface .union-live-tabs button:focus-visible,.union-mega button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.union-live-surface .union-live-entry{border:0!important;padding:12px 0!important;box-shadow:none}
+.union-live-surface .union-live-entry+.union-live-entry{border-top:1px solid #e8e8e8!important}
+@media (forced-colors:active){.union-mega-tile,.union-mega-icon,.union-me-back,.union-live-tabs button{border:1px solid ButtonText!important}}

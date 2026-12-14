@@ -1,0 +1,2 @@
+import {Link,useParams,useSearchParams} from 'react-router-dom';import {UNIVERSES} from '../lib/universes';import VitrineTemplate from '../components/VitrineTemplate';
+export default function UniverseExample(){const {id}=useParams();const [params]=useSearchParams();const universe=UNIVERSES.find(u=>u.id===id);if(!universe)return <main className="p-8"><h1>Univers introuvable</h1><Link to="/univers">Retour aux univers</Link></main>;return <VitrineTemplate universe={universe} mode={params.get('embed')}/>}

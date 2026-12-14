@@ -1,0 +1,2 @@
+# PULSE orientation and budget V1
+Explicit accessible end control toggles horizontal/vertical; no drag required. Same mounted PULSE state, no navigation. Budget reads existing authenticated studio budget on wedding routes and provider's own mission fees elsewhere. No inference of payment from completion. Read-only, no accounting mutation, no new data source. General workspace budgets and voice summaries not yet implemented. Validate narrow screens, focus and audio controls before rollout.

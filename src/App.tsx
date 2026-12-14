@@ -1,20 +1,41 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { Fragment, type ReactNode } from 'react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StudioProvider } from './contexts/StudioContext';
 import { ProProvider } from './contexts/ProContext';
 import { SpacesProvider } from './contexts/SpacesContext';
 import { ToastProvider } from './components/ui';
 import ProtectedRoute from './components/ProtectedRoute';
+import GridGuides from './components/GridGuides';
+import PulseDock from './components/PulseDock';
+import {AccessProvider} from './components/AccessPreferences';
+import StackPanel from './components/StackPanel';
+import FocusMode from './components/FocusMode';
+import AccountNavigation from './components/AccountNavigation';
 import StudioLayout from './components/StudioLayout';
 import ProLayout from './components/ProLayout';
 import UniversalLanding from './pages/UniversalLanding';
 import UniverseExplore from './pages/UniverseExplore';
+import UniverseExample from './pages/UniverseExample';
 import MariageLanding from './pages/MariageLanding';
 import Spaces from './pages/Spaces';
+import PlusStudio from './pages/PlusStudio';
+import PersonalAgenda from './pages/PersonalAgenda';
+import Booking from './pages/Booking';
+import Relations from './pages/Relations';
+import Shop from './pages/Shop';
+import Control from './pages/Control';
+import Atlas from './pages/Atlas';
+import DesignSystem from './pages/DesignSystem';
+import JournalArticle from './pages/JournalArticle';
+import JournalStudio from './pages/JournalStudio';
 import Login from './pages/Login';
 import PublicSite from './pages/PublicSite';
 import PublicProfile from './pages/PublicProfile';
+import ProfessionDirectory from './pages/ProfessionDirectory';
+import ProfessionExample from './pages/ProfessionExample';
 import PublicWorkspace from './pages/PublicWorkspace';
+import PrivateWorkspacePreview from './pages/PrivateWorkspacePreview';
 import Legal from './pages/Legal';
 import Join from './pages/Join';
 import Dashboard from './pages/studio/Dashboard';
@@ -47,50 +68,72 @@ import { handleGoogleRedirect } from './lib/googleAuth';
 
 handleGoogleRedirect();
 
+// Reset account-scoped React state, including route providers and toasts, on identity changes.
+function AccountBoundary({children}:{children:ReactNode}){
+ const {user}=useAuth();
+ return <Fragment key={user?.id||'visitor'}>{children}</Fragment>;
+}
+
 export default function App() {
+  const embedded=window.self!==window.top&&new URLSearchParams(window.location.search).get('embed')==='workspace';
   return (
     <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <AccountBoundary>
+          <ToastProvider>
+          <SpacesProvider>
+          <AccessProvider>
+          {!embedded&&<><AccountNavigation />
+          <FocusMode />
+          <StackPanel />
+          <PulseDock />
+          <GridGuides /></>}
           <Routes>
             <Route
               path="/"
               element={
-                <SpacesProvider>
-                  <UniversalLanding />
-                </SpacesProvider>
+                <UniversalLanding />
               }
             />
             <Route path="/univers" element={<UniversalLanding />} />
+            <Route path="/univers/:id/exemple" element={<UniverseExample />} />
             <Route
               path="/univers/:id"
               element={
-                <SpacesProvider>
-                  <UniverseExplore />
-                </SpacesProvider>
+                <UniverseExplore />
               }
             />
             <Route path="/mariage" element={<MariageLanding />} />
+            <Route path="/journal/:kind/:id/:slug" element={<JournalArticle />} />
+            <Route path="/journal-studio" element={<ProtectedRoute><JournalStudio /></ProtectedRoute>} />
             <Route path="/connexion" element={<Login />} />
             <Route path="/site/:slug" element={<PublicSite />} />
             <Route path="/profil/:slug" element={<PublicProfile />} />
+            <Route path="/metiers" element={<ProfessionDirectory />} />
+            <Route path="/metiers/:id" element={<ProfessionDirectory />} />
+            <Route path="/metiers/:id/exemple" element={<ProfessionExample />} />
             <Route path="/u/:slug" element={<PublicWorkspace />} />
+            <Route path="/apercu/:slug" element={<ProtectedRoute><PrivateWorkspacePreview /></ProtectedRoute>} />
             <Route
               path="/rejoindre"
-              element={
-                <ProProvider>
-                  <Join />
-                </ProProvider>
-              }
+              element={<Join />}
             />
             <Route path="/legal/:doc" element={<Legal />} />
+            <Route path="/plus" element={<ProtectedRoute><PlusStudio /></ProtectedRoute>} />
+            <Route path="/agenda-personnel" element={<ProtectedRoute><PersonalAgenda /></ProtectedRoute>} />
+            <Route path="/relations" element={<ProtectedRoute><Relations /></ProtectedRoute>} />
+            <Route path="/booking" element={<ProtectedRoute><Booking /></ProtectedRoute>} />
+            <Route path="/shop" element={<ProtectedRoute><Shop /></ProtectedRoute>} />
+            <Route path="/design-system" element={<ProtectedRoute><DesignSystem /></ProtectedRoute>} />
+            <Route path="/atlas" element={<ProtectedRoute><Atlas /></ProtectedRoute>} />
+            <Route path="/control" element={<ProtectedRoute><Control /></ProtectedRoute>} />
             <Route
               path="/espaces"
               element={
                 <ProtectedRoute>
-                  <SpacesProvider>
+                  
                     <Spaces />
-                  </SpacesProvider>
+                  
                 </ProtectedRoute>
               }
             />
@@ -122,11 +165,11 @@ export default function App() {
               path="/pro"
               element={
                 <ProtectedRoute>
-                  <SpacesProvider>
+                  
                     <ProProvider>
                       <ProLayout />
                     </ProProvider>
-                  </SpacesProvider>
+                  
                 </ProtectedRoute>
               }
             >
@@ -145,8 +188,11 @@ export default function App() {
               <Route path="reglages" element={<ProSettings />} />
             </Route>
           </Routes>
-        </BrowserRouter>
-      </ToastProvider>
+          </AccessProvider>
+          </SpacesProvider>
+          </ToastProvider>
+        </AccountBoundary>
+      </BrowserRouter>
     </AuthProvider>
   );
 }

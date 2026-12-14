@@ -1,0 +1,2 @@
+# STACK V1
+Read-only temporary instrument panels, on authenticated account routes. Uses existing owner-scoped payload, no iframe, no route transition until the explicit full instrument link. Agenda, private offers and private resources; up to 12 items each. Stack history bounded to three distinct instruments. No claim to restore editor drafts after navigation. Closing leaves the mounted page intact. LIVE TypeScript typing corrected.

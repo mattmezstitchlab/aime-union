@@ -1,0 +1,74 @@
+name: UNION — audit SQL sur base vierge
+on:
+  push:
+    branches: [union-auth-preview]
+    paths:
+      - 'supabase/migrations/**'
+      - 'scripts/audit-db/**'
+      - '.github/workflows/union-db-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-audit-only
+          POSTGRES_DB: union_audit
+        options: >-
+          --health-cmd "pg_isready -U postgres -d union_audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise local authentication shim (test only)
+        run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/bootstrap.sql
+      - name: Execute each migration from a clean database
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in supabase/migrations/*.sql; do
+            echo "::group::$migration"
+            docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < "$migration"
+            echo "::endgroup::"
+          done
+      - name: Test concurrent seating allocations
+        run: bash scripts/audit-db/seating-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test LIVE reference and visibility constraints
+        run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/live-references.sql
+      - name: Assert RLS isolation with synthetic identities
+        run: docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/isolation.sql
+      - name: Test two-provider transaction and concurrency in isolated engine lab
+        run: bash scripts/audit-db/engine-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test existing account and agenda bridge (isolated)
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/engine-bridge-test.sql
+      - name: Test additive collaboration candidate against closed access
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < scripts/audit-db/collaboration-candidate.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/collaboration-candidate-test.sql
+      - name: Test stock capacity across sale and rental in isolated lab
+        run: bash scripts/audit-db/stock-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test financial ledger and concurrent capture in isolated lab
+        run: bash scripts/audit-db/pay-concurrency.sh ${{ job.services.postgres.id }}
+      - name: Test cross-module booking stock and financial lifecycle
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/connect-lab.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/connect-test.sql
+      - name: Test targeted project relation, consent and shared projection
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/relation-lab.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/relation-test.sql
+      - name: Rehearse native backup and restore with hosted owner-only policy parity
+        run: bash scripts/audit-db/foundation-restore.sh ${{ job.services.postgres.id }}
+      - name: Test private booking admission after owner parity
+        run: |
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit -c 'DROP TRIGGER bridge_manual_guard ON public.agenda_entries;'
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 --single-transaction -U postgres -d union_audit < scripts/audit-db/booking-atomic-candidate.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -X -v ON_ERROR_STOP=1 -U postgres -d union_audit < scripts/audit-db/booking-atomic-test.sql

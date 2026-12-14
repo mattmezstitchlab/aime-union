@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Mail, MessageSquare, Trash2 } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import { formatDateTime } from '../../lib/format';
@@ -12,14 +12,14 @@ export default function Messages() {
   if (!bundle) return null;
   const { messages, guests } = bundle;
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const term = search.trim().toLowerCase();
     if (!term) return messages;
     return messages.filter(
       (message) =>
         message.author.toLowerCase().includes(term) || message.body.toLowerCase().includes(term),
     );
-  }, [messages, search]);
+  })();
 
   const rsvpMessages = guests.filter((guest) => guest.message);
 

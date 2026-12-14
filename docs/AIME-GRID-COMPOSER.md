@@ -1,0 +1,2 @@
+# GRID Composer V1
+Design System laboratory: logical 960x576 surface, 4/8/12 columns, 8-unit vertical rhythm, bounded pointer movement and resize, numerical controls and keyboard movement, rulers and optional guides. Geometry is shared and unit-tested. Overlap intentional; no collision resolution, publication, persistence or integration with actual mini-site editor yet. NEXUS preceding commit passed preview and public browser checks; composer validation pending.

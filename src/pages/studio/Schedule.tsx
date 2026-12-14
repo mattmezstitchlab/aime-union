@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import type { ScheduleItem } from '../../lib/types';
+import {TimeRow} from '../../components/TimeRow';
 import { Button, Card, Field, Input, Modal, Select, Textarea, useToast } from '../../components/ui';
 
 const EMPTY = {
@@ -104,51 +105,10 @@ export default function Schedule() {
             </Button>
           </div>
         ) : (
-          <ul className="divide-y divide-line">
-            {schedule.map((item) => (
-              <li key={item.id} className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center">
-                <div className="flex w-32 shrink-0 items-center gap-2">
-                  <Clock size={15} className="text-clay" />
-                  <span className="font-display text-[1.3rem]">{item.start_time}</span>
-                  {item.end_time && <span className="text-[0.75rem] text-muted">→ {item.end_time}</span>}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[1rem]">{item.title}</p>
-                    {item.category && (
-                      <span className="border border-line px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-ink2">
-                        {item.category}
-                      </span>
-                    )}
-                  </div>
-                  {item.description && (
-                    <p className="mt-1 text-[0.86rem] leading-relaxed text-muted">{item.description}</p>
-                  )}
-                  {item.location && (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] text-muted">
-                      <MapPin size={12} /> {item.location}
-                    </p>
-                  )}
-                </div>
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => openEdit(item)}
-                    className="grid h-8 w-8 place-items-center rounded text-muted hover:bg-sand hover:text-ink"
-                    title="Modifier"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                  <button
-                    onClick={() => remove(item)}
-                    className="grid h-8 w-8 place-items-center rounded text-muted hover:bg-red-50 hover:text-red-600"
-                    title="Supprimer"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="union-time-list px-4 sm:px-6">
+            {schedule.map(item=><TimeRow key={item.id} time={item.start_time} end={item.end_time} title={item.title} description={item.description} category={item.category} location={item.location}
+              actions={<><button onClick={()=>openEdit(item)} className="grid h-11 w-11 place-items-center border border-line hover:bg-sand" aria-label={'Modifier '+item.title}><Pencil size={16}/></button><button onClick={()=>remove(item)} className="grid h-11 w-11 place-items-center border border-line hover:bg-red-50 hover:text-red-600" aria-label={'Supprimer '+item.title}><Trash2 size={16}/></button></>}/>)}
+          </div>
         )}
       </Card>
 

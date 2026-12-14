@@ -1,0 +1,3 @@
+# UNION — collective client contract
+
+Typed client in src/lib/collectiveClient.ts exposes invite, acceptInvite, request, accept, cancel, agenda with explicit request fields (no actor in payload) and runtime response validation. Transport is dependency-injected. The same client is exercised by unit tests and selected real HTTP/Auth lab calls. No deployed endpoint, UI switch, or automatic fallback to fictional data. Existing UI remains simulation; a real view needs participant/request listing and authoritative version/state reads, plus hosted server capability, migration, access tests and browser recipe. No hosted writes.

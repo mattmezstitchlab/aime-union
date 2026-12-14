@@ -1,0 +1,19 @@
+# UNION RELEASE — checkpoint 13 décembre 2026
+Decision: NO GO production; keep draft PR #1 and preview branch. Not a new feature module.
+Evidence: application CI 49053802302 succeeded for 1ffcfec; SQL restore 49051032133 passed; real local Auth + publish API 49051851539 passed; browser job 49053802307 failed before executing tests because ubuntu-latest became 26.04. Pin browser runner to 24.04; new run pending.
+Dependencies: audit 49053802302 reports four high findings in runtime tree: react-router, react-router-dom, vite, ws; full tree 19 (8 moderate, 10 high, 1 critical cross-spawn). Runtime tree contains build tooling too; findings are not confirmed deployed exploits. New isolated candidate workflow generates compatible lockfile patch via npm audit fix --package-lock-only --ignore-scripts, no --force, no commit/push, tests build and core invariants, rejects unresolved high/critical. Review patch before applying; major upgrades may still be needed.
+Account boundary: remount route providers/toasts on account ID change without remounting BrowserRouter; stale initial session cannot override an observed Auth event. Browser API requests no-store and non-JSON responses fail closed. These changes do not replace RLS or server verification; authenticated browser recipe still needed.
+Release order:
+1. Green candidate build, public Chromium and security audit; review and commit dependency patch.
+2. Run two real test accounts in isolated hosted environment; verify sign-in/out, draft, search, booking, agenda, relation, publish/withdraw and denial to outsider.
+3. Validate complete backup/restore including Auth and Storage, hosted media isolation, one transactional admission boundary, verified invites, server flags and rollback.
+4. Only then consider scoped pilot activation, with owner consent and explicit deployment approval. Keep production script blocked. No new paid service, hosted changes or deployment.
+
+## Checkpoint V2 — evidence and compatible lock integration
+Release V1 application CI 49054055011 succeeded. Browser 49054055062: 12/12 scenarios at 390, 768, 1440 px, public demo only. Dependency candidate 49054055113: compatible update built and passed core tests, runtime report 0 findings, full report 8 (7 high, 1 moderate, 0 critical), gate correctly failed. Artifact 16650528422 includes exact patch; original blob 6283cbb2dd7274a5f4fc2586865cbe24f296337c, reconstructed new blob 17f6a5d4a8433fc61004fa90bd1f50b7b630325a matches patch index. Integrated into preview branch without changing package.json. Actual new branch audits/build still require fresh results. Explicit Wrangler 4.173.1 candidate is based on npm audit's recommended major update, remains isolated; compile Pages Functions with production compatibility date/flag but never deploy. Candidate artifacts include both manifests and full blob hashes. Auth recipe now retriggers on dependency changes and account boundary code. No production authorization, no hosted changes.
+
+## Checkpoint 14 décembre 2026 — consolidation LIVE
+- Dependency candidate run 49327505652: runtime and full npm audit zero findings, Cloudflare Functions bundle built; Wrangler 4.173.1 manifests integrated in 1f144693. No production deployment.
+- Application validation run 49329266286 passed for 0dbaf38. Browser result not yet confirmed at checkpoint.
+- STUDIO now rejects a missing requested wedding instead of silently opening another; context storage is account-specific and stale refreshes are ignored. Budget writes fail closed without paid_amount schema.
+- LIVE history, music, health and dependency preflight are integrated. Transactional database enforcement of LIVE links, hosted Auth/Storage isolation, migrations 0006/0007, backup/restore including media, and real booking/payment admission remain release gates. Do not mark the product production-ready or disable the production script guard without evidence.

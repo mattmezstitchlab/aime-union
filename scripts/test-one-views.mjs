@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {changeViewReferences,viewReference,verifyPublicView} from '../api/_one-views.js';
+assert.equal(viewReference('agenda','1.0.0'),'one-view:agenda@1.0.0');
+assert.equal(viewReference('agenda','9.0.0'),null);
+assert.equal(viewReference('__proto__','1.0.0'),null);
+const original=['agenda','media'];
+const next=changeViewReferences(original,'agenda','1.0.0','activate');
+assert.deepEqual(next,['agenda','media','one-view:agenda@1.0.0']);
+assert.deepEqual(changeViewReferences(next,'agenda','1.0.0','activate'),next);
+assert.deepEqual(changeViewReferences(next,'agenda','1.0.0','remove'),original);
+assert.throws(()=>changeViewReferences(original,'calendar','9.9.9','activate'));
+const good={protocol:'aime-one/union/v1',mode:'catalogue-only',instruments:[{id:'agenda',version:'1.0.0',state:'available',license:'AIME-Demo',bindings:[{id:'events',required:true}]}]};
+assert.equal(await verifyPublicView('agenda','1.0.0',async(url,opts)=>{assert.equal(url,'https://aime-one.omnibar.workers.dev/api/union');assert.equal(opts.headers.Accept,'application/json');return Response.json(good)}),true);
+assert.equal(await verifyPublicView('agenda','1.0.0',async()=>Response.json({...good,mode:'connected'})),false);
+console.log('ONE views: 9 assertions passed.');

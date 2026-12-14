@@ -1,0 +1,2 @@
+# PORTAL MEMORY V1
+Keep up to eight recent context-specific NORTH panels mounted while switching tools or closing the capsule. React state only; no localStorage, sessionStorage or database draft write. Cleared on pathname change or account unmount, explicit discard, or least-recent eviction. Refresh keeps current snapshot during loading, but error can reset form. Existing saves remain explicit. No durable drafts, cross-device persistence, or full editor memory. CI pending.

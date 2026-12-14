@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {nextJournal,restoreJournal,journalHistory,markdownJournal,derivatives} from '../api/_journal.js';
+const raw={context:'metiers:illustrateur',title:'New York',notes:'Central Park',tone:'professionnel',body:'Un texte.\n\n## Angle\n\nLe paysage.'};
+let c=nextJournal(null,raw,0);assert.equal(c.history.length,0);c=nextJournal(c,{...raw,title:'V2'},1);assert.equal(c.history[0].article.title,'New York');
+const restored=restoreJournal(c,1,2);assert.equal(restored.revision,3);assert.equal(restored.article.title,'New York');assert.equal(restored.history[0].article.title,'V2');
+assert.throws(()=>restoreJournal(c,1,0));assert.throws(()=>restoreJournal(c,999,2));
+assert.deepEqual(journalHistory({version:1,revision:4,article:raw}),[]);
+for(let i=0;i<8;i++)c=nextJournal(c,{...raw,title:'V'+i},c.revision);
+assert.equal(c.history.length,5);assert.throws(()=>journalHistory({...c,history:[{revision:c.revision,archived_at:new Date().toISOString(),article:raw}]}));
+assert.equal(markdownJournal(raw),'# New York\n\n'+raw.body+'\n');assert.ok(!derivatives({...raw,body:'## Angle\n\nUn texte.'}).seoDescription.includes('##'));
+console.log('PASS bounded journal revision history, restore, conflict and Markdown export');

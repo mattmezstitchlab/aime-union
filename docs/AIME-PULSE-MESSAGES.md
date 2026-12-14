@@ -1,0 +1,2 @@
+# PULSE Messages V1
+Read-only professional wedding-team messages via existing authenticated provider API. Original text always visible, explicit browser speech synthesis, stop on unmount, pause local music when speech requested. No invented waveform for text, no microphone, no transcription, no new message storage. Browser voices may use system/network services; no guarantee of offline speech. Reply uses existing professional messaging route. Wedding guestbook and RSVP remain separate.

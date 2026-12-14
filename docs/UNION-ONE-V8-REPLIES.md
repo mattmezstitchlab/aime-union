@@ -1,0 +1,5 @@
+# ONE V8 — REPLIES adaptation
+Source reviewed: archive (8), api/replies.js, src/components/Replies.tsx, src/viewer/GuestReply.tsx. ONE separates guest replies from published project snapshots, uses a hashed random browser ticket for correction, retries conflicting revisions, and imports into attendees only through owner action. Its public submission is gated by a published invitation and visible reply page.
+UNION already has private project-intake records with revision checks and linked agenda. This increment adds owner inbox counts, status filters and search on that existing instrument, without changing its storage or opening anonymous writes.
+Remaining: a separate public ingress with publication-scoped consent, atomic idempotent correction and rate limits; verified invitation capability; explicit owner import into existing intake or guest records; deletion and retention policies; hosted denial tests. Do not equate imported JSON briefs with an online inbox. No public submission enabled by this increment.
+MEDIA commit 93f55c8: application run 221 and public browser run 160 passed; photo upload browser recipe remains separate.

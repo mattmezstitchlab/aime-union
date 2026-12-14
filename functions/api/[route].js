@@ -83,6 +83,7 @@ export async function onRequest(context) {
         query: Object.fromEntries(url.searchParams.entries()),
         headers: Object.fromEntries(request.headers.entries()),
         body,
+        runtimeEnv: { authConfigEnv: {NEXT_PUBLIC_SUPABASE_URL:context.env.NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:context.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}, UNION_PUBLIC_SITE_PILOT_ENABLED: context.env.UNION_PUBLIC_SITE_PILOT_ENABLED, UNION_PUBLIC_SITE_PILOT_TARGET: context.env.UNION_PUBLIC_SITE_PILOT_TARGET, UNION_BOOKING_PRIVATE_ENABLED: context.env.UNION_BOOKING_PRIVATE_ENABLED, UNION_RELATION_PILOT_ENABLED: context.env.UNION_RELATION_PILOT_ENABLED },
       },
       response,
     );

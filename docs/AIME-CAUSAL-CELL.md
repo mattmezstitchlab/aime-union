@@ -1,0 +1,2 @@
+# CAUSAL cell V1
+Read-only agenda detail connects existing owner-scoped workspace and intake request via source kind + source ID + workspace ID. No inferred relations or new permission. Missing sources explicitly unavailable. Reuses existing Booking follow-up and spaces routes. Browser regression updated to use actual hero range instead of removed numbered buttons. Test script provided; CI pending. Documents, people, finance and propagation rules are not implemented by this cell.

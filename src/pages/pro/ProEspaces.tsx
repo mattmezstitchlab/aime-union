@@ -79,16 +79,6 @@ export default function ProEspaces() {
     }
   };
 
-  const togglePublish = async (id: number, published: boolean) => {
-    try {
-      await apiSend('/api/universe', 'POST', { action: 'workspace', id, patch: { published: !published } });
-      await load();
-      toast(published ? 'Espace dépublié.' : 'Espace publié.');
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Mise à jour impossible.', 'error');
-    }
-  };
-
   if (loading || !data) {
     return <p className="py-16 text-center text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted">Chargement…</p>;
   }
@@ -98,7 +88,7 @@ export default function ProEspaces() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-[0.9rem] leading-relaxed text-muted">
           Une identité personnelle, plusieurs espaces de travail indépendants. Chaque espace possède son
-          univers, ses instruments, son vocabulaire et son adresse publique.
+          univers, ses instruments, son vocabulaire et sa vitrine privée.
         </p>
         <Button size="sm" onClick={() => setOpen(true)} icon={<Plus size={14} />}>
           Créer un espace
@@ -140,7 +130,7 @@ export default function ProEspaces() {
                       </p>
                     </div>
                     <Badge tone={workspace.published ? 'sage' : 'neutral'}>
-                      {workspace.published ? 'Publié' : 'Brouillon'}
+                      {workspace.published ? 'Publication à vérifier' : 'Privé'}
                     </Badge>
                   </div>
                   <p className="mt-3 text-[0.78rem] text-muted">
@@ -148,16 +138,12 @@ export default function ProEspaces() {
                     {Object.keys(workspace.vocabulary || {}).length} termes personnalisés
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => togglePublish(workspace.id, workspace.published)}>
-                      {workspace.published ? 'Dépublier' : 'Publier'}
-                    </Button>
-                    {workspace.published && (
-                      <Link to={`/u/${workspace.slug}`} target="_blank">
-                        <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>
-                          Ouvrir
-                        </Button>
-                      </Link>
-                    )}
+                    <Link to={'/espaces?space='+workspace.id} className="inline-flex items-center border border-line px-3 py-2 text-xs font-semibold uppercase">Gérer l’espace</Link>
+                    <Link to={`/apercu/${workspace.slug}`} target="_blank" rel="noopener noreferrer">
+                      <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>
+                        Aperçu privé
+                      </Button>
+                    </Link>
                   </div>
                 </li>
               ))}

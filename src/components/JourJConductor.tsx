@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Clock, FileText, MapPin, MessageSquare } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, MessageSquare } from 'lucide-react';
 import { categoryLabel, MISSION_STATUSES, type WeddingSpace } from '../lib/pro';
 import { Badge } from './ui';
+import {PulseScale,PulseWave} from './PulseScale';
+import {useAccess} from './AccessPreferences';
+import {TimeRow} from './TimeRow';
 
 interface Props {
   space: WeddingSpace;
@@ -10,6 +13,10 @@ interface Props {
 }
 
 export default function JourJConductor({ space, compact = false }: Props) {
+  const {prefs}=useAccess();
+  const [moment,setMoment]=useState(0);
+  const [single,setSingle]=useState(false);
+  const current=Math.min(moment,Math.max(0,space.schedule.length-1));
   const [roleFilter, setRoleFilter] = useState<'all' | 'owner' | 'provider'>('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
 
@@ -86,42 +93,22 @@ export default function JourJConductor({ space, compact = false }: Props) {
         </div>
       </div>
 
-      <div className="border-t border-line">
-        {space.schedule.map((item) => {
+      {space.schedule.length>0&&<section aria-label="PULSE Jour J" className="rounded-2xl bg-[#191919] p-4 text-white sm:p-6">
+        <p className="text-xs font-bold tracking-widest">PULSE · JOUR J</p>
+        <p className="mt-2 text-sm">Sélection des moments du programme enregistré. Graduations ordinales, non proportionnelles à la durée.</p>
+        {!prefs.text&&<PulseWave contrast={prefs.contrast} bars={space.schedule.flatMap((_,i)=>Array.from({length:7},(_,j)=>({h:i===current?Math.max(4,Math.sin((j+1)/8*Math.PI)*46):8+Math.sin((j+1)/8*Math.PI)*12,color:['#8fbbc9','#e0b26d','#c4a0c1','#e28b68'][i%4]})))}/>}
+        <PulseScale labels={space.schedule.map(item=>item.start_time+' — '+item.title)} index={current} onChange={i=>{setMoment(i);setSingle(true)}} label="Choisir un moment du mariage" contrast={prefs.contrast} bare/>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-bold">{space.schedule[current]?.start_time} — {space.schedule[current]?.title}</p><button type="button" aria-pressed={single} onClick={()=>setSingle(v=>!v)} className="min-h-11 rounded-full border border-white/50 px-4 text-xs">{single?'Tout le programme':'Moment sélectionné'}</button></div>
+      </section>}
+      <div className="union-time-list">
+        {(single?space.schedule.slice(current,current+1):space.schedule).map((item) => {
           const missions = visibleMissions.filter((mission) => mission.schedule_item_id === item.id);
           const orphans = visibleMissions.filter(
             (mission) => !mission.schedule_item_id && mission.starts_at === item.start_time,
           );
           const linked = [...missions, ...orphans];
           return (
-            <div key={item.id} className="grid gap-4 border-b border-line py-6 lg:grid-cols-[140px_1fr]">
-              <div>
-                <p className="flex items-center gap-2 text-[1.2rem] font-extrabold tracking-[-0.03em]">
-                  <Clock size={14} className="text-muted" />
-                  {item.start_time}
-                </p>
-                {item.end_time && (
-                  <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                    → {item.end_time}
-                  </p>
-                )}
-              </div>
-              <div>
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <h3 className="text-[1.1rem] font-bold uppercase tracking-[-0.02em]">{item.title}</h3>
-                  {item.category && (
-                    <span className="text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-muted">
-                      {item.category}
-                    </span>
-                  )}
-                </div>
-                {item.description && <p className="mt-2 text-[0.88rem] text-muted">{item.description}</p>}
-                {item.location && (
-                  <p className="mt-2 flex items-center gap-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-muted">
-                    <MapPin size={12} /> {item.location}
-                  </p>
-                )}
-
+            <TimeRow key={item.id} time={item.start_time} end={item.end_time} title={item.title} category={item.category} description={item.description} location={item.location}>
                 {linked.length > 0 && (
                   <ul className="mt-4 space-y-2">
                     {linked.map((mission) => {
@@ -161,8 +148,7 @@ export default function JourJConductor({ space, compact = false }: Props) {
                     })}
                   </ul>
                 )}
-              </div>
-            </div>
+            </TimeRow>
           );
         })}
         {space.schedule.length === 0 && (

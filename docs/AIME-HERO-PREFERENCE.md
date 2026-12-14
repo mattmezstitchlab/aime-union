@@ -1,0 +1,2 @@
+# Hero simplification
+No frame/background around hero PULSE, no family or profession selects. Native range, keyboard, previous/next and existing NORTH catalogue remain. Account-specific device-local cache of public catalogue IDs only, written from already-loaded active workspace in SpacesProvider. No private API call on landing. First visit without cached preference uses normal default; no cross-device sync yet. Private workspace name and contents never enter public hero. Other PulseScale instances retain existing styling.

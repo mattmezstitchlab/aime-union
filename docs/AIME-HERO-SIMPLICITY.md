@@ -1,0 +1,2 @@
+# Hero simplicity
+Remove expandable PULSE ZOOM from the public hero after user feedback. Keep one clickable waveform and one range, existing title, benefit, Discover CTA, NORTH universe/profession switch and profession precision windows. Preserve existing tool navigation in NORTH. PulseZoom component and action capabilities retained in code, not exposed by hero. Browser regression checks one slider and no extra explorer button. CI pending.

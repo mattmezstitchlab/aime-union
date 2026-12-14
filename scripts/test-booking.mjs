@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {validateOffer,possibleSlots,timeWindow} from '../api/_booking.js';
+const base={title:'Saxophone',description:'Cocktail',location:'',duration:60,pricing:'fixed',priceCents:50000};
+assert.equal(validateOffer(base).priceCents,50000);assert.equal(validateOffer({...base,pricing:'free'}).priceCents,0);assert.equal(validateOffer({...base,pricing:'quote'}).priceCents,null);for(const patch of [{duration:0},{duration:17},{priceCents:0},{pricing:'wrong'},{title:' '},{priceCents:1.5}])assert.throws(()=>validateOffer({...base,...patch}));
+const a='2027-01-02T09:00:00Z',b='2027-01-02T12:00:00Z',now=Date.parse('2027-01-01T00:00:00Z');
+assert.equal(possibleSlots([],a,b,60,now).length,9);const blocked=possibleSlots([{starts_at:'2027-01-02T10:00:00Z',ends_at:'2027-01-02T11:00:00Z'}],a,b,60,now);assert.deepEqual(blocked.map(s=>s.start.slice(11,16)),['09:00','11:00']);assert.equal(possibleSlots([{starts_at:a,ends_at:null}],a,b,60,now).length,0);assert.equal(possibleSlots([],a,b,60,Date.parse('2027-01-02T11:00:00Z')).length,1);assert.throws(()=>timeWindow(b,a,now));assert.throws(()=>possibleSlots(null,a,b,60,now));console.log('Booking: offer validation, free/quote/fixed price, overlaps, missing end, past slots verified');

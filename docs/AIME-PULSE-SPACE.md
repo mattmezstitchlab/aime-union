@@ -1,0 +1,2 @@
+# PULSE SPACE
+Public hero uses the existing universe and profession registries. Manual graduated range, previous/next, direct selection and family filter. Rotation opt-in; reduced-motion respected by existing hero animation. No private data. Profession imagery currently reuses associated universe cover; distinct profession assets remain pending. TIME dock remains independent. No new routes or API.

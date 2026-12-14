@@ -1,3 +1,4 @@
+import PrivateMediaImage from '../../components/PrivateMediaImage';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -69,7 +70,7 @@ export default function Dashboard() {
         animate={{ opacity: 1, y: 0 }}
         className="relative overflow-hidden border border-line"
       >
-        <img
+        <PrivateMediaImage
           src={wedding.hero_image || '/images/hero.jpg'}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"

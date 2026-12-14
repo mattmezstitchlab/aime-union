@@ -167,7 +167,7 @@ alter table public.agenda_entries     enable row level security;
 do $$
 declare t text;
 begin
-  foreach t in array array['identities','organizations','activities','workspaces','projects','agenda_entries']
+  foreach t in array array['identities','activities']
   loop
     execute format('drop policy if exists owners_manage_%1$s on %1$I', t);
     execute format(
@@ -175,6 +175,26 @@ begin
       t);
   end loop;
 end $$;
+
+-- Actual owner columns and workspace-scoped records.
+do $$
+declare t text;
+begin
+  foreach t in array array['organizations','workspaces']
+  loop
+    execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
+    execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (owner_user_id = auth.uid()::text) with check (owner_user_id = auth.uid()::text)', t);
+  end loop;
+  foreach t in array array['projects','publications']
+  loop
+    execute format('drop policy if exists owners_manage_%1$s on public.%1$I', t);
+    execute format('create policy owners_manage_%1$s on public.%1$I for all to authenticated using (exists (select 1 from public.workspaces w where w.id = %1$I.workspace_id and w.owner_user_id = auth.uid()::text)) with check (exists (select 1 from public.workspaces w where w.id = %1$I.workspace_id and w.owner_user_id = auth.uid()::text))', t);
+  end loop;
+end $$;
+drop policy if exists owners_manage_agenda_entries on public.agenda_entries;
+create policy owners_manage_agenda_entries on public.agenda_entries for all to authenticated
+using (subject_user_id = auth.uid()::text)
+with check (subject_user_id = auth.uid()::text and (workspace_id is null or exists (select 1 from public.workspaces w where w.id=agenda_entries.workspace_id and w.owner_user_id=auth.uid()::text)));
 
 -- Catalogue des univers : lecture publique.
 drop policy if exists public_read_universe_configs on universe_configs;
@@ -191,7 +211,7 @@ drop policy if exists public_read_publications on publications;
 create policy public_read_publications on publications
   for select to anon, authenticated
   using (
-    visibility = 'public'
+    visibility = 'public' and kind not in ('booking-offer','shop-resource','journal-draft','project-intake')
     and exists (select 1 from public.workspaces w where w.id = publications.workspace_id and w.published = true)
   );
 
@@ -233,7 +253,7 @@ create policy grantees_read_space_permissions on space_permissions
   using (
     exists (
       select 1 from public.identities i
-      where i.user_id = auth.uid()::text and i.id = space_permissions.subject_id
+      where i.user_id = auth.uid()::text and space_permissions.subject_type = 'user' and i.id = space_permissions.subject_id
     )
     or exists (
       select 1 from public.workspaces w

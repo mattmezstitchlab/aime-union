@@ -1,0 +1,97 @@
+name: UNION — validation avant mise en ligne
+on:
+  push:
+    branches: [union-auth-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint:hooks
+      - run: npm run check:release
+      - run: node scripts/test-one-views.mjs
+      - run: node --experimental-strip-types scripts/test-universe-examples.mjs
+      - run: node --experimental-strip-types scripts/test-time-presentation.mjs
+      - run: node --experimental-strip-types scripts/test-profession-registry.mjs
+      - run: node scripts/test-booking.mjs
+      - run: node --check api/_booking-handler.js
+      - run: node --check api/studio.js && node --check api/site.js && node --check api/universe.js
+      - run: node --experimental-strip-types scripts/test-collective-demo.mjs
+      - run: node --experimental-strip-types scripts/test-collective-client.mjs
+      - run: node --experimental-strip-types scripts/test-commitment-views.mjs
+      - run: node scripts/test-causality.mjs
+      - run: node scripts/test-catalog-causality.mjs
+      - run: node scripts/test-draft-history.mjs
+      - run: node scripts/test-shop.mjs && node --check api/_shop-handler.js
+      - run: node --experimental-strip-types scripts/test-control-registry.mjs
+      - run: node scripts/test-invitation-secret.mjs
+      - run: node scripts/test-backup-codec.mjs
+      - run: node scripts/test-private-media.mjs && node scripts/test-private-upload.mjs
+      - run: node scripts/test-private-media.mjs && node scripts/test-guest-access.mjs
+      - run: node --experimental-strip-types scripts/test-navigation.mjs
+      - name: Record dependency audit (runtime and development separately)
+        run: |
+          npm audit --omit=dev --json > audit-runtime.json || true
+          npm audit --json > audit-all.json || true
+          node scripts/report-dependency-audit.mjs audit-runtime.json audit-all.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: audit-*.json
+      - run: node --experimental-strip-types scripts/test-journal.mjs
+      - run: node scripts/test-journal-drafts.mjs && node --check api/_journal-handler.js
+      - run: node scripts/test-editorial.mjs
+      - run: node scripts/test-journal-visual.mjs && node --check api/_journal-handler.js
+      - run: node scripts/test-journal-history.mjs
+      - run: node scripts/test-intake.mjs && node --check api/_intake-handler.js
+      - run: node --experimental-strip-types scripts/test-relation-client.mjs
+      - run: node scripts/test-publish-pilot.mjs && node --check api/_publish-pilot-handler.js
+      - run: node --experimental-strip-types scripts/test-search-registry.mjs
+      - run: node --experimental-strip-types scripts/test-editor-state.mjs
+      - run: node --experimental-strip-types scripts/test-editor-structure.mjs
+      - run: node scripts/test-component-registry.mjs
+      - run: node scripts/test-design-system.mjs
+      - run: node --experimental-strip-types scripts/test-safe-navigation.mjs
+      - run: node scripts/test-release-boundary.mjs
+      - run: node scripts/test-auth-config.mjs
+
+      - run: node --experimental-strip-types scripts/test-wedding-communication.mjs
+      - run: node scripts/test-real-workspaces.mjs
+      - run: node scripts/test-active-reality.mjs
+      - run: node scripts/test-private-profile.mjs
+      - run: node scripts/test-intake-agenda.mjs
+      - run: node --experimental-strip-types scripts/test-agenda-causal.mjs
+      - run: node --experimental-strip-types scripts/test-audio-peaks.mjs
+      - run: node scripts/test-relation-pilot.mjs
+
+      - run: node --experimental-strip-types scripts/test-nexus.mjs
+
+      - run: node --experimental-strip-types scripts/test-grid-geometry.mjs
+
+      - run: node --experimental-strip-types scripts/test-hero-copy.mjs
+
+      - run: node --experimental-strip-types scripts/test-tool-portal.mjs
+
+      - run: node --experimental-strip-types scripts/test-agenda-edit.mjs
+
+      - run: node --experimental-strip-types scripts/test-portal-memory.mjs
+
+      - run: node --experimental-strip-types scripts/test-fusion.mjs
+
+      - run: node --experimental-strip-types scripts/test-fusion-sources.mjs
+
+      - run: node --experimental-strip-types scripts/test-portal-stack.mjs
+
+      - run: node --experimental-strip-types scripts/test-ripple.mjs
+
+      - run: node --experimental-strip-types scripts/test-portal-actions.mjs

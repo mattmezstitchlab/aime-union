@@ -1,0 +1,37 @@
+BEGIN;
+DO $test$
+DECLARE owner_id text:='10000000-0000-4000-8000-000000000001'; client_id text:='10000000-0000-4000-8000-000000000002'; outsider text:='10000000-0000-4000-8000-000000000003'; wid integer; pid integer; sid bigint; second_id integer; expired bigint; token text:=repeat('d',64); snapshot jsonb;
+BEGIN
+ INSERT INTO public.identities(user_id,display_name) VALUES(client_id,'Client'),(outsider,'Outsider');
+ INSERT INTO public.workspaces(owner_user_id,slug,title) VALUES(owner_id,'relation-lab','Relation lab') RETURNING id INTO wid;
+ INSERT INTO public.publications(workspace_id,kind,title,visibility,content) VALUES(wid,'project-intake','PRIVATE TITLE','private','{"version":1,"revision":1,"intake":{"need":"PRIVATE NOTE"}}') RETURNING id INTO pid;
+ INSERT INTO public.publications(workspace_id,kind,title,visibility) VALUES(wid,'site','Other','private') RETURNING id INTO second_id;
+ BEGIN PERFORM union_relation_lab.issue(outsider,wid,pid,'client@example.invalid',token,now()+interval '1 day','Public title','Next step',NULL);RAISE EXCEPTION 'outsider issue'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM union_relation_lab.issue(owner_id,wid,second_id,'client@example.invalid',token,now()+interval '1 day','Wrong kind','',NULL);RAISE EXCEPTION 'wrong source'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ sid:=union_relation_lab.issue(owner_id,wid,pid,'client@example.invalid',token,now()+interval '1 day','Shared title','Next step','2027-06-01');
+ IF EXISTS(SELECT 1 FROM union_relation_lab.share WHERE token_hash=token) THEN RAISE EXCEPTION 'plaintext token'; END IF;
+ BEGIN PERFORM union_relation_lab.read_shared(client_id,sid);RAISE EXCEPTION 'premature access'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM union_relation_lab.accept(outsider,'other@example.invalid',token);RAISE EXCEPTION 'wrong email'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF union_relation_lab.accept(client_id,'client@example.invalid',token)<>sid OR union_relation_lab.accept(client_id,'CLIENT@example.invalid',token)<>sid THEN RAISE EXCEPTION 'accept replay mismatch'; END IF;
+ BEGIN PERFORM union_relation_lab.accept(outsider,'client@example.invalid',token);RAISE EXCEPTION 'replay different actor'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ snapshot:=union_relation_lab.read_shared(client_id,sid);
+ IF snapshot->>'title'<>'Shared title' OR snapshot::text LIKE '%PRIVATE%' OR snapshot ? 'token_hash' OR snapshot ? 'email' OR snapshot ? 'workspace_id' THEN RAISE EXCEPTION 'private projection leak'; END IF;
+ IF EXISTS(SELECT 1 FROM public.space_permissions WHERE workspace_id=wid) THEN RAISE EXCEPTION 'workspace grant leak'; END IF;
+ BEGIN PERFORM union_relation_lab.read_shared(outsider,sid);RAISE EXCEPTION 'outsider read'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM union_relation_lab.update_shared(client_id,sid,1,'No','',NULL);RAISE EXCEPTION 'client modified owner update'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM union_relation_lab.acknowledge(client_id,sid,1);
+ IF NOT (union_relation_lab.read_shared(owner_id,sid)->>'acknowledged')::boolean THEN RAISE EXCEPTION 'ack missing'; END IF;
+ IF union_relation_lab.update_shared(owner_id,sid,1,'Shared title','Revised step','2027-06-02')<>2 THEN RAISE EXCEPTION 'version missing'; END IF;
+ snapshot:=union_relation_lab.read_shared(client_id,sid);
+ IF snapshot->>'due'<>'2027-06-02' OR (snapshot->>'acknowledged')::boolean THEN RAISE EXCEPTION 'stale projection'; END IF;
+ BEGIN PERFORM union_relation_lab.acknowledge(client_id,sid,1);RAISE EXCEPTION 'stale ack'; EXCEPTION WHEN serialization_failure THEN NULL; END;
+ BEGIN PERFORM union_relation_lab.revoke(outsider,sid);RAISE EXCEPTION 'outsider revoke'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM union_relation_lab.revoke(owner_id,sid);
+ BEGIN PERFORM union_relation_lab.read_shared(client_id,sid);RAISE EXCEPTION 'revoked read'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ expired:=union_relation_lab.issue(owner_id,wid,pid,'client@example.invalid',repeat('e',64),now()+interval '1 day','Expired','',NULL);
+ UPDATE union_relation_lab.share SET invite_expires=now()-interval '1 second' WHERE id=expired;
+ BEGIN PERFORM union_relation_lab.accept(client_id,'client@example.invalid',repeat('e',64));RAISE EXCEPTION 'expired acceptance'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF has_schema_privilege('authenticated','union_relation_lab','USAGE') OR has_schema_privilege('anon','union_relation_lab','USAGE') OR has_function_privilege('authenticated','union_relation_lab.read_shared(text,bigint)','EXECUTE') THEN RAISE EXCEPTION 'direct client privileges'; END IF;
+END $test$;
+ROLLBACK;
+SELECT 'PASS: project-level consent, limited projection, acknowledgment, revision, revocation' AS result;

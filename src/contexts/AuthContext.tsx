@@ -28,25 +28,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
+    let active=true, observed=false;
+    const apply=(next:Session|null)=>{
+      if(!active)return;
+      setSession(next);
+      setUser(next?.user??null);
       setLoading(false);
+    };
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
+      observed=true;
+      apply(next);
     });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    supabase.auth.getSession().then(({data,error})=>{
+      if(!observed)apply(error?null:data.session);
+    }).catch(()=>{if(!observed)apply(null)});
+    return ()=>{active=false;subscription.unsubscribe()};
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    const {error}=await supabase.auth.signOut();
+    if(error)throw error;
     setUser(null);
     setSession(null);
   };

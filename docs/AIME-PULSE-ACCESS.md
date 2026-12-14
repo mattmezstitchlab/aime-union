@@ -1,0 +1,2 @@
+# PULSE ACCESS V1
+Private account dock; real agenda, 96 time bins across local calendar day (including DST), simultaneous-event density, text list and keyboard controls. Local audio file player, no upload, no autoplay; independent of timeline. Device-local preference flags, no medical data, optional explicit speech and vibration. No claim of WCAG certification. Contrast preference currently scoped to PULSE, text scale and reduced motion global. Wedding-specific schedule, audio waveform decoding and cross-device preferences pending. Existing focus mode hides dock.

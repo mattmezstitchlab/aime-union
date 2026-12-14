@@ -1,0 +1,9 @@
+# UNION ENGINE — private transaction lab
+
+Prototype executable in the disposable PostgreSQL 16 CI database only. Not a hosted Supabase migration, RPC, API or public feature. The application and existing agenda remain unchanged. No real bookings, payments or notifications. The lab schema has no access for anon or authenticated; the test harness is a trusted caller and supplies synthetic actor IDs. Real authentication, authorization, offers, availability rules, manual/other calendar integration, timestamps/horizon validation and hosted migration design remain open.
+
+Two independent providers must accept before a booking is confirmed. Pending requests allocate nothing. The last acceptance commits both allocations and facts atomically, or rolls back entirely. Exclusive resources use a GiST exclusion constraint; intervals are half-open. Deterministic provider locks serialize overlapping requests. Request replay is keyed by coordinator and payload; repeated acceptance/cancellation is idempotent. Cancellation releases both allocations and the read-only lab agenda projection. This is a feasibility prototype, not a fully general canonical data model.
+
+CI first executes the existing five migrations and isolation tests. It then builds the lab, seeds two overlapping requests sharing one provider, launches two independent database transactions, requires one successful confirmation and one exclusion conflict, checks no partial allocation or fact from the losing transaction, and tests adjacent slots, outsider denial, stale version cancellation, replay and reuse after cancellation.
+
+Next: define a forward migration from the actual hosted schema, connect verified account identities and offers, enforce authorization from trusted actor claims (never from request body), integrate personal calendar/manual blocks into the same allocation boundary, then build authenticated UI. Full Supabase and browser tests remain mandatory before public release.

@@ -1,0 +1,2 @@
+# PULSE ZOOM V1
+Optional expanded instrument navigation below existing hero scale. Uses actual profession registry filtered by exact universe and actual relevantWorkshopTools. No invented tools or profiles. Select a profession then an instrument; supported paths open NORTH via ToolPortalLink, other tools retain full route. No new data access, no page change for supported portals. Universes without profession entries show explicit empty state. Existing hero mode and scale unchanged. Zoom resets when hero selection changes. CI pending.

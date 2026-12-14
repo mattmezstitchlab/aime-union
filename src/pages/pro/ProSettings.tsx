@@ -3,6 +3,8 @@ import { Download, Trash2 } from 'lucide-react';
 import { apiGet, apiSend } from '../../lib/api';
 import { usePro } from '../../contexts/ProContext';
 import { useAuth } from '../../contexts/AuthContext';
+import CreatePrivateProfile from '../../components/CreatePrivateProfile';
+import {PROVIDER_CATEGORIES} from '../../lib/pro';
 import { ACTIVITY_KINDS, UNIVERSES } from '../../lib/universes';
 import { Badge, Button, Card, Field, Input, Select, Textarea, useToast } from '../../components/ui';
 
@@ -234,6 +236,7 @@ export default function ProSettings() {
         </div>
       </Card>
 
+      {!profile && <CreatePrivateProfile/>}
       {profile && (
       <Card className="p-6">
         <h3 className="mb-5 border-b border-line pb-4 text-[1.05rem] font-extrabold uppercase tracking-[-0.03em]">
@@ -248,7 +251,7 @@ export default function ProSettings() {
           </Field>
           <Field label="Métier">
             <Select value={profile.category} onChange={(e) => saveProfile({ category: e.target.value })}>
-              {ACTIVITY_KINDS.map((kind) => (
+              {PROVIDER_CATEGORIES.map((kind) => (
                 <option key={kind.id} value={kind.id}>
                   {kind.label}
                 </option>
@@ -276,7 +279,7 @@ export default function ProSettings() {
           <div className="flex flex-wrap items-center justify-between gap-3 border border-line px-4 py-3">
             <div>
               <p className="text-[0.9rem] font-semibold">Exporter mes données</p>
-              <p className="text-[0.78rem] text-muted">Archive JSON complète : espaces, activités, relations, documents.</p>
+              <p className="text-[0.78rem] text-muted">Export JSON des données de mariage et du profil accessibles au compte. L’export des espaces reste à compléter.</p>
             </div>
             <Button variant="outline" size="sm" onClick={exportData} loading={exporting} icon={<Download size={13} />}>
               Exporter

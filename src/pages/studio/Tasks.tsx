@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ListChecks, Plus, Trash2 } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import type { Task } from '../../lib/types';
@@ -19,7 +19,7 @@ export default function Tasks() {
   if (!bundle) return null;
   const { tasks } = bundle;
 
-  const grouped = useMemo(() => {
+  const grouped = (() => {
     const map = new Map<string, Task[]>();
     tasks.forEach((task) => {
       const key = task.category || 'Divers';
@@ -28,7 +28,7 @@ export default function Tasks() {
       map.set(key, list);
     });
     return Array.from(map.entries());
-  }, [tasks]);
+  })();
 
   const done = tasks.filter((task) => task.done).length;
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;

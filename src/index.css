@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "./design-tokens.css";
+@import "./composition-grid.css";
+@import "./responsive.css";
 
 /* Polices auto-hébergées : aucune requête externe, build autonome. */
 @font-face {
@@ -195,22 +198,7 @@
 }
 
 
-@theme {
-  --font-sans: 'Archivo', Helvetica, Arial, sans-serif;
-  --font-display: 'Archivo', Helvetica, Arial, sans-serif;
-  --font-narrow: 'Archivo Narrow', Helvetica, Arial, sans-serif;
 
-  --color-ink: #0a0a0a;
-  --color-ink2: #3a3a38;
-  --color-muted: #8b8b86;
-  --color-ivory: #ffffff;
-  --color-sand: #f3f3f1;
-  --color-line: #e4e4e1;
-  --color-clay: #0a0a0a;
-  --color-claydark: #2e2e2c;
-  --color-sage: #1a1a18;
-  --color-night: #0a0a0a;
-}
 
 @layer base {
   html {
@@ -263,8 +251,8 @@
   select:focus-visible,
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid #0a0a0a;
-    outline-offset: 2px;
+    outline: var(--union-focus-width) solid var(--color-ink);
+    outline-offset: var(--union-focus-offset);
   }
 }
 
@@ -285,7 +273,7 @@
   background-image: repeating-linear-gradient(
     to right,
     var(--gl, rgba(10, 10, 10, 0.08)) 0 1px,
-    transparent 1px 8.3333%
+    transparent 1px var(--aime-guide-step)
   );
 }
 
@@ -355,7 +343,7 @@
   font-family: var(--font-narrow);
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: #9a9a95;
+  color: var(--color-muted);
 }
 
 .label-xs {
@@ -363,4 +351,120 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+/* UNION / Time design system: one alignment grid, readable time first. */
+.union-time-list{border-top:1px solid var(--line,#e4e4e1)}
+.union-time-row{display:grid;grid-template-columns: minmax(84px, .34fr) minmax(0,1fr);column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line,#e4e4e1);color:var(--ink,#0a0a0a)}
+.union-time-axis,.union-time-content{min-width:0}
+.union-time-clock{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1.75rem,3.8vw,3rem);font-weight:800;line-height:1.04;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
+.union-time-label{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1rem,2vw,1.5rem);font-weight:750;line-height:1.15;overflow-wrap:anywhere;margin:0}
+.union-time-context,.union-time-end{font-size:.8125rem;font-weight:600;line-height:1.45;color:var(--ink2,#545450);overflow-wrap:anywhere;margin:0}
+.union-time-context{margin-bottom:6px}
+.union-time-end{margin-top:8px;font-variant-numeric:tabular-nums}
+.union-time-title{font-family:var(--body,Archivo,Helvetica,Arial,sans-serif);font-size:clamp(1.125rem,2vw,1.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;margin:0}
+.union-time-category{margin:6px 0 0}
+.union-time-description{font-size:.9375rem;line-height:1.55;max-width:65ch;color:var(--ink2,#545450);margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.union-time-location{display:flex;align-items:flex-start;gap:6px;font-size:.8125rem;line-height:1.4;color:var(--ink2,#545450);margin:8px 0 0;overflow-wrap:anywhere}
+.union-time-location svg{flex-shrink:0;margin-top:2px}
+.union-time-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(min-width:640px){.union-time-row{grid-template-columns: minmax(112px, 22%) minmax(0,1fr);padding:24px 0}}
+@media(min-width:1000px){.union-time-row:has(.union-time-actions){grid-template-columns:minmax(112px,22%) minmax(0,1fr) minmax(0,auto)}.union-time-actions{grid-column:3;justify-content:flex-end;max-width:190px}}
+@media(max-width:359px){.union-time-row{grid-template-columns:76px minmax(0,1fr);column-gap:12px}.union-time-clock{font-size:1.5rem}}
+
+/* UNION / editorial layouts. Scoped to example sites until visual validation. */
+.union-editorial{--editorial-gutter:20px;--editorial-gap:24px;--editorial-rule:#deded9;--editorial-text:#494945}
+.union-editorial-section{padding:48px var(--editorial-gutter)}
+.union-editorial-frame{max-width:1500px;margin-inline:auto;min-width:0}
+.union-editorial-rule{display:flex;align-items:start;justify-content:space-between;gap:16px;border-top:1px solid var(--editorial-rule);padding-top:16px}
+.union-editorial-kicker,.union-editorial-caption{font-size:.8125rem;line-height:1.45;color:var(--editorial-text)}
+.union-editorial-kicker{font-weight:600}
+.union-editorial-caption{margin-top:8px}
+.union-editorial-manifesto,.union-editorial-heading{font-size:clamp(2rem,4.2vw,4rem);font-weight:650;line-height:1.06;letter-spacing:-.045em;text-transform:none;overflow-wrap:anywhere}
+.union-editorial-manifesto{max-width:24ch;margin-top:32px}
+.union-editorial-lead{font-size:clamp(1.125rem,2.1vw,1.75rem);line-height:1.4;letter-spacing:-.022em;max-width:60ch;margin-top:24px;color:var(--editorial-text);white-space:pre-line}
+.union-editorial-copy{font-size:1rem;line-height:1.6;color:var(--editorial-text);white-space:pre-line;overflow-wrap:anywhere}
+.union-editorial-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;border-top:1px solid var(--editorial-rule);padding-top:20px}
+.union-editorial-number{font-size:clamp(2rem,5vw,4rem);font-weight:700;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.union-editorial-metrics .union-editorial-copy{font-size:.875rem;line-height:1.4}
+.union-editorial-grid{display:grid;gap:var(--editorial-gap);margin-top:32px;align-items:start}
+.union-editorial-story{min-width:0}
+.union-editorial-story .union-editorial-copy{margin-top:24px;max-width:55ch}
+.union-editorial-story-image{min-width:0}
+.union-editorial-service-list{margin-top:32px;border-top:1px solid var(--editorial-rule)}
+.union-editorial-service{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start;padding:24px 0;border-bottom:1px solid var(--editorial-rule)}
+.union-editorial-service-number{font-size:clamp(1.25rem,2.5vw,2rem);font-variant-numeric:tabular-nums;font-weight:600;line-height:1.15}
+.union-editorial-service-content{min-width:0}
+.union-editorial-service h3{font-size:clamp(1.25rem,2.4vw,2rem);line-height:1.15;text-transform:none;letter-spacing:-.035em;font-weight:650;overflow-wrap:anywhere}
+.union-editorial-service-image{grid-column:2;min-width:0}
+.union-editorial-link{display:inline-flex;align-items:center;gap:12px;border-bottom:1px solid currentColor;padding-bottom:5px;font-weight:600;font-size:.875rem}
+.union-editorial-gallery{display:grid;gap:24px;margin-top:32px}
+.union-editorial-gallery-caption{border-top:1px solid var(--editorial-rule);margin-top:12px;padding-top:12px;font-size:1.125rem;font-weight:650;line-height:1.3}
+.union-editorial-contact{display:grid;gap:var(--editorial-gap);align-items:start;margin-top:32px}
+.union-editorial-contact-note{max-width:48ch;min-width:0}
+.union-editorial-form{display:grid;gap:12px;min-width:0}
+.union-editorial-form label{font-size:.8125rem;font-weight:600}
+.union-editorial-form select{width:100%;min-width:0;padding:16px 8px 16px 0;background:transparent;border:0;border-bottom:1px solid var(--editorial-rule);font-size:1.125rem;color:#171715;margin-bottom:16px;min-height:48px}
+.union-editorial-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:14px 20px;color:white;font-size:.875rem;font-weight:600;width:min(100%,360px)}
+.union-editorial-submit:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:640px){.union-editorial{--editorial-gutter:32px;--editorial-gap:32px}.union-editorial-section{padding-block:64px}.union-editorial-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.union-editorial-service{grid-template-columns:64px minmax(0,1fr);padding-block:32px}.union-editorial-metrics{gap:32px}}
+@media(min-width:1024px){.union-editorial{--editorial-gap:40px}.union-editorial-grid,.union-editorial-contact{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.union-editorial-story-image{grid-column:2}.union-editorial-service{grid-template-columns:96px minmax(0,1fr);column-gap:40px}.union-editorial-service-illustrated{grid-template-columns:96px minmax(0,1fr) minmax(0,36%)}.union-editorial-service-image{grid-column:3}.union-editorial-service-content .union-editorial-copy{max-width:65ch}}
+
+/* Public example presentation, within the existing universe landing grid. */
+.union-device-showcase{margin-top:48px;min-width:0}
+.union-device-stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;justify-items:center;gap:40px;padding:32px 0 24px}
+.union-device-desktop{width:100%;max-width:1000px;min-width:0}
+.union-device-mobile{width:min(100%,290px);min-width:0}
+.union-device-label{display:flex;align-items:center;gap:8px;justify-content:center;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+.union-monitor{position:relative;background:#141414;padding:14px 12px 0;border-radius:12px 12px 10px 10px;overflow:hidden;box-shadow:0 12px 28px #00000017;border:1px solid #222}
+.union-monitor-camera{position:absolute;top:5px;left:50%;width:4px;height:4px;border-radius:50%;background:#666}
+.union-monitor-screen{background:white;overflow:hidden;border:1px solid #303030}
+.union-monitor-chin{height:clamp(22px,4vw,48px);background:linear-gradient(180deg,#d9d9db,#b7b7ba);margin-inline:-12px;display:grid;place-items:center}
+.union-monitor-chin span{width:18px;height:3px;background:#a0a0a4;border-radius:3px}
+.union-monitor-neck{width:19%;height:clamp(22px,5vw,58px);background:linear-gradient(90deg,#9b9b9d,#dedee0 50%,#a7a7aa);margin:auto;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.union-monitor-foot{width:35%;height:8px;border-radius:50% 50% 3px 3px;background:linear-gradient(180deg,#d6d6d8,#909094);margin:auto;box-shadow:0 6px 12px #0002}
+.union-phone{position:relative;padding:8px;border-radius:26px;background:#181818;border:1px solid #555;box-shadow:0 12px 28px #00000020;overflow:hidden}
+.union-phone .union-device-viewport{border-radius:19px}
+.union-phone-camera{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:38%;height:6px;border-radius:8px;background:#141414;z-index:2;pointer-events:none}
+.union-device-viewport{position:relative;overflow:hidden;background:white;width:100%;min-width:0}
+.union-device-viewport iframe{position:absolute;inset:0;border:0;display:block;transform-origin:top left;background:white;max-width:none}
+.union-device-caption{text-align:center;font-size:.8125rem;color:#666;margin-top:16px}
+.union-device-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line,#deded9);padding-top:16px;font-size:.8125rem;color:#555}
+.union-device-bottom button{display:inline-flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid currentColor;font-weight:600;color:#111;min-height:44px}
+.union-mobile-full{margin:40px auto 0;max-width:390px}
+.union-mobile-sheet{border:1px solid var(--line,#deded9);box-shadow:0 8px 30px #0000000c}
+.union-device-notice{position:absolute;bottom:0;left:0;right:0;background:#fff;padding:8px;font-size:12px}
+.union-example-full .min-h-screen,.union-example-full .min-h-full{min-height:0}
+.union-example-full section[class*="min-h-[82vh]"]{min-height:692px}
+.union-example-full section[class*="min-h-[62vh]"]{min-height:523px}
+.union-example-full header.sticky{position:relative}
+@media(min-width:900px){.union-device-stage{grid-template-columns:minmax(0,3.4fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1320px;margin-inline:auto;align-items:end}.union-device-mobile{margin-bottom:0}}
+
+/* Profile card: a single, optional hero component with an explicit identity. */
+.union-identity-card{display:grid;grid-template-columns: minmax(72px,104px) minmax(0,1fr);align-items:stretch;gap:16px;width:min(100%,520px);padding:12px;background:#fff;color:#161616;border-radius:4px;text-align:left;box-shadow:0 6px 24px #0002}
+.union-identity-photo{display:grid;place-items:center;min-height:96px;aspect-ratio:1/1;overflow:hidden;background:#e8e7e2;color:#333;font-size:1.75rem;font-weight:650;align-self:start}
+.union-identity-text{min-width:0;align-self:center;display:grid;gap:5px}
+.union-identity-text h2{font-size:clamp(1.125rem,2vw,1.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:750;text-transform:none;overflow-wrap:anywhere;margin:0;color:#161616}
+.union-identity-text p{font-size:.875rem;line-height:1.4;margin:0;color:#494945;overflow-wrap:anywhere}
+.union-identity-text .union-identity-role{font-size:.75rem;font-weight:600}
+.union-identity-location{display:flex;align-items:flex-start;gap:5px}
+.union-identity-location svg{flex-shrink:0;margin-top:2px}
+@media(min-width:640px){.union-identity-card{padding:16px;gap:20px;grid-template-columns:112px minmax(0,1fr)}}
+
+/* Keyboard-only access, without altering the editorial layout. */
+.union-skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 100; transform: translateY(-200%); padding: .8rem 1rem; color: white; background: #0a0a0a; }
+.union-skip-link:focus { transform: none; outline: 2px solid white; outline-offset: 3px; }
+
+/* Scoped design-system accessibility, without changing public site themes. */
+.union-capsule :is(button,a):focus-visible {
+  outline: var(--union-focus-width) solid white;
+  outline-offset: var(--union-focus-offset);
+}
+.union-control:focus-visible {
+  outline: var(--union-focus-width) solid var(--color-ink);
+  outline-offset: var(--union-focus-offset);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .union-control, .union-capsule button { transition: none; }
 }

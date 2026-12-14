@@ -1,0 +1,2 @@
+import {useEffect} from 'react';import {CAPSULE_CONTEXT_EVENT,type CapsuleSummary} from '../lib/capsuleContext';
+export default function CapsuleBridge({summary}:{summary:CapsuleSummary}){useEffect(()=>{let live=true;queueMicrotask(()=>{if(live)window.dispatchEvent(new CustomEvent(CAPSULE_CONTEXT_EVENT,{detail:summary}));});return()=>{live=false;window.dispatchEvent(new CustomEvent(CAPSULE_CONTEXT_EVENT,{detail:null}));};},[summary]);return null;}

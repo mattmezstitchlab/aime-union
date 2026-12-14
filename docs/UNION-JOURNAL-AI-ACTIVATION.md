@@ -1,0 +1,2 @@
+# Retrait de la génération IA payante
+Le propriétaire a demandé de retirer le connecteur externe. Les commandes de génération historiques renvoient 410 et les capacités déclarent ai:false. Aucun secret, abonnement API ni appel réseau IA n'est nécessaire. L'éditeur, les plans locaux, les briefs copiables, les couvertures de catalogue, les brouillons privés, l'historique et les exports restent disponibles. Le plan local ne génère pas un article complet. Aucun changement de données, déploiement ou merge effectué dans cette intervention.

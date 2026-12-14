@@ -17,6 +17,8 @@ import type { Faq, ScheduleItem, Section, Wedding } from '../lib/types';
 import { getTheme, themeVars } from '../lib/themes';
 import { deriveSectionContent } from '../lib/universe';
 import { countdownParts, formatDate, formatTime } from '../lib/format';
+import PrivateMediaImage from './PrivateMediaImage';
+import {TimeRow} from './TimeRow';
 
 interface SiteRendererProps {
   wedding: Wedding;
@@ -180,7 +182,7 @@ export default function SiteRenderer({
                 style={{ background: '#0a0a0a' }}
               >
                 {heroImage && (
-                  <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <PrivateMediaImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 )}
                 <div
                   className="absolute inset-0"
@@ -269,7 +271,7 @@ export default function SiteRenderer({
                         </p>
                       )}
                       {t('image') && (
-                        <img
+                        <PrivateMediaImage
                           src={t('image')}
                           alt=""
                           className="mt-10 aspect-[4/3] w-full object-cover"
@@ -405,7 +407,7 @@ export default function SiteRenderer({
                           className="overflow-hidden"
                           style={{ aspectRatio: index % 3 === 0 ? '3 / 4' : '4 / 3' }}
                         >
-                          <img
+                          <PrivateMediaImage
                             src={image.url}
                             alt={image.caption || ''}
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
@@ -428,8 +430,8 @@ export default function SiteRenderer({
             return (
               <section key={section.id} id="section-schedule" className="px-5 py-16 sm:px-8 sm:py-24">
                 <div className="mx-auto max-w-[1500px]">
-                  <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-12">
-                    <div className="lg:col-span-5">
+                  <div className="grid gap-8 border-t border-line pt-8">
+                    <div>
                       <SectionHead index={indexOf('schedule')} eyebrow={t('eyebrow', 'Le programme')} title={t('title')} />
                       {t('note') && (
                         <p className="mt-6 max-w-sm text-[0.88rem] leading-relaxed" style={{ color: 'var(--muted)' }}>
@@ -437,43 +439,8 @@ export default function SiteRenderer({
                         </p>
                       )}
                     </div>
-                    <div className="lg:col-span-7">
-                      {schedule.map((item, index) => (
-                        <div
-                          key={item.id}
-                          className="grid grid-cols-[92px_1fr] gap-5 border-t border-line py-6 last:border-b sm:grid-cols-[130px_1fr]"
-                        >
-                          <div>
-                            <p className="text-[1.3rem] font-extrabold tracking-[-0.03em]">{item.start_time}</p>
-                            {item.end_time && (
-                              <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--muted)' }}>
-                                → {item.end_time}
-                              </p>
-                            )}
-                          </div>
-                          <div>
-                            <div className="flex flex-wrap items-baseline gap-3">
-                              <h3 className="text-[1.15rem]">{item.title}</h3>
-                              {item.category && (
-                                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--muted)' }}>
-                                  {item.category}
-                                </span>
-                              )}
-                              <span className="index-tag ml-auto">{String(index + 1).padStart(2, '0')}</span>
-                            </div>
-                            {item.description && (
-                              <p className="mt-2 max-w-xl text-[0.9rem] leading-relaxed" style={{ color: 'var(--muted)' }}>
-                                {item.description}
-                              </p>
-                            )}
-                            {item.location && (
-                              <p className="mt-2 flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--muted)' }}>
-                                <MapPin size={12} /> {item.location}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                    <div>
+                      <div className="union-time-list">{schedule.map(item=><TimeRow key={item.id} time={item.start_time} end={item.end_time} title={item.title} description={item.description} category={item.category} location={item.location}/>)}</div>
                       {schedule.length === 0 && (
                         <p className="border-t border-line py-8 text-center text-sm" style={{ color: 'var(--muted)' }}>
                           Le programme est en cours de construction.

@@ -1,0 +1,2 @@
+# PULSE ACTION V1
+Fourth level uses an explicit capability registry, not invented actions. Agenda view/create/edit (edit selects eligible existing appointment), Booking/resources view/create; other tools view only in zoom. Profession field edit available through existing field portal. Action parameter validated; create opens existing form only with admissible snapshot/scope. Explicit create-space route bypasses portal. No automatic writes, no new auth permissions. Existing full instrument links remain. Tests pending.

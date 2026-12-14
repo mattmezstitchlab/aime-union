@@ -1,0 +1,2 @@
+# GRID TIME V1
+Inspired by CalendarGrid, MiniYear, WeekBoard and DayTimeline in supplied agon-agent archive (inspected). Uses existing filtered authenticated agenda and intake deadlines, no archive backend or data imported. Year/month/week/day semantic zoom, local date boundaries, multi-day overlap, textual counts, optional PULSE density. Existing editing and installed ONE views preserved. Archive RLS blocker and lack of atomic writes rule out direct backend merge. No capacity, delegated tasks or replacement search imported. Tests pending.

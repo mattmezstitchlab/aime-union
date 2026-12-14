@@ -54,16 +54,16 @@ export function getUniverse(id?: string | null): Universe {
   return (getUniverseRaw(id) as unknown as Universe) || UNIVERSES[UNIVERSES.length - 1];
 }
 
-export const UNIVERSAL_BLOCK_TYPES = [
-  { key: 'hero', label: 'Couverture' },
-  { key: 'intro', label: 'Présentation' },
-  { key: 'gallery', label: 'Galerie' },
-  { key: 'text', label: 'Texte' },
-  { key: 'list', label: 'Liste' },
-  { key: 'agenda', label: 'Agenda' },
-  { key: 'contact', label: 'Contact' },
-];
+export const UNIVERSAL_BLOCK_TYPES = UNIVERSAL_BLOCKS;
 
 export function universeStatusLabel(status: string) {
   return status === 'operational' ? 'Opérationnel' : 'En préparation';
 }
+
+/** Public product page, shared by every entry point. */
+export function universeLandingPath(id:string) { return id==='mariage'?'/mariage':'/univers/'+encodeURIComponent(id); }
+export function universeExamplePath(id:string) { return '/univers/'+encodeURIComponent(id)+'/exemple'; }
+export function universeStartPath(id:string) { return id==='mariage'?'/studio':'/espaces?univers='+encodeURIComponent(id)+'&creer=1'; }
+
+/** Shared hero photograph for the public product page and home carousel. */
+export function universeHeroImage(universe:Pick<Universe,'id'|'cover'>) { return universe.id==='mariage'?'/images/hero.jpg':universe.cover; }

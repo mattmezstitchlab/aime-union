@@ -1,0 +1,34 @@
+INSERT INTO union_engine_lab.provider(id) VALUES('connect-musician'),('connect-photographer');
+INSERT INTO union_stock_lab.resource(owner_id,title,modes) VALUES('connect-owner','Connect equipment',ARRAY['rent','lend']);
+INSERT INTO union_stock_lab.unit(resource_id) SELECT id FROM union_stock_lab.resource WHERE title='Connect equipment';
+DO $fn$
+DECLARE rid bigint; blocked bigint; bid bigint; b union_connect_lab.bundle%ROWTYPE; pid bigint; start_at timestamptz:=now()+interval '30 days'; end_at timestamptz:=now()+interval '30 days 2 hours'; s jsonb;
+BEGIN
+ SELECT id INTO rid FROM union_stock_lab.resource WHERE title='Connect equipment';
+ blocked:=union_stock_lab.allocate('connect-owner',rid,'external-block','lend',1,start_at,end_at);
+ bid:=union_connect_lab.request_bundle('connect-owner','wedding','Wedding package',start_at,end_at,ARRAY['connect-musician','connect-photographer'],rid,1,100000);
+ IF union_connect_lab.request_bundle('connect-owner','wedding','Wedding package',start_at,end_at,ARRAY['connect-photographer','connect-musician'],rid,1,100000)<>bid THEN RAISE EXCEPTION 'Request replay failed'; END IF;
+ BEGIN PERFORM union_connect_lab.accept_bundle('outsider',bid); RAISE EXCEPTION 'Unauthorized accept'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF union_connect_lab.accept_bundle('connect-musician',bid)<>'requested' THEN RAISE EXCEPTION 'Premature confirmation'; END IF;
+ BEGIN PERFORM union_connect_lab.accept_bundle('connect-photographer',bid); RAISE EXCEPTION 'Stock conflict bypassed'; EXCEPTION WHEN exclusion_violation THEN NULL; END;
+ SELECT * INTO b FROM union_connect_lab.bundle WHERE id=bid;
+ IF b.status<>'requested' OR b.stock_id IS NOT NULL OR b.obligation_id IS NOT NULL OR EXISTS(SELECT 1 FROM union_engine_lab.allocation WHERE commitment_id=b.booking_id) OR EXISTS(SELECT 1 FROM union_engine_lab.participant WHERE commitment_id=b.booking_id AND provider_id='connect-photographer' AND accepted) THEN RAISE EXCEPTION 'Cross-module rollback failed'; END IF;
+ PERFORM union_stock_lab.transition('connect-owner',blocked,1,'cancel');
+ IF union_connect_lab.accept_bundle('connect-photographer',bid)<>'confirmed' THEN RAISE EXCEPTION 'Bundle not confirmed'; END IF;
+ SELECT * INTO b FROM union_connect_lab.bundle WHERE id=bid;
+ IF b.stock_id IS NULL OR b.obligation_id IS NULL OR (SELECT count(*) FROM union_engine_lab.allocation WHERE commitment_id=b.booking_id AND active)<>2 THEN RAISE EXCEPTION 'Incomplete confirmation'; END IF;
+ s:=union_connect_lab.summary('connect-owner',bid);
+ IF s->>'booking_status'<>'confirmed' OR s->>'stock_status'<>'confirmed' OR s->'financial'->>'status'<>'unpaid' THEN RAISE EXCEPTION 'Projection mismatch'; END IF;
+ pid:=union_connect_lab.capture_bundle('connect-owner',bid,'connect-capture',50000);
+ IF union_connect_lab.capture_bundle('connect-owner',bid,'connect-capture',50000)<>pid THEN RAISE EXCEPTION 'Capture replay failed'; END IF;
+ BEGIN PERFORM union_connect_lab.cancel_bundle('connect-owner',bid,2); RAISE EXCEPTION 'Paid bundle cancelled without reconciliation'; EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+ PERFORM union_pay_lab.record_refund('connect-owner',pid,'connect-refund',50000);
+ IF union_connect_lab.cancel_bundle('connect-owner',bid,2)<>'cancelled' THEN RAISE EXCEPTION 'Cancellation failed'; END IF;
+ s:=union_connect_lab.summary('connect-owner',bid);
+ IF s->>'booking_status'<>'cancelled' OR s->>'stock_status'<>'cancelled' OR (s->'financial'->>'net_cents')::bigint<>0 OR (s->>'payable')::boolean THEN RAISE EXCEPTION 'Cancellation projection mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM union_engine_lab.allocation WHERE commitment_id=b.booking_id AND active) OR EXISTS(SELECT 1 FROM union_stock_lab.allocation WHERE engagement_id=b.stock_id AND active) THEN RAISE EXCEPTION 'Capacity not released'; END IF;
+ BEGIN PERFORM union_connect_lab.capture_bundle('connect-owner',bid,'late',100); RAISE EXCEPTION 'Cancelled bundle captured'; EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+ BEGIN PERFORM union_connect_lab.summary('outsider',bid); RAISE EXCEPTION 'Private summary exposed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF has_schema_privilege('authenticated','union_connect_lab','USAGE') OR has_schema_privilege('anon','union_connect_lab','USAGE') THEN RAISE EXCEPTION 'Schema exposed'; END IF;
+END $fn$;
+SELECT 'PASS integrated booking, stock conflict rollback, financial obligation, capture, refund reconciliation, cancellation and isolation';

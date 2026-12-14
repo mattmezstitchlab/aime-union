@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+backups/
+archives/
+.wrangler/
+*.tsbuildinfo
+*.log
+.DS_Store

@@ -1,0 +1,2 @@
+# Accueil UNION
+Carrousel des douze univers selon l'ordre du catalogue affiché, Mariage en premier. Photographies déjà présentes, même source que les pages produit. Signature UNION fixe, nom et lien de l'univers variable. Rotation 7 secondes, boutons précédent/suivant, pause et accès direct aux douze vues ; pause au survol/focus, onglet masqué et préférence mouvement réduit respectés. Navigation publique réduite à Les univers, compte à droite. Aucun changement de données, permissions ou autres pages produit hormis la fonction commune de choix du visuel.

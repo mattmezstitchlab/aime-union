@@ -1,0 +1,2 @@
+# SOUTH V1
+Authenticated top-level account pages only. AI is explicitly a local contextual summary, not an AI agent. CREATE saves private manual agenda entries through the existing authenticated owner API, other actions link to actual tools. ME reads actual identity and owned spaces. North and South close each other; successful agenda mutation refreshes mounted space providers. No payments, public bookings or new service enabled.

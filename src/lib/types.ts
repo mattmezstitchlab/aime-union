@@ -50,6 +50,7 @@ export interface Guest {
   table_id: number | null;
   is_vip: boolean;
   token: string;
+  moment_access?: number[] | null;
   created_at: string;
 }
 
@@ -95,6 +96,7 @@ export interface BudgetItem {
   planned: number;
   actual: number;
   paid: boolean;
+  paid_amount?: number | null;
   notes: string | null;
   created_at: string;
 }
@@ -129,6 +131,7 @@ export interface GuestMessage {
 
 export interface StudioBundle {
   wedding: Wedding;
+  publicEnabled?: boolean;
   sections: Section[];
   guests: Guest[];
   tables: Table[];
@@ -142,6 +145,7 @@ export interface StudioBundle {
 
 export interface PublicBundle {
   wedding: Wedding;
+  publicEnabled?: boolean;
   sections: Section[];
   schedule: ScheduleItem[];
   faqs: Faq[];
