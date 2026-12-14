@@ -1,3 +1,4 @@
+import {nextLiveHistory} from './_live-history.js';
 import {HttpError} from './_permissions.js';
 export function teamEntry(raw){
  if(!raw||typeof raw!=='object')throw new HttpError(400,'Responsabilité invalide.');
@@ -20,8 +21,13 @@ export async function handleLiveTeam({db,user,body,res}){
  if(id===null||body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
  const r=await scoped(db.from('publications').delete()).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new HttpError(409,'Responsabilité modifiée ou introuvable.');res.status(200).json({ok:true});return true;
  }
- if(body.operation!=='save'||(id===null&&revision!==0))throw new HttpError(400,'Commande invalide.');
- const entry=teamEntry(body.entry),content={version:1,agenda_id:aid,revision:revision+1,entry};
+ if(!['save','restore'].includes(body.operation)||(id===null&&(revision!==0||body.operation==='restore')))throw new HttpError(400,'Commande invalide.');
+ let current=null;
+ if(id!==null){const r=await scoped(db.from('publications').select('content')).maybeSingle();if(r.error)throw r.error;if(!r.data)throw new HttpError(409,'Version modifiée ou introuvable.');current=r.data.content;}
+ if(body.operation==='restore'&&(!Number.isSafeInteger(body.restore_revision)||body.confirmed!==true))throw new HttpError(400,'Confirmation et version requises.');
+ const history=nextLiveHistory(current,revision,teamEntry,body.entry,body.operation==='restore'?body.restore_revision:undefined);
+ const entry=history.entry;
+ const content={version:1,agenda_id:aid,...history};
  const payload={workspace_id:wid,project_id:null,kind:'live-team',title:entry.role,summary:'',content,visibility:'private',published_at:null};
  const r=id===null?await db.from('publications').insert(payload).select('id,content').single():await scoped(db.from('publications').update(payload)).select('id,content').maybeSingle();
  if(r.error)throw r.error;if(!r.data)throw new HttpError(409,'Responsabilité modifiée ou introuvable.');res.status(id===null?201:200).json(r.data);return true;

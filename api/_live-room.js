@@ -1,3 +1,4 @@
+import {nextLiveHistory} from './_live-history.js';
 import {HttpError} from './_permissions.js';
 export function roomEntry(raw){
  if(!raw||typeof raw!=='object')throw new HttpError(400,'Zone invalide.');
@@ -20,10 +21,14 @@ export async function handleLiveRoom({db,user,body,res}){
  if(id===null||body.confirmed!==true)throw new HttpError(400,'Confirmation requise.');
  const r=await scoped(db.from('publications').delete()).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new HttpError(409,'Zone modifiée ou introuvable.');res.status(200).json({ok:true});return true;
  }
- if(body.operation!=='save'||(id===null&&revision!==0))throw new HttpError(400,'Commande invalide.');
- const entry=roomEntry(body.entry);
+ if(!['save','restore'].includes(body.operation)||(id===null&&(revision!==0||body.operation==='restore')))throw new HttpError(400,'Commande invalide.');
+ let current=null;
+ if(id!==null){const r=await scoped(db.from('publications').select('content')).maybeSingle();if(r.error)throw r.error;if(!r.data)throw new HttpError(409,'Version modifiée ou introuvable.');current=r.data.content;}
+ if(body.operation==='restore'&&(!Number.isSafeInteger(body.restore_revision)||body.confirmed!==true))throw new HttpError(400,'Confirmation et version requises.');
+ const history=nextLiveHistory(current,revision,roomEntry,body.entry,body.operation==='restore'?body.restore_revision:undefined);
+ const entry=history.entry;
  if(entry.agenda_ids.length){const a=await db.from('agenda_entries').select('id').eq('workspace_id',wid).eq('subject_user_id',user.id).eq('visibility','private').in('id',entry.agenda_ids);if(a.error)throw a.error;if(a.data?.length!==entry.agenda_ids.length)throw new HttpError(404,'Moment hors espace ou introuvable.');}
- const content={version:1,revision:revision+1,entry},payload={workspace_id:wid,project_id:null,kind:'live-room',title:entry.name,summary:'',content,visibility:'private',published_at:null};
+ const content={version:1,...history},payload={workspace_id:wid,project_id:null,kind:'live-room',title:entry.name,summary:'',content,visibility:'private',published_at:null};
  const r=id===null?await db.from('publications').insert(payload).select('id,content').single():await scoped(db.from('publications').update(payload)).select('id,content').maybeSingle();
  if(r.error)throw r.error;if(!r.data)throw new HttpError(409,'Zone modifiée ou introuvable.');res.status(id===null?201:200).json(r.data);return true;
 }
