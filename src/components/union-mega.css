@@ -75,3 +75,29 @@
 .union-editor-flat .union-editor-item{padding:0 0 24px!important;margin-bottom:12px;}
 .union-editor-flat .union-editor-item+.union-editor-item{padding-top:12px!important}
 .union-editor-flat .text-ink2{color:#c6c6c6!important}
+
+/* UNION surface system: separate by spacing; reserve borders for controls and geometry. */
+.union-mega-tile,.union-mega-icon,.union-tool-star,.union-resume-tool{border-color:transparent!important;box-shadow:none}
+.union-mega-tile:hover{background:#242424}
+.union-mega-icon{background:transparent}
+.union-mega .union-me-back{border-color:transparent;background:#202020}
+.union-mega .union-me-back[aria-pressed=true]{background:#eee!important;color:#111!important}
+.union-mega .union-market-search{border:0;background:#202020;border-radius:10px}
+.union-mega .union-market-search input{background:transparent!important}
+.union-panel-form :is(div,section,fieldset,article,details).border-line{border:0!important;box-shadow:none}
+.union-panel-form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){border-color:transparent!important;background:#222!important;color:#f5f5f5!important;border-radius:8px;min-height:44px}
+.union-panel-form .text-ink2{color:#c6c6c6!important}
+.union-workspace-panel>header{border-bottom:0!important}
+.union-workspace-panel>footer{background:#0d0d0d!important;color:#fff;border-top:1px solid #292929!important}
+.union-workspace-panel>footer .union-control{background:#f5f5f5;color:#111;border-color:transparent}
+.union-live-surface{--union-live-gap:16px;--union-live-fill:#f5f5f5}
+.union-live-surface .union-live-summary{border:0!important;background:var(--union-live-fill);border-radius:12px}
+.union-live-surface .union-live-list{border:0!important}
+.union-live-surface .union-live-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.union-live-surface .union-live-tabs button{border-color:transparent;min-height:44px;border-radius:9px;text-transform:none;letter-spacing:0;font-size:13px}
+.union-live-surface .union-live-tabs button[aria-pressed=false]{background:var(--union-live-fill);color:#171717}
+.union-live-surface .union-live-tabs button[aria-pressed=true]{background:#171717;color:#fff}
+.union-live-surface .union-live-tabs button:focus-visible,.union-mega button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.union-live-surface .union-live-entry{border:0!important;padding:12px 0!important;box-shadow:none}
+.union-live-surface .union-live-entry+.union-live-entry{border-top:1px solid #e8e8e8!important}
+@media (forced-colors:active){.union-mega-tile,.union-mega-icon,.union-me-back,.union-live-tabs button{border:1px solid ButtonText!important}}
