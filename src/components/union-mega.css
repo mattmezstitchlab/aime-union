@@ -52,3 +52,22 @@
 .union-mega-tool:has(>.union-tool-star)>.union-mega-tile{padding-right:56px}
 
 .union-resume-tool{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:64px;padding:12px 16px;border:1px solid #444;border-radius:14px;background:#1a1a1a;color:#fff}.union-resume-tool>span{flex:1;min-width:0}.union-resume-tool>svg{flex:none}.union-resume-tool:hover{border-color:#aaa}
+
+/* Flat editing surface: hierarchy through space, not nested frames. */
+.union-workspace-panel.union-editor-flat{color-scheme:dark;--color-muted:#b8b8b8;--color-ink:#f5f5f5;--color-line:#292929}
+.union-editor-flat>header{border:0!important;padding:20px 24px 12px}
+.union-editor-flat>div{padding:16px 24px 24px;scrollbar-color:#454545 #0d0d0d;scrollbar-width:thin}
+.union-editor-flat>div :is(div,section,fieldset,article,details,label,ul,li).border-line{border:0!important;box-shadow:none!important}
+.union-editor-flat>div :is(div,section,fieldset,article).border{border:0!important;background:transparent!important;box-shadow:none!important}
+.union-editor-flat>div fieldset{margin:0;padding:0;min-width:0;border:0}
+.union-editor-flat>div :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){background:#202020!important;color:#f5f5f5!important;border:1px solid transparent!important;border-radius:8px!important;min-height:44px;padding:12px 14px;font-size:14px;box-shadow:none!important}
+.union-editor-flat>div :is(input,textarea,select):focus-visible{outline:2px solid #bcbcbc;outline-offset:2px}
+.union-editor-flat>div :is(input,textarea)::placeholder{color:#a6a6a6}
+.union-editor-flat>div :is(label,.text-muted,.index-tag){color:#c6c6c6!important}
+.union-editor-flat>div details{background:transparent!important}
+.union-editor-flat>div summary{min-height:44px;display:list-item;padding:12px 0}
+.union-editor-flat>footer{background:#0d0d0d!important;border-top:1px solid #292929!important;padding:14px 24px 20px}
+.union-editor-flat>footer button{background:#f5f5f5!important;color:#111!important;border:0!important;border-radius:10px!important;min-height:48px}
+.union-editor-flat>footer button:hover:not(:disabled){background:#ddd!important}
+.union-editor-flat>footer button:disabled{opacity:.5}
+@media(max-width:540px){.union-editor-flat>header,.union-editor-flat>div,.union-editor-flat>footer{padding-left:16px;padding-right:16px}}
