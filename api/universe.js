@@ -1,3 +1,4 @@
+import {assertNoLiveReferences} from './_live-references.js';
 import {professionConfig} from './_profession-config.js';
 import { HttpError, requireUser } from './_permissions.js';
 import {respondAuthConfig} from './_auth-config.js';
@@ -678,6 +679,7 @@ export default async function handler(req, res) {
         }
         if (operation === 'delete') {
           if (body.confirmed !== true) throw new HttpError(400, 'Confirmation requise.');
+          await assertNoLiveReferences(db,previous.workspace_id,id);
           const { data, error } = await db.from('agenda_entries').delete()
             .eq('id', id).eq('subject_user_id', user.id).in('source', ['manual','intake-manual']).eq('visibility', 'private')
             .is('project_id', null).select('id');
@@ -697,6 +699,7 @@ export default async function handler(req, res) {
           const access = await resolveAccess(db, workspaceId, user, identity, relations);
           if (access.workspace.owner_user_id !== user.id) throw new HttpError(403, 'Choisissez un espace dont vous êtes propriétaire.');
         }
+        if(previous&&previous.workspace_id!==workspaceId)await assertNoLiveReferences(db,previous.workspace_id,id);
         let source=previous?.source||'manual', sourceId=previous?.source_id??null;
         if(previous?.source==='intake-manual'&&previous.workspace_id!==workspaceId)throw new HttpError(400,'Le rendez-vous reste dans l’espace de sa demande.');
         if(body.intake_id!=null){
