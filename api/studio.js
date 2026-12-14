@@ -258,6 +258,7 @@ export default async function handler(req, res) {
         wedding = data && data[0] ? data[0] : null;
       }
 
+      if (wanted && !wedding) throw new HttpError(404,'Mariage demandé introuvable. Sélectionnez un autre dossier.');
       if (!wedding) {
         const { data,error } = await db
           .from('weddings')
@@ -318,6 +319,8 @@ export default async function handler(req, res) {
     if((req.method==='POST'||req.method==='PUT')&&resource==='budget'){
       const previous=req.method==='PUT'?await db.from('budget_items').select('*').eq('id',Number(body.id)).eq('wedding_id',weddingId).maybeSingle():{data:{planned:0,actual:0,paid:false,paid_amount:null},error:null};
       if(previous.error)throw previous.error;if(!previous.data)throw new HttpError(404,'Poste introuvable.');
+      const capability=await db.from('budget_items').select('paid_amount').limit(1);
+      if(capability.error){if(['42703','PGRST204'].includes(capability.error.code))throw new HttpError(503,'Le budget nécessite une mise à niveau de la base. Aucune modification enregistrée.');throw capability.error;}
       const merged={...previous.data,...resourcePatch};
       if(Object.hasOwn(resourcePatch,'paid')&&!Object.hasOwn(resourcePatch,'paid_amount'))merged.paid_amount=resourcePatch.paid?merged.actual:0;
       try{const a=budgetAmounts(merged);resourcePatch.planned=a.planned/100;resourcePatch.actual=a.committed/100;resourcePatch.paid_amount=a.paid/100;resourcePatch.paid=a.committed>0&&a.paid===a.committed}catch(e){throw new HttpError(400,e.message)}
@@ -385,6 +388,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée.' });
   } catch (err) {
     console.error('studio API error:', err);
-    return res.status(err instanceof HttpError ? err.status : 500).json({ error: err.message || 'Erreur serveur' });
+    return res.status(err instanceof HttpError ? err.status : ['23514','23503','23505'].includes(err.code)?409:500).json({ error: err instanceof HttpError ? err.message : ['23514','23503','23505'].includes(err.code)?'Modification incompatible avec les données existantes. Rechargez et vérifiez les contraintes.':'Erreur serveur.' });
   }
 }
