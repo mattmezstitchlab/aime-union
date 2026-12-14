@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Copy, Download, Pencil, Plus, Search, Trash2, UserPlus, Users } from 'lucide-react';
+import { Copy, Download, Pencil, Plus, Search, Trash2, UserPlus, Users, Share2, Mail, MessageCircle } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import type { Guest, GuestStatus } from '../../lib/types';
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea, useToast } from '../../components/ui';
 
+import {invitationDraft} from '../../lib/invitationDraft';
 import {csvCell} from '../../lib/csvCell';
 
 const STATUS_META: Record<GuestStatus, { label: string; tone: string }> = {
@@ -39,9 +40,12 @@ export default function Guests() {
   const [form, setForm] = useState(EMPTY_GUEST);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [shareId,setShareId]=useState<number|null>(null);
 
   if (!bundle || !wedding) return null;
   const { guests, tables } = bundle;
+  const recipient=guests.find(g=>g.id===shareId);
+  const share=recipient&&wedding.published&&bundle.publicEnabled&&recipient.token?invitationDraft({origin:window.location.origin,slug:wedding.slug,token:recipient.token,name:recipient.name,email:recipient.email,phone:recipient.phone||'',title:wedding.title}):null;
 
   const filtered = (() => {
     const norm=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -279,12 +283,12 @@ export default function Guests() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           disabled={!wedding.published||!bundle.publicEnabled||!guest.token}
-                          aria-label={'Copier le lien de '+guest.name}
-                          onClick={() => copyInvite(guest)}
+                          aria-label={'Partager le lien de '+guest.name}
+                          onClick={() => setShareId(guest.id)}
                           className="grid h-8 w-8 place-items-center rounded text-muted hover:bg-sand hover:text-ink"
-                          title="Copier le lien d'invitation"
+                          title="Partager l’invitation"
                         >
-                          <Copy size={14} />
+                          <Share2 size={14} />
                         </button>
                         <button
                           onClick={() => openEdit(guest)}
@@ -310,6 +314,9 @@ export default function Guests() {
         )}
       </Card>
 
+      <Modal open={shareId!==null} onClose={()=>setShareId(null)} title="Partager une invitation">
+        {share&&recipient?<div className="space-y-4"><p className="text-lg font-semibold">{recipient.name}</p><p className="text-sm text-muted">Ce lien personnel permet de répondre à l’invitation. Ne le transmettez qu’au destinataire prévu. L’envoi reste à votre initiative.</p><Field label="Lien personnel"><Input readOnly value={share.url}/></Field><Field label="Message préparé"><Textarea readOnly rows={6} value={share.message}/></Field><div className="flex flex-wrap gap-2"><Button variant="outline" icon={<Copy size={15}/>} onClick={()=>void copyInvite(recipient)}>Copier le lien</Button>{share.mail&&<a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-ink px-4 text-sm text-white" href={share.mail}><Mail size={15}/>Préparer un e-mail</a>}{share.sms&&<a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-ink px-4 text-sm text-white" href={share.sms}><MessageCircle size={15}/>Préparer un SMS</a>}</div><p className="text-xs text-muted">Aucun message n’est envoyé automatiquement. Vérifiez le destinataire dans votre application de messagerie.</p></div>:<p role="status">Invitation indisponible : vérifiez la publication et le lien personnel.</p>}
+      </Modal>
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier l’invité' : 'Nouvel invité'}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nom complet" error={errors.name} className="sm:col-span-2">
