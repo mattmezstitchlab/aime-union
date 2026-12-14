@@ -157,8 +157,10 @@ export default async function handler(req, res) {
 
         const name = String(body.name || '').trim().slice(0, 120);
         const email = String(body.email || '').trim().toLowerCase().slice(0, 160);
-        const status = ['accepted', 'declined', 'maybe'].includes(body.status) ? body.status : 'accepted';
+        const status = body.status;
+        if(!['accepted','declined','maybe'].includes(status))return res.status(400).json({error:'Réponse invalide.'});
         const token = body.token ? String(body.token).trim() : '';
+        if(token&&!/^[a-zA-Z0-9_-]{10,128}$/.test(token))return res.status(403).json({error:'Lien personnel invalide.'});
 
         if (!name) return res.status(400).json({ error: 'Merci d’indiquer votre nom.' });
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
@@ -166,12 +168,13 @@ export default async function handler(req, res) {
 
         // 1. Mise à jour : uniquement via le lien d’invitation personnel.
         if (token) {
-          const { data: invitedRows } = await supabase
+          const { data: invitedRows,error:inviteError } = await supabase
             .from('guests')
             .select('*')
             .eq('wedding_id', wedding.id)
             .eq('token', token)
             .limit(1);
+          if(inviteError)throw inviteError;
           const guest = invitedRows && invitedRows[0];
           if (!guest) {
             return res.status(403).json({
@@ -179,34 +182,38 @@ export default async function handler(req, res) {
             });
           }
           const invitedMax = Math.max(1, Number(guest.party_size) || 1);
-          const requested = Math.max(1, Math.min(invitedMax, Number(body.party_size) || 1));
+          const requested = Number(body.party_size??1);
+          if(!Number.isInteger(requested)||requested<1||requested>invitedMax)return res.status(400).json({error:'Nombre de personnes supérieur à l’invitation ou invalide.'});
           const payload = {
             name,
             email: guest.email || email,
             status,
-            party_size: requested,
-            meal: String(body.meal || '').trim().slice(0, 40) || null,
-            allergies: String(body.allergies || '').trim().slice(0, 400) || null,
-            song_request: String(body.song_request || '').trim().slice(0, 200) || null,
+            party_size: status==='declined'?guest.party_size:requested,
+            ...(status==='declined'?{table_id:null}:{}),
+            meal: status==='declined'?null:String(body.meal || '').trim().slice(0, 40) || null,
+            allergies: status==='declined'?null:String(body.allergies || '').trim().slice(0, 400) || null,
+            song_request: status==='declined'?null:String(body.song_request || '').trim().slice(0, 200) || null,
             message: String(body.message || '').trim().slice(0, 2000) || null,
             phone: String(body.phone || '').trim().slice(0, 40) || (guest.phone || null),
           };
-          const { error } = await supabase
+          const { data:changed,error } = await supabase
             .from('guests')
             .update(payload)
             .eq('id', guest.id)
-            .eq('wedding_id', wedding.id);
+            .eq('wedding_id', wedding.id).eq('token',token).select('id');
           if (error) throw error;
+          if(!changed?.length)return res.status(409).json({error:'Invitation modifiée. Rechargez votre lien.'});
           return res.status(201).json({ ok: true, status, name, updated: true });
         }
 
         // 2. Sans jeton : on ne modifie JAMAIS une réponse existante.
-        const { data: existingRows } = await supabase
+        const { data: existingRows,error:existingError } = await supabase
           .from('guests')
           .select('id, token, name')
           .eq('wedding_id', wedding.id)
           .ilike('email', email)
           .limit(1);
+        if(existingError)throw existingError;
         if (existingRows && existingRows[0]) {
           return res.status(409).json({
             error:
@@ -237,7 +244,7 @@ export default async function handler(req, res) {
             plus_one: false,
             table_id: null,
             is_vip: false,
-            token: Math.random().toString(36).slice(2, 12),
+            token: crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,''),
             created_at: new Date().toISOString(),
           })
           .select('id')
@@ -252,6 +259,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée.' });
   } catch (err) {
     console.error('site API error:', err);
-    return res.status(500).json({ error: err.message || 'Erreur serveur' });
+    return res.status(500).json({ error: 'Erreur serveur.' });
   }
 }
