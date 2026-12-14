@@ -1,3 +1,4 @@
+import {normalizeMomentAccess} from './_guest-access.js';
 import { occupied, placementError } from './_seating.js';
 import {budgetAmounts} from './_budget.js';
 import { requireUser, HttpError } from './_permissions.js';
@@ -316,6 +317,11 @@ export default async function handler(req, res) {
     const weddingId = requestedId;
     const {id:_id,user_id:_user,wedding_id:_wedding,token:_token,created_at:_created,...resourcePatch} = body.data || {};
 
+    if((req.method==='POST'||req.method==='PUT')&&resource==='guests'&&Object.hasOwn(resourcePatch,'moment_access')){
+      let ids;try{ids=normalizeMomentAccess(resourcePatch.moment_access)}catch(e){throw new HttpError(400,e.message)}
+      if(ids?.length){const found=await db.from('schedule_items').select('id').eq('wedding_id',weddingId).in('id',ids);if(found.error)throw found.error;if(found.data?.length!==ids.length)throw new HttpError(400,'Moment hors de ce mariage ou supprimé.');}
+      resourcePatch.moment_access=ids;
+    }
     if((req.method==='POST'||req.method==='PUT')&&resource==='budget'){
       const previous=req.method==='PUT'?await db.from('budget_items').select('*').eq('id',Number(body.id)).eq('wedding_id',weddingId).maybeSingle():{data:{planned:0,actual:0,paid:false,paid_amount:null},error:null};
       if(previous.error)throw previous.error;if(!previous.data)throw new HttpError(404,'Poste introuvable.');

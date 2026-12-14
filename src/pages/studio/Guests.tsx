@@ -28,6 +28,7 @@ const EMPTY_GUEST = {
   song_request: '',
   is_vip: false,
   table_id: null as number | null,
+  moment_access: [] as number[]|null,
 };
 
 export default function Guests() {
@@ -93,6 +94,7 @@ export default function Guests() {
       song_request: guest.song_request || '',
       is_vip: guest.is_vip,
       table_id: guest.table_id ?? null,
+      moment_access: guest.moment_access===undefined?[]:guest.moment_access,
     });
     setErrors({});
     setOpen(true);
@@ -424,6 +426,7 @@ export default function Guests() {
           </Field>
         </div>
 
+        <section className="mt-6 space-y-3" aria-label="Accès au programme"><h3 className="font-bold">Moments accessibles par lien personnel</h3><p className="text-xs text-muted">Le programme détaillé est réservé aux invitations personnelles. La couverture et les autres informations publiées restent publiques.</p><label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={form.moment_access===null} onChange={e=>setForm({...form,moment_access:e.target.checked?null:[]})}/>Tous les moments, y compris les futurs ajouts</label>{form.moment_access!==null&&bundle.schedule.map(m=><label key={m.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={form.moment_access?.includes(m.id)??false} onChange={e=>setForm({...form,moment_access:e.target.checked?[...(form.moment_access||[]),m.id]:(form.moment_access||[]).filter(id=>id!==m.id)})}/>{m.start_time} · {m.title}</label>)}{form.moment_access!==null&&!bundle.schedule.length&&<p className="text-sm text-muted">Ajoutez d’abord des moments au programme.</p>}</section>
         <div className="mt-6 flex items-center justify-between gap-4">
           <label className="flex items-center gap-2.5 text-[0.82rem] text-ink2">
             <input

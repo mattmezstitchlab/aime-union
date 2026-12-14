@@ -50,6 +50,7 @@ export interface Guest {
   table_id: number | null;
   is_vip: boolean;
   token: string;
+  moment_access?: number[] | null;
   created_at: string;
 }
 

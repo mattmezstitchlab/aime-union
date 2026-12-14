@@ -1,5 +1,7 @@
 import { getServiceSupabase, getScopedSupabase, resolveUser, rateLimit } from './_supabase.js';
 
+import {guestSchedule} from './_guest-access.js';
+
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -63,15 +65,17 @@ export default async function handler(req, res) {
 
       // Pré-remplissage du formulaire via un lien d’invitation personnel :
       // le jeton est le secret, il n’est transmis que par l’invité concerné.
-      let invite = null;
+      let invite = null, access = null;
       if (inviteToken && publicEnabled && wedding.published) {
-        const { data: invited } = await supabase
+        const { data: invited,error:inviteReadError } = await supabase
           .from('guests')
-          .select('name, email, party_size, token')
+          .select('name, email, party_size, token, moment_access')
           .eq('wedding_id', id)
           .eq('token', inviteToken)
           .limit(1);
+        if(inviteReadError)throw inviteReadError;
         if (invited && invited[0]) {
+          access=invited[0];
           invite = {
             name: invited[0].name,
             email: invited[0].email,
@@ -102,7 +106,7 @@ export default async function handler(req, res) {
         },
         publicEnabled,
         sections: (sections.data || []).filter((s) => s.enabled),
-        schedule: schedule.data || [],
+        schedule: guestSchedule(schedule.data||[],Boolean(user&&wedding.user_id===user.id&&!user.is_anonymous),access),
         faqs: faqs.data || [],
         stats,
         invite,
