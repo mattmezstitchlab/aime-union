@@ -1,5 +1,6 @@
 name: UNION — candidat de correction des dépendances
 # Revalidate against the current private-media release candidate.
+# Promotion requested after candidate run 80 passed. Preserve exact manifest hash gates.
 on:
   workflow_dispatch:
   push:
