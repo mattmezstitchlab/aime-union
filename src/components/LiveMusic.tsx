@@ -11,7 +11,7 @@ export default function LiveMusic({row,initiallyOpen=false}:{row:PersonalAgendaE
  if(!owned)return null;
  const records=(data?.publications||[]).filter(p=>p.kind==='live-music'&&p.visibility==='private'&&p.workspace_id===row.workspace_id&&p.content.agenda_id===row.id).map(p=>({id:p.id,revision:Number(p.content.revision),entry:p.content.entry as Entry})).filter(p=>p.entry&&typeof p.entry.title==='string').sort((a,b)=>a.entry.order-b.entry.order||a.id-b.id);
  const total=records.reduce((n,r)=>n+(r.entry.seconds??0),0),unknown=records.filter(r=>r.entry.seconds===null).length;
- const slot=row.ends_at?Math.max(0,Math.floor((Date.parse(row.ends_at)-Date.parse(row.starts_at))/1000)):null;
+ const slot=row.starts_at&&row.ends_at?Math.max(0,Math.floor((Date.parse(row.ends_at)-Date.parse(row.starts_at))/1000)):null;
  async function send(operation:'save'|'delete',item:RecordEntry){
  if(busy)return;if(operation==='delete'&&!window.confirm('Retirer ce morceau du programme ?'))return;setBusy(true);setError('');
  try{await apiSend('/api/universe','POST',{action:'live-music',operation,workspace_id:row.workspace_id,agenda_id:row.id,id:item.id,expected_revision:item.revision,entry:item.entry,confirmed:operation==='delete'});setDraft(null);await refresh()}catch(e){setError(e instanceof Error?e.message:'Modification impossible.')}finally{setBusy(false)}
