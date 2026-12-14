@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Copy, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
 import { uploadFile } from '../lib/api';
 import PrivateMediaImage from './PrivateMediaImage';
 import MediaLibraryPicker from './MediaLibraryPicker';
@@ -178,7 +178,7 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                   </Field>
                   <div className="space-y-3">
                     {(block.items || []).map((item, itemIndex) => (
-                      <div key={itemIndex} className="space-y-2 border border-line p-3">
+                      <div key={itemIndex} className="union-editor-item space-y-3 border border-line p-3"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">{block.type==='faq'?'Question':'Élément'} {itemIndex+1}</span><div className="flex items-center gap-1">{([-1,1] as const).map(direction=><button type="button" key={direction} disabled={itemIndex+direction<0||itemIndex+direction>=(block.items||[]).length} aria-label={direction===-1?`Monter l’élément ${itemIndex+1}`:`Descendre l’élément ${itemIndex+1}`} className="grid min-h-11 w-11 place-items-center rounded-md text-muted disabled:opacity-30" onClick={()=>{const items=[...(block.items||[])];const target=itemIndex+direction;if(target<0||target>=items.length)return;[items[itemIndex],items[target]]=[items[target],items[itemIndex]];update(index,{items})}}>{direction===-1?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</button>)}<button type="button" aria-label={`Dupliquer l’élément ${itemIndex+1}`} className="grid min-h-11 w-11 place-items-center rounded-md text-muted" onClick={()=>{const items=[...(block.items||[])];items.splice(itemIndex+1,0,{...item});update(index,{items})}}><Copy size={17}/></button></div></div>
                         <Input
                           value={item.title || ''}
                           onChange={(e) => {
@@ -214,9 +214,9 @@ export default function SpaceEditor({ blocks, onChange, selectedIndex, onSelectI
                         <div className="flex justify-end">
                           <button
                             onClick={() =>
-                              update(index, { items: (block.items || []).filter((_, i) => i !== itemIndex) })
+                              {if(window.confirm("Supprimer cet élément du brouillon ?"))update(index, { items: (block.items || []).filter((_, i) => i !== itemIndex) })}
                             }
-                            className="grid h-7 w-7 place-items-center text-muted hover:bg-red-50 hover:text-red-600"
+                            className="grid min-h-11 w-11 place-items-center rounded-md text-muted hover:text-red-600"
                             aria-label="Supprimer l’item"
                           >
                             <Trash2 size={13} />

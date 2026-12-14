@@ -71,3 +71,7 @@
 .union-editor-flat>footer button:hover:not(:disabled){background:#ddd!important}
 .union-editor-flat>footer button:disabled{opacity:.5}
 @media(max-width:540px){.union-editor-flat>header,.union-editor-flat>div,.union-editor-flat>footer{padding-left:16px;padding-right:16px}}
+
+.union-editor-flat .union-editor-item{padding:0 0 24px!important;margin-bottom:12px;}
+.union-editor-flat .union-editor-item+.union-editor-item{padding-top:12px!important}
+.union-editor-flat .text-ink2{color:#c6c6c6!important}
