@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { apiGet, apiSend } from '../lib/api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {useAuth} from './AuthContext';
+import { apiGet, apiSend, ApiError } from '../lib/api';
 import type { Section, StudioBundle, Wedding } from '../lib/types';
 
 interface StudioValue {
@@ -26,37 +27,47 @@ const StudioContext = createContext<StudioValue | null>(null);
 const STORAGE_KEY = 'union.active-wedding';
 
 export function StudioProvider({ children }: { children: ReactNode }) {
+  const {user}=useAuth();
+  const storageKey=user?.id?STORAGE_KEY+':'+user.id:null;
+  const sequence=useRef(0);
   const [bundle, setBundle] = useState<StudioBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [needsWedding,setNeedsWedding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    const request=++sequence.current;
+    if(!storageKey){setBundle(null);setNeedsWedding(false);setLoading(false);return;}
     try {
       setError(null);
-      const stored = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
+      const stored = window.localStorage.getItem(storageKey);
       const query = stored ? `?wedding=${encodeURIComponent(stored)}` : '';
       const data = await apiGet<StudioBundle | {wedding:null;needsWedding:true}>(`/api/studio${query}`);
-      if (data.wedding === null) {setBundle(null);setNeedsWedding(true);window.localStorage.removeItem(STORAGE_KEY);return;}
+      if(request!==sequence.current)return;
+      if (data.wedding === null) {setBundle(null);setNeedsWedding(true);window.localStorage.removeItem(storageKey);return;}
       setNeedsWedding(false);
       setBundle(data as StudioBundle);
-      if (data.wedding.slug) window.localStorage.setItem(STORAGE_KEY, data.wedding.slug);
+      if (data.wedding.slug) window.localStorage.setItem(storageKey, data.wedding.slug);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Chargement impossible.');
+      if(request!==sequence.current)return;
+      setBundle(null);setNeedsWedding(false);
+      if(err instanceof ApiError&&err.status===404){window.localStorage.removeItem(storageKey);setError('Dossier introuvable. Actualisez pour sélectionner un dossier disponible.');}else setError(err instanceof Error ? err.message : 'Chargement impossible.');
     } finally {
-      setLoading(false);
+      if(request===sequence.current)setLoading(false);
     }
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
-    refresh();
+    setBundle(null);setNeedsWedding(false);setLoading(true);void refresh();
+    return ()=>{sequence.current++};
   }, [refresh]);
 
   const createWedding = useCallback(async (data:Record<string,unknown>)=>{
+    if(!storageKey)throw Error('Connexion requise.');
     const created = await apiSend<{wedding:Wedding}>('/api/studio','POST',{resource:'wedding',action:'new',current:data});
-    window.localStorage.setItem(STORAGE_KEY,created.wedding.slug);
+    window.localStorage.setItem(storageKey,created.wedding.slug);
     await refresh();
-  },[refresh]);
+  },[refresh,storageKey]);
 
   const saveWedding = useCallback(
     async (patch: Partial<Wedding>) => {
