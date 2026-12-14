@@ -4,6 +4,8 @@ import { useStudio } from '../../contexts/StudioContext';
 import type { Guest, GuestStatus } from '../../lib/types';
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea, useToast } from '../../components/ui';
 
+import {csvCell} from '../../lib/csvCell';
+
 const STATUS_META: Record<GuestStatus, { label: string; tone: string }> = {
   pending: { label: 'En attente', tone: 'amber' },
   accepted: { label: 'Accepte', tone: 'sage' },
@@ -31,7 +33,7 @@ export default function Guests() {
   const { bundle, createResource, updateResource, deleteResource, wedding } = useStudio();
   const { toast } = useToast();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | GuestStatus>('all');
+  const [filter, setFilter] = useState<'all' | GuestStatus | 'diet' | 'songs'>('all');
   const [editing, setEditing] = useState<Guest | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_GUEST);
@@ -42,14 +44,15 @@ export default function Guests() {
   const { guests, tables } = bundle;
 
   const filtered = (() => {
-    const term = search.trim().toLowerCase();
+    const norm=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const term = norm(search.trim());
     return guests.filter((guest) => {
-      const matchStatus = filter === 'all' || guest.status === filter;
+      const matchStatus = filter === 'all' || guest.status === filter || (filter==='diet' && Boolean(guest.meal?.trim()||guest.allergies?.trim())) || (filter==='songs' && guest.status==='accepted' && Boolean(guest.song_request?.trim()));
       const matchTerm =
         !term ||
-        guest.name.toLowerCase().includes(term) ||
-        (guest.email || '').toLowerCase().includes(term) ||
-        (guest.group_name || '').toLowerCase().includes(term);
+        norm(guest.name).includes(term) ||
+        norm(guest.email || '').includes(term) ||
+        norm(guest.group_name || '').includes(term);
       return matchStatus && matchTerm;
     });
   })();
@@ -59,6 +62,7 @@ export default function Guests() {
     accepted: guests.filter((g) => g.status === 'accepted').length,
     declined: guests.filter((g) => g.status === 'declined').length,
     pending: guests.filter((g) => g.status === 'pending').length,
+    maybe: guests.filter(g=>g.status==='maybe').length,
     people: guests.filter((g) => g.status === 'accepted').reduce((sum, g) => sum + (g.party_size || 1), 0),
   };
 
@@ -93,9 +97,8 @@ export default function Guests() {
   const submit = async () => {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = 'Le nom est obligatoire.';
-    if (!form.email.trim()) next.email = 'L’e-mail est obligatoire pour la relance.';
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) next.email = 'Adresse e-mail invalide.';
-    if (form.party_size < 1) next.party_size = 'Au moins une personne.';
+    if (form.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) next.email = 'Adresse e-mail invalide.';
+    if (!Number.isInteger(form.party_size)||form.party_size<1||form.party_size>50) next.party_size = 'De 1 à 50 personnes.';
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -117,6 +120,7 @@ export default function Guests() {
   };
 
   const remove = async (guest: Guest) => {
+    if(!window.confirm('Supprimer cet invité et sa réponse ? Son lien personnel ne sera plus valable.'))return;
     try {
       await deleteResource('guests', guest.id);
       toast(`${guest.name} a été retiré de la liste.`);
@@ -126,7 +130,8 @@ export default function Guests() {
   };
 
   const copyInvite = async (guest: Guest) => {
-    const url = `${window.location.origin}/site/${wedding.slug}?invite=${guest.token}`;
+    if(!wedding.published||!bundle.publicEnabled||!guest.token){toast('Invitation indisponible : publication requise.', 'error');return;}
+    const url = `${window.location.origin}/site/${wedding.slug}?invite=${encodeURIComponent(guest.token)}`;
     try {
       await navigator.clipboard.writeText(url);
       toast('Lien d’invitation personnel copié.');
@@ -137,7 +142,7 @@ export default function Guests() {
 
   const exportCsv = () => {
     const header = ['Nom', 'E-mail', 'Téléphone', 'Groupe', 'Statut', 'Personnes', 'Repas', 'Allergies', 'Table'];
-    const rows = guests.map((guest) => [
+    const rows = filtered.filter(g=>g.status!=='pending').map((guest) => [
       guest.name,
       guest.email,
       guest.phone || '',
@@ -149,7 +154,7 @@ export default function Guests() {
       tables.find((table) => table.id === guest.table_id)?.name || '',
     ]);
     const csv = [header, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+      .map((row) => row.map(csvCell).join(';'))
       .join('\n');
     const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -165,13 +170,14 @@ export default function Guests() {
 
   return (
     <div className="space-y-6">
-      <section className="grid border-t border-line sm:grid-cols-2 xl:grid-cols-5">
+      <section className="grid border-t border-line sm:grid-cols-2 xl:grid-cols-6">
         {[
           { label: 'Invités', value: stats.total },
           { label: 'Acceptent', value: stats.accepted },
           { label: 'Déclinent', value: stats.declined },
           { label: 'En attente', value: stats.pending },
-          { label: 'Personnes', value: stats.people },
+          { label: 'À confirmer', value: stats.maybe },
+          { label: 'Personnes confirmées', value: stats.people },
         ].map((item) => (
           <div key={item.label} className="border-b border-r border-line px-5 py-5 last:border-r-0">
             <p className="text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-muted">{item.label}</p>
@@ -193,7 +199,7 @@ export default function Guests() {
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              {(['all', 'accepted', 'pending', 'maybe', 'declined'] as const).map((key) => (
+              {(['all', 'accepted', 'pending', 'maybe', 'declined','diet','songs'] as const).map((key) => (
                 <button
                   key={key}
                   onClick={() => setFilter(key)}
@@ -203,14 +209,14 @@ export default function Guests() {
                       : 'border-line bg-white text-ink2 hover:border-clay'
                   }`}
                 >
-                  {key === 'all' ? 'Tous' : STATUS_META[key].label}
+                  {key === 'all' ? 'Tous' : key==='diet'?'Besoins alimentaires':key==='songs'?'Musique (présents)':STATUS_META[key].label}
                 </button>
               ))}
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={exportCsv} icon={<Download size={14} />}>
-              Exporter
+            <Button variant="outline" size="sm" disabled={!filtered.some(g=>g.status!=='pending')} onClick={exportCsv} icon={<Download size={14} />}>
+              Exporter les réponses affichées
             </Button>
             <Button size="sm" onClick={openCreate} icon={<Plus size={14} />}>
               Ajouter un invité
@@ -223,9 +229,9 @@ export default function Guests() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-16 text-center">
             <Users size={26} className="mb-4 text-clay" />
-            <p className="font-display text-[1.4rem]">Aucun invité pour l’instant</p>
+            <p className="font-display text-[1.4rem]">{guests.length?'Aucun résultat pour ces filtres':'Aucun invité pour l’instant'}</p>
             <p className="mt-2 max-w-sm text-sm text-muted">
-              Ajoutez vos proches un par un, ou importez-les depuis votre fichier CSV après export.
+              Ajoutez vos proches et suivez leurs réponses.
             </p>
             <Button className="mt-5" size="sm" onClick={openCreate} icon={<UserPlus size={14} />}>
               Ajouter le premier invité
@@ -272,6 +278,8 @@ export default function Guests() {
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
+                          disabled={!wedding.published||!bundle.publicEnabled||!guest.token}
+                          aria-label={'Copier le lien de '+guest.name}
                           onClick={() => copyInvite(guest)}
                           className="grid h-8 w-8 place-items-center rounded text-muted hover:bg-sand hover:text-ink"
                           title="Copier le lien d'invitation"
@@ -356,7 +364,7 @@ export default function Guests() {
             <Input
               type="number"
               min={1}
-              max={12}
+              max={50}
               value={form.party_size}
               onChange={(e) => setForm({ ...form, party_size: Number(e.target.value) })}
             />
