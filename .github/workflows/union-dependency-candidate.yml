@@ -60,7 +60,8 @@ jobs:
       - name: Reject unresolved high and critical candidate findings
         run: node scripts/check-dependency-candidate.mjs candidate-runtime.json candidate-all.json
       - name: Integrate reviewed manifests
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/union-auth-preview' && github.event.head_commit.message == 'ci(release): promote verified dependency manifests' }}
+        if: >-
+          ${{ github.event_name == 'push' && github.ref == 'refs/heads/union-auth-preview' && github.event.head_commit.message == 'ci(release): promote verified dependency manifests' }}
         run: |
           test "$(git hash-object package.json)" = ceda00a915778664bafc414c9fafb19c1a1ed5f9
           test "$(git hash-object package-lock.json)" = b7f12e85414dbb0d20147607eee723044fa2927f
