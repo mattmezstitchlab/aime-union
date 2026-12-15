@@ -1,0 +1,24 @@
+# Dépendances et build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environnement (ne jamais committer les secrets)
+.env
+.env.*
+!.env.example
+
+# Images brutes générées (matière première, pas du code)
+*.png
+!public/**/*.png
+
+# Artefacts de test générés
+docs/recette-results.json
+docs/test-results.json
+docs/verification-securite.json
+
+# Divers
+.DS_Store
+*.log
+coverage/
