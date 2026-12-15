@@ -93,7 +93,6 @@ export default function PublicWorkspace() {
   return (
     <UniversalSite
       title={data.workspace.title}
-      subtitle={data.identity?.headline}
       identity={data.identity}
       organization={data.organization}
       branding={data.workspace.branding}

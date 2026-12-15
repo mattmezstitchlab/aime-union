@@ -8,17 +8,19 @@ import { Badge, Card } from '../../components/ui';
 
 export default function ProDashboard() {
   const { data } = usePro();
+
+  const weddingById = useMemo(() => {
+    const list = data?.weddings ?? [];
+    const map = new Map<number, (typeof list)[number]>();
+    list.forEach((wedding) => map.set(wedding.id, wedding));
+    return map;
+  }, [data]);
+
   if (!data) return null;
 
   const active = data.missions.filter((mission) => ['invited', 'discussing', 'confirmed'].includes(mission.status));
   const confirmed = data.missions.filter((mission) => mission.status === 'confirmed');
   const needsAction = data.missions.filter((mission) => mission.status === 'invited');
-
-  const weddingById = useMemo(() => {
-    const map = new Map<number, (typeof data.weddings)[number]>();
-    data.weddings.forEach((wedding) => map.set(wedding.id, wedding));
-    return map;
-  }, [data.weddings]);
 
   return (
     <div className="space-y-8">

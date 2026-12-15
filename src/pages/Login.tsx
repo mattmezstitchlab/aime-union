@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import { googleAuthAvailable, signInWithGoogle } from '../lib/googleAuth';
 import { useAuth } from '../contexts/AuthContext';

@@ -16,7 +16,7 @@ import {
 import type { Faq, ScheduleItem, Section, Wedding } from '../lib/types';
 import { getTheme, themeVars } from '../lib/themes';
 import { deriveSectionContent } from '../lib/universe';
-import { countdownParts, formatDate, formatTime } from '../lib/format';
+import { formatDate, formatTime } from '../lib/format';
 
 interface SiteRendererProps {
   wedding: Wedding;
@@ -83,6 +83,16 @@ function SectionHead({
   );
 }
 
+/** Horloge « maintenant » qui se rafraîchit chaque seconde (compte à rebours en direct). */
+function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
 export default function SiteRenderer({
   wedding,
   sections,
@@ -92,6 +102,7 @@ export default function SiteRenderer({
   guestbookForm,
   preview = false,
 }: SiteRendererProps) {
+  const now = useNow();
   const theme = getTheme(wedding.theme);
   const ordered = useMemo(
     () => [...sections].filter((s) => s.enabled).sort((a, b) => a.sort_order - b.sort_order),
@@ -106,11 +117,6 @@ export default function SiteRenderer({
     });
     return map;
   }, [ordered, wedding]);
-
-  const sectionContent = (key: string): Record<string, never> => {
-    const found = ordered.find((s) => s.section_key === key);
-    return (found?.content || {}) as Record<string, never>;
-  };
 
   const navItems = ordered.filter((s) =>
     ['story', 'gallery', 'schedule', 'practical', 'rsvp', 'faq', 'registry', 'contact'].includes(s.section_key),
@@ -298,7 +304,7 @@ export default function SiteRenderer({
                 </section>
               );
             }
-            const diff = new Date(wedding.wedding_date).getTime() - Date.now();
+            const diff = new Date(wedding.wedding_date).getTime() - now;
             const past = diff <= 0;
             const abs = Math.abs(diff);
             const units = [

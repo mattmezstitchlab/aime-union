@@ -13,21 +13,25 @@ export default function Tables() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const guests = bundle?.guests ?? [];
+  const tables = bundle?.tables ?? [];
+
+  const guestsOfTable = useMemo(() => {
+    const list = bundle?.guests ?? [];
+    const map = new Map<number, typeof list>();
+    list.forEach((guest) => {
+      if (!guest.table_id) return;
+      const guestsAtTable = map.get(guest.table_id) || [];
+      guestsAtTable.push(guest);
+      map.set(guest.table_id, guestsAtTable);
+    });
+    return map;
+  }, [bundle]);
+
   if (!bundle) return null;
-  const { guests, tables } = bundle;
 
   const placed = guests.filter((guest) => guest.table_id);
   const unplaced = guests.filter((guest) => !guest.table_id);
-
-  const guestsOfTable = useMemo(() => {
-    const map = new Map<number, typeof guests>();
-    placed.forEach((guest) => {
-      const list = map.get(guest.table_id as number) || [];
-      list.push(guest);
-      map.set(guest.table_id as number, list);
-    });
-    return map;
-  }, [guests]);
 
   const assign = async (guestId: number, tableId: number | null) => {
     try {

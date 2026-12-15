@@ -16,7 +16,6 @@ export interface UniversalBlock {
 
 interface Props {
   title: string;
-  subtitle?: string;
   identity?: { display_name?: string; headline?: string; bio?: string; city?: string } | null;
   organization?: { name?: string; bio?: string; city?: string } | null;
   branding?: { accent?: string; font?: string };
@@ -52,7 +51,6 @@ const SectionHead = ({
  */
 export default function UniversalSite({
   title,
-  subtitle,
   identity,
   organization,
   branding,

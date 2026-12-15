@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Briefcase,
@@ -21,7 +21,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePro } from '../contexts/ProContext';
 import { useSpaces } from '../contexts/SpacesContext';
 import { getUniverse } from '../lib/universes';
-import { Button, ErrorState, Spinner } from './ui';
+import { ErrorState, Spinner } from './ui';
 
 const NAV = [
   { to: '/pro', label: 'Tableau de bord', icon: LayoutDashboard, end: true, weddingOnly: false },
@@ -42,14 +42,16 @@ const NAV = [
 export default function ProLayout() {
   const { data, loading, error, refresh } = usePro();
   const { activeSpace } = useSpaces();
-  const [aiOpen, setAiOpen] = useState(false);
   const { user, signOut } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(location.pathname);
 
-  useEffect(() => {
+  // Ferme le menu mobile à chaque changement de route (ajustement pendant le rendu).
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
     setMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   const universe = activeSpace?.universe || 'portefeuille';
   const hasWeddingLink = (data?.missions || []).length > 0;

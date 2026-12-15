@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ExternalLink, Palette, Save } from 'lucide-react';
 import { usePro } from '../../contexts/ProContext';
 import { useSpaces } from '../../contexts/SpacesContext';
 import SpaceEditor, { type SpaceBlock } from '../../components/SpaceEditor';
-import { Badge, Button, Card, Field, Input, Select, useToast } from '../../components/ui';
+import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui';
 
 export default function ProMiniSite() {
   const { data, saveProfile } = usePro();
