@@ -6,11 +6,12 @@ import { Badge, Card } from '../../components/ui';
 
 export default function ProAgenda() {
   const { data } = usePro();
-  if (!data) return null;
 
   const rows = useMemo(() => {
-    const weddingById = new Map(data.weddings.map((wedding) => [wedding.id, wedding]));
-    return data.missions
+    const weddings = data?.weddings ?? [];
+    const missions = data?.missions ?? [];
+    const weddingById = new Map(weddings.map((wedding) => [wedding.id, wedding]));
+    return missions
       .map((mission) => ({ mission, wedding: weddingById.get(mission.wedding_id) }))
       .sort((a, b) => {
         const dateA = a.wedding?.wedding_date || '9999';
@@ -19,6 +20,8 @@ export default function ProAgenda() {
         return (a.mission.starts_at || '').localeCompare(b.mission.starts_at || '');
       });
   }, [data]);
+
+  if (!data) return null;
 
   return (
     <div className="space-y-6">

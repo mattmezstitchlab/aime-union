@@ -4,7 +4,7 @@ import { getUniverse, universeStatusLabel, UNIVERSES } from '../lib/universes';
 import UniversalSite, { type UniversalBlock } from '../components/UniversalSite';
 import DemoBanner from '../components/DemoBanner';
 import { useSpaces } from '../contexts/SpacesContext';
-import { Badge, Button, Card } from '../components/ui';
+import { Badge, Button } from '../components/ui';
 
 export default function UniverseExplore() {
   const { id = '' } = useParams();
@@ -160,7 +160,6 @@ export default function UniverseExplore() {
               <div className="mt-6 border border-line">
                 <UniversalSite
                   title={universe.label}
-                  subtitle={universe.signature}
                   branding={{ accent: universe.accent }}
                   blocks={previewBlocks}
                   vocabulary={universe.vocabulary}

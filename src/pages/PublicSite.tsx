@@ -4,7 +4,7 @@ import { Check, Loader2 } from 'lucide-react';
 import SiteRenderer from '../components/SiteRenderer';
 import RsvpForm from '../components/RsvpForm';
 import { apiGet, apiSend } from '../lib/api';
-import { DEMO_MODE, DEMO_PUBLIC_BUNDLE } from '../lib/demo';
+import { DEMO_PUBLIC_BUNDLE } from '../lib/demo';
 import DemoBanner from '../components/DemoBanner';
 import type { PublicBundle } from '../lib/types';
 import { Button, ErrorState, Input, Spinner } from '../components/ui';

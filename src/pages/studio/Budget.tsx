@@ -18,19 +18,20 @@ export default function Budget() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  if (!bundle) return null;
-  const { budget } = bundle;
+  const budget = bundle?.budget ?? [];
 
   const totals = useMemo(() => {
-    const planned = budget.reduce((sum, item) => sum + Number(item.planned || 0), 0);
-    const actual = budget.reduce((sum, item) => sum + Number(item.actual || 0), 0);
-    const paid = budget.filter((item) => item.paid).reduce((sum, item) => sum + Number(item.actual || 0), 0);
+    const items = bundle?.budget ?? [];
+    const planned = items.reduce((sum, item) => sum + Number(item.planned || 0), 0);
+    const actual = items.reduce((sum, item) => sum + Number(item.actual || 0), 0);
+    const paid = items.filter((item) => item.paid).reduce((sum, item) => sum + Number(item.actual || 0), 0);
     return { planned, actual, paid };
-  }, [budget]);
+  }, [bundle]);
 
   const byCategory = useMemo(() => {
+    const items = bundle?.budget ?? [];
     const map = new Map<string, { planned: number; actual: number }>();
-    budget.forEach((item) => {
+    items.forEach((item) => {
       const current = map.get(item.category) || { planned: 0, actual: 0 };
       map.set(item.category, {
         planned: current.planned + Number(item.planned || 0),
@@ -38,7 +39,7 @@ export default function Budget() {
       });
     });
     return Array.from(map.entries());
-  }, [budget]);
+  }, [bundle]);
 
   const openCreate = () => {
     setEditing(null);

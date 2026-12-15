@@ -16,10 +16,10 @@ export default function Tasks() {
   const [priority, setPriority] = useState('normale');
   const [error, setError] = useState<string | null>(null);
 
-  if (!bundle) return null;
-  const { tasks } = bundle;
+  const tasks = bundle?.tasks ?? [];
 
   const grouped = useMemo(() => {
+    const tasks = bundle?.tasks ?? [];
     const map = new Map<string, Task[]>();
     tasks.forEach((task) => {
       const key = task.category || 'Divers';
@@ -28,7 +28,9 @@ export default function Tasks() {
       map.set(key, list);
     });
     return Array.from(map.entries());
-  }, [tasks]);
+  }, [bundle]);
+
+  if (!bundle) return null;
 
   const done = tasks.filter((task) => task.done).length;
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;

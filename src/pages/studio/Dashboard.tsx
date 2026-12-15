@@ -49,7 +49,6 @@ export default function Dashboard() {
 
   const total = Math.max(1, guests.length);
   const acceptedPct = Math.round((accepted.length / total) * 100);
-  const declinedPct = Math.round((declined.length / total) * 100);
 
   const upcoming = tasks
     .filter((t) => !t.done)

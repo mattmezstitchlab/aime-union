@@ -19,13 +19,14 @@ export default function Ideas() {
   const [uploading, setUploading] = useState(false);
   const [filter, setFilter] = useState('Toutes');
 
-  if (!bundle) return null;
-  const { inspirations } = bundle;
+  const inspirations = bundle?.inspirations ?? [];
 
-  const categories = useMemo(
-    () => ['Toutes', ...Array.from(new Set(inspirations.map((item) => item.category || 'Inspiration')))],
-    [inspirations],
-  );
+  const categories = useMemo(() => {
+    const list = bundle?.inspirations ?? [];
+    return ['Toutes', ...Array.from(new Set(list.map((item) => item.category || 'Inspiration')))];
+  }, [bundle]);
+
+  if (!bundle) return null;
 
   const filtered = filter === 'Toutes' ? inspirations : inspirations.filter((item) => item.category === filter);
 

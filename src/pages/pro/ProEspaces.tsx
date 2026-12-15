@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Building2, ExternalLink, Link2, Plus, Sparkles, UserPlus } from 'lucide-react';
 import { apiGet, apiSend } from '../../lib/api';
 import { ACTIVITY_KINDS, RELATION_TYPES, UNIVERSES } from '../../lib/universes';
-import { Badge, Button, Card, Field, Input, Modal, Select, Textarea, useToast } from '../../components/ui';
+import { Badge, Button, Card, Field, Input, Modal, Select, useToast } from '../../components/ui';
 
 interface EcosystemPayload {
   identity: { id: number; display_name: string; headline: string | null; city: string | null; bio: string | null };

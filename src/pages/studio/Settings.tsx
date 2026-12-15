@@ -4,7 +4,7 @@ import { useStudio } from '../../contexts/StudioContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { apiGet, apiSend } from '../../lib/api';
 import { THEMES } from '../../lib/themes';
-import { Badge, Button, Card, Field, Input, Select, useToast } from '../../components/ui';
+import { Badge, Button, Card, Field, Input, useToast } from '../../components/ui';
 
 const EMPTY = {
   partner_a: '',

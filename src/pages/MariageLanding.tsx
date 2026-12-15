@@ -14,7 +14,6 @@ import {
   MessageSquare,
   Palette,
   Send,
-  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';

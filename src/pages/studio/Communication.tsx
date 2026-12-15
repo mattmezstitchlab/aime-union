@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Copy, MessageSquare, Send } from 'lucide-react';
 import { useStudio } from '../../contexts/StudioContext';
 import { formatDate, formatTime } from '../../lib/format';
-import { Badge, Button, Card, Input, Select, useToast } from '../../components/ui';
+import { Badge, Button, Card, Input, useToast } from '../../components/ui';
 
 type Channel = 'sms' | 'whatsapp' | 'email' | 'papier';
 

@@ -9,17 +9,18 @@ export default function Messages() {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
 
-  if (!bundle) return null;
-  const { messages, guests } = bundle;
+  const messages = bundle?.messages ?? [];
+  const guests = bundle?.guests ?? [];
 
   const filtered = useMemo(() => {
+    const list = bundle?.messages ?? [];
     const term = search.trim().toLowerCase();
-    if (!term) return messages;
-    return messages.filter(
+    if (!term) return list;
+    return list.filter(
       (message) =>
         message.author.toLowerCase().includes(term) || message.body.toLowerCase().includes(term),
     );
-  }, [messages, search]);
+  }, [bundle, search]);
 
   const rsvpMessages = guests.filter((guest) => guest.message);
 

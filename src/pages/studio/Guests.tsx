@@ -38,12 +38,13 @@ export default function Guests() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  if (!bundle || !wedding) return null;
-  const { guests, tables } = bundle;
+  const guests = bundle?.guests ?? [];
+  const tables = bundle?.tables ?? [];
 
   const filtered = useMemo(() => {
+    const list = bundle?.guests ?? [];
     const term = search.trim().toLowerCase();
-    return guests.filter((guest) => {
+    return list.filter((guest) => {
       const matchStatus = filter === 'all' || guest.status === filter;
       const matchTerm =
         !term ||
@@ -52,7 +53,9 @@ export default function Guests() {
         (guest.group_name || '').toLowerCase().includes(term);
       return matchStatus && matchTerm;
     });
-  }, [guests, search, filter]);
+  }, [bundle, search, filter]);
+
+  if (!bundle || !wedding) return null;
 
   const stats = {
     total: guests.length,

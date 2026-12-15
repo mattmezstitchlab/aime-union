@@ -16,8 +16,25 @@ export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 const NOT_CONFIGURED = { message: 'Supabase non configuré — mode démonstration.' };
 
+type FallbackResult = { data: null; error: typeof NOT_CONFIGURED };
+
+/** Chaîne de requête autorestante : chaque appel renvoie la chaîne elle-même. */
+interface Chainable {
+  (): Chainable;
+  select: () => Chainable;
+  insert: () => Chainable;
+  update: () => Chainable;
+  delete: () => Chainable;
+  eq: () => Chainable;
+  order: () => Chainable;
+  limit: () => Chainable;
+  range: () => Chainable;
+  single: () => Chainable;
+  then: (resolve: (value: FallbackResult) => void) => void;
+}
+
 function createFallbackClient(): SupabaseClient {
-  const chainable: any = () => chainable;
+  const chainable: Chainable = () => chainable;
   chainable.select = () => chainable;
   chainable.insert = () => chainable;
   chainable.update = () => chainable;
@@ -27,9 +44,9 @@ function createFallbackClient(): SupabaseClient {
   chainable.limit = () => chainable;
   chainable.range = () => chainable;
   chainable.single = () => chainable;
-  chainable.then = (resolve: any) => resolve({ data: null, error: NOT_CONFIGURED });
+  chainable.then = (resolve) => resolve({ data: null, error: NOT_CONFIGURED });
 
-  const auth: any = {
+  const auth: Record<string, unknown> = {
     getSession: async () => ({ data: { session: null }, error: null }),
     getUser: async () => ({ data: { user: null }, error: null }),
     signInWithPassword: async () => ({ data: { user: null, session: null }, error: NOT_CONFIGURED }),
@@ -44,7 +61,7 @@ function createFallbackClient(): SupabaseClient {
     }),
   };
 
-  const storage: any = {
+  const storage: Record<string, unknown> = {
     from: () => ({
       upload: async () => ({ data: null, error: NOT_CONFIGURED }),
       getPublicUrl: () => ({ data: { publicUrl: '' } }),
